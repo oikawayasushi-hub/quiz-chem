@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>化学基礎クイズ｜222 水素イオン濃度とpH</title>
+<style>
+:root{
+  --bg:#f5f6f8; --card:#fff; --ink:#1b1f24; --sub:#5b6570; --line:#e2e6ea;
+  --accent:#1f6feb; --accent-d:#1550b3; --ok:#0f9d58; --ng:#d93025; --warm:#c77700;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  line-height:1.7;-webkit-text-size-adjust:100%}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:1.15rem;margin:6px 0 2px;letter-spacing:.02em}
+h2{font-size:1.02rem;margin:22px 0 8px;padding-left:9px;border-left:4px solid var(--accent)}
+.sub{color:var(--sub);font-size:.85rem;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 15px;margin:12px 0}
+.note{background:#eef4ff;border:1px solid #cfe0ff;border-radius:10px;padding:11px 13px;font-size:.87rem;color:#20344f}
+ul.rule{margin:6px 0 0;padding-left:1.15em;font-size:.87rem;color:var(--sub)}
+ul.rule li{margin:3px 0}
+label.fld{display:block;font-size:.85rem;color:var(--sub);margin:14px 0 5px}
+input[type=text]{width:100%;padding:11px 12px;font-size:1rem;border:1px solid var(--line);
+  border-radius:9px;background:#fff;font-family:inherit}
+input[type=text]:focus{outline:2px solid var(--accent);border-color:transparent}
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:13px 0 2px}
+.flow span{background:#eef4ff;border:1px solid #cfe0ff;color:#20344f;border-radius:99px;
+  padding:4px 11px;font-size:.8rem;font-weight:700;white-space:nowrap}
+.flow i{color:#9fb0c4;font-style:normal;font-weight:700}
+.stage{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.76rem;font-weight:700}
+.stage.s1{background:#eaf7ef;color:var(--ok)}
+.stage.s2{background:#eef4ff;color:var(--accent)}
+.stage.s3{background:#fff1e8;color:#c2521a}
+.stage.sx{background:#f3eefc;color:#6b3fa0}
+button.main{width:100%;padding:14px;font-size:1.02rem;font-weight:700;color:#fff;background:var(--accent);
+  border:0;border-radius:10px;cursor:pointer;margin-top:16px;font-family:inherit}
+button.main:hover{background:var(--accent-d)}
+button.main:disabled{background:#b7c2cd;cursor:not-allowed}
+.bar{height:6px;background:#e6eaef;border-radius:99px;overflow:hidden;margin:4px 0 12px}
+.bar>i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.meta{display:flex;justify-content:space-between;font-size:.8rem;color:var(--sub)}
+.qtext{font-size:1.04rem;font-weight:600;margin:6px 0 13px;white-space:pre-wrap}
+.choices{display:grid;gap:8px}
+.ch{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:11px 13px;text-align:left;
+  font-size:.97rem;cursor:pointer;font-family:inherit;line-height:1.55}
+.ch:hover:not(:disabled){border-color:#b9c6d4}
+.ch:disabled{cursor:default}
+.ch.correct{border-color:var(--ok);background:#eaf7ef}
+.ch.wrong{border-color:var(--ng);background:#fdeeed}
+.fb{margin-top:12px;padding:11px 13px;border-radius:10px;font-size:.9rem;display:none}
+.fb.show{display:block}
+.fb.ok{background:#eaf7ef;border:1px solid #b9e2c8}
+.fb.ng{background:#fdeeed;border:1px solid #f3c4c0}
+.fb.hint{background:#fff6e5;border:1px solid #f0d9a8}
+.fb b{display:block;margin-bottom:3px}
+.steps{display:grid;gap:10px}
+.step{border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fbfcfd}
+.step.done{background:#f2f8f4;border-color:#c6e4d2}
+.step.given{background:#eef4ff;border-color:#cfe0ff}
+.step .lb{font-size:.78rem;color:var(--sub);font-weight:700;letter-spacing:.04em}
+.step .sq{font-size:.95rem;font-weight:600;margin:3px 0 9px}
+.step .ans{font-size:.95rem;font-weight:700;color:var(--ok)}
+.score{text-align:center;padding:6px 0 2px}
+.score .n{font-size:2.5rem;font-weight:800;letter-spacing:-.02em}
+.score .n small{font-size:1rem;font-weight:600;color:var(--sub)}
+.judge{display:inline-block;padding:4px 14px;border-radius:99px;font-size:.88rem;font-weight:700;margin-top:4px}
+.judge.pass{background:#eaf7ef;color:var(--ok)}
+.judge.fail{background:#fff6e5;color:var(--warm)}
+table{width:100%;border-collapse:collapse;font-size:.86rem;margin-top:4px}
+th,td{border:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{background:#f1f4f7;font-weight:700}
+td.c{text-align:center;width:4em;font-weight:700;font-size:1.05rem}
+#kct th:last-child{width:4em;text-align:center;white-space:nowrap}
+.o{color:var(--ok)}.t{color:var(--warm)}.x{color:var(--ng)}
+.tag{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.9rem}
+.tag:last-child{border-bottom:0}
+.tag em{font-style:normal;color:var(--sub);font-size:.83rem}
+.rev{border-top:1px solid var(--line);padding:12px 0}
+.rev:first-of-type{border-top:0}
+.rev .hd{font-size:.83rem;color:var(--sub);font-weight:700}
+.rev .q{font-weight:600;margin:3px 0 5px;white-space:pre-wrap}
+.rev .a{font-size:.9rem}
+.rev .a b{color:var(--ok)}
+.rev .e{font-size:.87rem;color:var(--sub);margin-top:4px}
+.mark{font-weight:800;margin-right:6px}
+.hide{display:none}
+.foot{text-align:center;color:var(--sub);font-size:.78rem;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ============ START ============ -->
+<section id="start">
+  <h1>化学基礎クイズ　222　水素イオン濃度とpH</h1>
+  <p class="sub">教科書 p.149〜153（第２編 第２章 ２）　毎回ランダム出題</p>
+
+  <div class="card">
+    <div class="note">pH は [H⁺] の大きさを表す数です。<b>[H⁺]＝1.0×10⁻ⁿ mol/L のとき pH＝n</b>。[H⁺] が大きいほど pH は<b>小さく</b>なります。塩基は [OH⁻] を求めたあと、[H⁺] に直してから pH にします。</div>
+    <ul class="rule">
+      <li>全 12 問。<b>基本 → 標準 → 発展</b> の順に、少しずつ難しくなっていきます。</li>
+      <li>途中に、答えまでの道すじを1段ずつたどる<b>段階問題</b>が 2 問入ります。</li>
+      <li>まちがえたら、すぐに答えを出さずに<b>ヒント</b>が出ます。もう一度考えて答えましょう。</li>
+      <li>ヒントを見て正解した問題は 0.5 点、2回ともまちがえた問題は 0 点です。</li>
+      <li>合格ラインは <b>正答率 80 ％</b>。毎回ちがう問題が出るので、くり返し使えます。</li>
+    </ul>
+
+    <div class="flow">
+      <span>基本 3問</span><i>›</i><span>標準 4問</span><i>›</i><span>段階</span><i>›</i><span>発展 3問</span><i>›</i><span>段階</span>
+    </div>
+
+    <label class="fld">学籍番号（学年・組・出席番号を半角4桁で）</label>
+    <input type="text" id="sid" inputmode="numeric" maxlength="4" placeholder="例）1305">
+
+    <button class="main" id="go">スタート</button>
+  </div>
+  <p class="foot">222 水素イオン濃度とpH／収録 74 問</p>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="quiz" class="hide">
+  <div class="meta"><span id="pg"></span><span id="md"></span></div>
+  <div class="bar"><i id="pbar"></i></div>
+  <div class="card">
+    <div class="qtext" id="qt"></div>
+    <div id="body"></div>
+    <div class="fb" id="fb"></div>
+    <button class="main hide" id="next">次へ →</button>
+  </div>
+</section>
+
+<!-- ============ RESULT ============ -->
+<section id="result" class="hide">
+  <h1>結果</h1>
+  <div class="card">
+    <div class="score"><div class="n" id="sc"></div><div><span class="judge" id="jd"></span></div></div>
+  </div>
+
+  <h2>力ごとの定着</h2>
+  <div class="card"><table id="kct"></table>
+    <p class="sub" style="margin:9px 0 0">◯＝この場では正しく使えた／△＝ヒントが要る／×＝もう一度確認<br>
+    画面の◯は目安です。本当に身についたかは「別の日にもう一度やって、続けて正解できるか」で決まります。</p>
+  </div>
+
+  <h2>つまずきの型</h2>
+  <div class="card" id="tags"></div>
+
+  <h2>次にやること</h2>
+  <div class="card" id="next2"></div>
+
+  <h2>要点まとめ</h2>
+  <div class="card"><table>
+<tr><th>pH</th><th>1</th><th>3</th><th>7</th><th>11</th><th>13</th></tr>
+<tr><td>[H⁺]〔mol/L〕</td><td>10⁻¹</td><td>10⁻³</td><td>10⁻⁷</td><td>10⁻¹¹</td><td>10⁻¹³</td></tr>
+<tr><td>[OH⁻]〔mol/L〕</td><td>10⁻¹³</td><td>10⁻¹¹</td><td>10⁻⁷</td><td>10⁻³</td><td>10⁻¹</td></tr>
+<tr><td>性質</td><td colspan="2">酸性</td><td>中性</td><td colspan="2">塩基性</td></tr>
+</table>
+<p class="sub" style="margin:8px 0 0"><b>pH の求め方</b>　酸：[H⁺]＝価数×c×α　塩基：[OH⁻]＝価数×c×α → 表で [H⁺] に直す<br>
+<b>希釈</b>　強酸を10倍に薄める → pH が1大きくなる。ただし7をこえない。<br>
+<b>指示薬</b>　MO 赤→黄（3.1〜4.4）　BTB 黄→緑→青（6.0〜7.6）　PP 無色→赤（8.0〜9.8）</p></div>
+
+  <h2>全問の確認</h2>
+  <div class="card" id="rev"></div>
+
+  <button class="main" onclick="location.reload()">もう一度やる</button>
+  <p class="foot" id="submitStatus"></p>
+  <p class="foot"><a href="index.html">← クイズ一覧に戻る</a></p>
+</section>
+
+</div>
+<script>
+/* ====== データ ====== */
+const CODE="222", UNIT="水素イオン濃度とpH";
+const KC={"K1":"[H⁺] と [OH⁻] の大小から、酸性・中性・塩基性を判定できる","K2":"[H⁺]＝1.0×10⁻ⁿ のとき pH＝n を使い、[OH⁻] から [H⁺] を求められる","K3":"[H⁺]＝価数×c×α から pH を求められる","K4":"希釈による pH の変化を答えられる","K5":"指示薬の変色域と色を答えられる"};
+const ITEMS=[{"kc":"K1","lv":1,"q":"純水（25℃）の水素イオン濃度 [H⁺] は何 mol/L か。","c":["1.0×10⁻⁷ mol/L","1.0×10⁻¹⁴ mol/L","1.0 mol/L","7.0 mol/L"],"a":0,"tg":{"1":"中性の値の誤り","3":"中性の値の誤り"},"hint":"pH＝7 のときの [H⁺] です。","exp":"純水では [H⁺]＝[OH⁻]＝1.0×10⁻⁷ mol/L（25℃）"},{"kc":"K1","lv":1,"q":"水溶液が中性であるときの [H⁺] と [OH⁻] の関係はどれか。","c":["[H⁺]＝[OH⁻]","[H⁺]＞[OH⁻]","[H⁺]＜[OH⁻]","[H⁺]＝0"],"a":0,"tg":{"1":"中性の値の誤り","2":"中性の値の誤り"},"hint":"どちらも同じだけあります。","exp":"中性は [H⁺]＝[OH⁻] です。"},{"kc":"K1","lv":1,"q":"水溶液が酸性であるときの [H⁺] と [OH⁻] の関係はどれか。","c":["[H⁺]＞[OH⁻]","[H⁺]＜[OH⁻]","[H⁺]＝[OH⁻]","[OH⁻]＝0"],"a":0,"tg":{"1":"pHの向き"},"hint":"酸性では H⁺ が多くなります。","exp":"酸性は [H⁺]＞[OH⁻] です。"},{"kc":"K1","lv":1,"q":"純水がわずかに電離するときの式として正しいものはどれか。","c":["H₂O ⇄ H⁺ ＋ OH⁻","H₂O → H₂ ＋ O","2H₂O → 2H₂ ＋ O₂","H₂O ⇄ 2H⁺ ＋ O²⁻"],"a":0,"hint":"H⁺ と OH⁻ が同じ数だけできます。","exp":"H₂O ⇄ H⁺ ＋ OH⁻"},{"kc":"K1","lv":2,"q":"純水に酸を溶かしたときの変化として正しいものはどれか。","c":["[H⁺] が増加し、[OH⁻] が減少する","[H⁺] も [OH⁻] も増加する","[H⁺] が減少し、[OH⁻] が増加する","[H⁺] は増加し、[OH⁻] は変わらない"],"a":0,"tg":{"2":"pHの向き"},"hint":"[H⁺] と [OH⁻] は反比例の関係にあります。","exp":"酸を加えると [H⁺] が増え、[OH⁻] が減ります。"},{"kc":"K1","lv":2,"q":"25℃で [H⁺]＝1.0×10⁻⁴ mol/L の水溶液は何性か。","c":["酸性","中性","塩基性","判定できない"],"a":0,"tg":{"2":"pHの向き"},"hint":"1.0×10⁻⁷ mol/L と比べます。","exp":"10⁻⁴ ＞ 10⁻⁷ なので酸性です。"},{"kc":"K1","lv":2,"q":"25℃で [H⁺]＝1.0×10⁻¹⁰ mol/L の水溶液は何性か。","c":["塩基性","酸性","中性","判定できない"],"a":0,"tg":{"1":"pHの向き"},"hint":"10⁻¹⁰ と 10⁻⁷ はどちらが大きいですか。","exp":"10⁻¹⁰ ＜ 10⁻⁷ なので塩基性です。"},{"kc":"K1","lv":2,"q":"25℃で [OH⁻]＝1.0×10⁻³ mol/L の水溶液は何性か。","c":["塩基性","酸性","中性","判定できない"],"a":0,"tg":{"1":"[OH⁻]のままpH"},"hint":"OH⁻ が多い水溶液です。","exp":"[OH⁻]＞1.0×10⁻⁷ なので塩基性です。"},{"kc":"K1","lv":3,"q":"水溶液の酸性・塩基性の度合いを [H⁺] だけで表せる理由はどれか。","c":["[H⁺] と [OH⁻] の積が一定なので、[H⁺] が決まれば [OH⁻] も決まるから","[OH⁻] はつねに0だから","[OH⁻] は測定できないから","[H⁺] と [OH⁻] はつねに等しいから"],"a":0,"tg":{"3":"中性の値の誤り"},"hint":"[H⁺][OH⁻]＝（一定）","exp":"積が一定なので、片方がわかればもう一方も決まります。"},{"kc":"K1","lv":3,"q":"25℃の水溶液について正しい記述はどれか。","c":["塩基性の水溶液にも H⁺ は存在する","塩基性の水溶液には H⁺ が存在しない","酸性の水溶液には OH⁻ が存在しない","中性の水溶液にはイオンが存在しない"],"a":0,"hint":"水の電離は止まりません。","exp":"どの水溶液にも H⁺ と OH⁻ はともに存在し、多いほうで性質が決まります。"},{"kc":"K2","lv":1,"q":"[H⁺]＝1.0×10⁻³ mol/L の水溶液の pH はいくらか。","c":["3","−3","11","0.001"],"a":0,"tg":{"2":"[OH⁻]のままpH"},"hint":"[H⁺]＝1.0×10⁻ⁿ のとき pH＝n","exp":"pH＝3"},{"kc":"K2","lv":1,"q":"[H⁺]＝1.0×10⁻⁵ mol/L の水溶液の pH はいくらか。","c":["5","9","−5","10"],"a":0,"tg":{"1":"[OH⁻]のままpH"},"hint":"指数の数字を読みます。","exp":"pH＝5"},{"kc":"K2","lv":1,"q":"25℃で中性の水溶液の pH はいくらか。","c":["7","0","14","1"],"a":0,"tg":{"1":"中性の値の誤り","2":"中性の値の誤り"},"hint":"[H⁺]＝1.0×10⁻⁷ mol/L です。","exp":"pH＝7"},{"kc":"K2","lv":1,"q":"25℃で酸性の水溶液の pH の範囲として正しいものはどれか。","c":["pH ＜ 7","pH ＞ 7","pH ＝ 7","pH ＞ 14"],"a":0,"tg":{"1":"pHの向き"},"hint":"酸性ほど [H⁺] が大きく、pH は…","exp":"酸性は pH＜7、塩基性は pH＞7 です。"},{"kc":"K2","lv":1,"q":"pH＝2 の水溶液の [H⁺] は何 mol/L か。","c":["1.0×10⁻² mol/L","1.0×10² mol/L","2.0 mol/L","1.0×10⁻¹² mol/L"],"a":0,"tg":{"3":"[OH⁻]のままpH"},"hint":"pH＝n のとき [H⁺]＝1.0×10⁻ⁿ","exp":"1.0×10⁻² mol/L"},{"kc":"K2","lv":2,"q":"酸性が強い水溶液ほど pH はどうなるか。","c":["小さくなる","大きくなる","7に近づく","変わらない"],"a":0,"tg":{"1":"pHの向き"},"hint":"[H⁺] が大きいほど…","exp":"酸性が強いほど pH は小さくなります。"},{"kc":"K2","lv":2,"q":"pH＝3 の水溶液と pH＝5 の水溶液では、[H⁺] は何倍ちがうか。","c":["pH＝3 のほうが100倍大きい","pH＝5 のほうが100倍大きい","pH＝3 のほうが2倍大きい","pH＝5 のほうが2倍大きい"],"a":0,"tg":{"1":"pHの向き","2":"pHの向き"},"hint":"pH が1ちがうと [H⁺] は10倍ちがいます。","exp":"10⁻³ ÷ 10⁻⁵ ＝ 100。pH＝3 のほうが100倍大きい。"},{"kc":"K2","lv":2,"q":"25℃で [OH⁻]＝1.0×10⁻² mol/L の水溶液の [H⁺] は何 mol/L か。","c":["1.0×10⁻¹² mol/L","1.0×10⁻² mol/L","1.0×10⁻⁷ mol/L","1.0×10² mol/L"],"a":0,"tg":{"1":"[OH⁻]のままpH"},"hint":"表3で [OH⁻] の行から [H⁺] を読みます。","exp":"[H⁺]＝1.0×10⁻¹² mol/L"},{"kc":"K2","lv":2,"q":"25℃で [OH⁻]＝1.0×10⁻³ mol/L の水溶液の pH はいくらか。","c":["11","3","7","−3"],"a":0,"tg":{"1":"[OH⁻]のままpH"},"hint":"まず [H⁺] に直します。","exp":"[H⁺]＝1.0×10⁻¹¹ mol/L なので pH＝11"},{"kc":"K2","lv":2,"q":"25℃で pH＝12 の水溶液の [OH⁻] は何 mol/L か。","c":["1.0×10⁻² mol/L","1.0×10⁻¹² mol/L","1.0×10¹² mol/L","1.2×10⁻¹ mol/L"],"a":0,"tg":{"1":"[OH⁻]のままpH"},"hint":"[H⁺]＝10⁻¹² のときの [OH⁻] を表3で読みます。","exp":"[OH⁻]＝1.0×10⁻² mol/L"},{"kc":"K2","lv":2,"q":"25℃で塩基性の水溶液について正しいものはどれか。","c":["[H⁺]＜1.0×10⁻⁷ mol/L で pH＞7","[H⁺]＞1.0×10⁻⁷ mol/L で pH＞7","[H⁺]＜1.0×10⁻⁷ mol/L で pH＜7","[H⁺]＝0 で pH＝14"],"a":0,"tg":{"1":"pHの向き","2":"pHの向き"},"hint":"塩基性では H⁺ が少なくなります。","exp":"[H⁺]＜10⁻⁷ なので pH＞7"},{"kc":"K2","lv":3,"q":"25℃で、[H⁺] と [OH⁻] の積はいくらか。","c":["1.0×10⁻¹⁴ (mol/L)²","1.0×10⁻⁷ (mol/L)²","1.0 (mol/L)²","14 (mol/L)²"],"a":0,"tg":{"1":"中性の値の誤り"},"hint":"中性で 10⁻⁷ × 10⁻⁷ を計算します。","exp":"1.0×10⁻⁷ × 1.0×10⁻⁷ ＝ 1.0×10⁻¹⁴"},{"kc":"K2","lv":3,"q":"25℃で [OH⁻]＝1.0×10⁻⁵ mol/L の水溶液の pH はいくらか。","c":["9","5","−5","19"],"a":0,"tg":{"1":"[OH⁻]のままpH"},"hint":"[H⁺]×[OH⁻]＝1.0×10⁻¹⁴","exp":"[H⁺]＝1.0×10⁻⁹ mol/L、pH＝9"},{"kc":"K2","lv":3,"q":"pH＝4 の水溶液と pH＝10 の水溶液の説明として正しいものはどれか（25℃）。","c":["pH＝4 は [H⁺]＝10⁻⁴、pH＝10 は [OH⁻]＝10⁻⁴","どちらも [H⁺]＝10⁻⁴","pH＝4 は [OH⁻]＝10⁻⁴、pH＝10 は [H⁺]＝10⁻⁴","どちらも中性に近い"],"a":0,"tg":{"2":"[OH⁻]のままpH"},"hint":"pH＝10 なら [H⁺]＝10⁻¹⁰ です。","exp":"pH＝10 では [H⁺]＝10⁻¹⁰、[OH⁻]＝10⁻⁴ です。"},{"kc":"K2","lv":3,"q":"[H⁺]＝1.0 mol/L の水溶液の pH はいくらか。","c":["0","1","14","7"],"a":0,"tg":{"1":"pHの向き"},"hint":"1.0 ＝ 1.0×10⁰","exp":"1.0×10⁰ なので pH＝0"},{"kc":"K3","lv":1,"q":"1価の酸の水溶液の [H⁺] を求める式として正しいものはどれか（c：モル濃度、α：電離度）。","c":["c × α","c ÷ α","c × α × 2","α ÷ c"],"a":0,"tg":{"2":"価数の掛け忘れ"},"hint":"電離したぶんだけ H⁺ になります。","exp":"[H⁺]＝価数×c×α、1価なら c×α"},{"kc":"K3","lv":1,"q":"0.10 mol/L の塩酸（電離度 1.0）の pH はいくらか。","c":["1","0.1","10","13"],"a":0,"tg":{"3":"[OH⁻]のままpH"},"hint":"[H⁺]＝0.10 ＝ 1.0×10⁻¹","exp":"[H⁺]＝1.0×10⁻¹ mol/L、pH＝1"},{"kc":"K3","lv":1,"q":"0.010 mol/L の塩酸（電離度 1.0）の pH はいくらか。","c":["2","1","12","0.01"],"a":0,"tg":{"2":"[OH⁻]のままpH"},"hint":"0.010 ＝ 1.0×10⁻²","exp":"pH＝2"},{"kc":"K3","lv":2,"q":"0.040 mol/L の酢酸水溶液（電離度 0.025）の pH はいくらか。","c":["3","2","1","4"],"a":0,"tg":{"1":"電離度の掛け忘れ"},"hint":"0.040 × 0.025 を計算します。","exp":"[H⁺]＝0.040×0.025＝1.0×10⁻³、pH＝3"},{"kc":"K3","lv":2,"q":"0.010 mol/L の水酸化ナトリウム水溶液（電離度 1.0）の pH はいくらか。","c":["12","2","10","7"],"a":0,"tg":{"1":"[OH⁻]のままpH"},"hint":"[OH⁻]＝1.0×10⁻² から [H⁺] に直します。","exp":"[H⁺]＝1.0×10⁻¹²、pH＝12"},{"kc":"K3","lv":2,"q":"0.0010 mol/L の水酸化カリウム水溶液（電離度 1.0）の pH はいくらか。","c":["11","3","10","4"],"a":0,"tg":{"1":"[OH⁻]のままpH"},"hint":"[OH⁻]＝1.0×10⁻³","exp":"[H⁺]＝1.0×10⁻¹¹、pH＝11"},{"kc":"K3","lv":2,"q":"0.0050 mol/L の水酸化バリウム水溶液（完全に電離）の [OH⁻] は何 mol/L か。","c":["1.0×10⁻² mol/L","5.0×10⁻³ mol/L","2.5×10⁻³ mol/L","1.0×10⁻¹² mol/L"],"a":0,"tg":{"1":"価数の掛け忘れ","3":"[OH⁻]のままpH"},"hint":"Ba(OH)₂ は2価です。","exp":"0.0050 × 2 ＝ 1.0×10⁻² mol/L"},{"kc":"K3","lv":2,"q":"0.0050 mol/L の水酸化バリウム水溶液（完全に電離）の pH はいくらか。","c":["12","2","11","2.3"],"a":0,"tg":{"1":"[OH⁻]のままpH","2":"価数の掛け忘れ"},"hint":"[OH⁻]＝0.0050×2","exp":"[OH⁻]＝1.0×10⁻²、[H⁺]＝1.0×10⁻¹²、pH＝12"},{"kc":"K3","lv":2,"q":"0.0050 mol/L の硫酸（完全に電離）の pH はいくらか。","c":["2","3","12","2.3"],"a":0,"tg":{"1":"価数の掛け忘れ"},"hint":"H₂SO₄ は2価です。","exp":"[H⁺]＝0.0050×2＝1.0×10⁻²、pH＝2"},{"kc":"K3","lv":2,"q":"0.040 mol/L のアンモニア水（電離度 0.025）の pH はいくらか。","c":["11","3","12","10"],"a":0,"tg":{"1":"[OH⁻]のままpH"},"hint":"[OH⁻]＝0.040×0.025","exp":"[OH⁻]＝1.0×10⁻³、[H⁺]＝1.0×10⁻¹¹、pH＝11"},{"kc":"K3","lv":3,"q":"0.10 mol/L の酢酸水溶液（電離度 0.010）の pH はいくらか。","c":["3","1","2","4"],"a":0,"tg":{"1":"電離度の掛け忘れ"},"hint":"0.10 × 0.010","exp":"[H⁺]＝1.0×10⁻³、pH＝3"},{"kc":"K3","lv":3,"q":"0.050 mol/L の水酸化カルシウム水溶液（完全に電離）の pH はいくらか。","c":["13","1","12","11"],"a":0,"tg":{"1":"[OH⁻]のままpH","2":"価数の掛け忘れ"},"hint":"Ca(OH)₂ は2価です。","exp":"[OH⁻]＝0.050×2＝0.10、[H⁺]＝1.0×10⁻¹³、pH＝13"},{"kc":"K3","lv":3,"q":"同じ 0.10 mol/L の塩酸と酢酸水溶液の pH を比べた。正しいものはどれか。","c":["塩酸のほうが pH が小さい","酢酸水溶液のほうが pH が小さい","どちらも pH は同じ","どちらも pH は7"],"a":0,"tg":{"1":"pHの向き","2":"電離度の掛け忘れ"},"hint":"[H⁺] が大きいのはどちらですか。","exp":"塩酸のほうが [H⁺] が大きいので、pH は小さくなります。"},{"kc":"K3","lv":3,"q":"同じ 0.10 mol/L のアンモニア水と水酸化ナトリウム水溶液の pH を比べた。正しいものはどれか。","c":["アンモニア水のほうが pH が小さい","アンモニア水のほうが pH が大きい","どちらも pH は同じ","どちらも pH は7より小さい"],"a":0,"tg":{"1":"pHの向き","2":"電離度の掛け忘れ"},"hint":"[OH⁻] が小さいのはどちらですか。","exp":"アンモニア水は [OH⁻] が小さく塩基性が弱いので、pH は小さくなります。"},{"kc":"K3","lv":3,"q":"pH＝2 の塩酸のモル濃度は何 mol/L か（電離度 1.0）。","c":["1.0×10⁻² mol/L","2.0 mol/L","1.0×10² mol/L","1.0×10⁻¹² mol/L"],"a":0,"tg":{"3":"[OH⁻]のままpH"},"hint":"[H⁺]＝1.0×10⁻² で、1価の強酸です。","exp":"[H⁺]＝c なので 1.0×10⁻² mol/L"},{"kc":"K3","lv":3,"q":"pH＝3 の酢酸水溶液の濃度が 0.10 mol/L のとき、電離度はいくらか。","c":["0.010","0.10","0.0010","0.030"],"a":0,"hint":"[H⁺]＝1.0×10⁻³ ＝ 0.10 × α","exp":"α＝1.0×10⁻³ ÷ 0.10 ＝ 0.010"},{"kc":"K4","lv":1,"q":"溶液に溶媒を加えて濃度を小さくすることを何というか。","c":["希釈","濃縮","中和","電離"],"a":0,"hint":"めんつゆを水で薄めることも同じ操作です。","exp":"希釈といいます。"},{"kc":"K4","lv":2,"q":"pH＝1 の塩酸を水で10倍に薄めると pH はいくらになるか。","c":["2","0","10","1"],"a":0,"tg":{"1":"pHの向き"},"hint":"[H⁺] が1/10になります。","exp":"[H⁺] 10⁻¹ → 10⁻²、pH＝2"},{"kc":"K4","lv":2,"q":"pH＝2 の塩酸を水で100倍に薄めると pH はいくらになるか。","c":["4","3","0","200"],"a":0,"tg":{"1":"pHの向き"},"hint":"10倍で pH が1変わります。","exp":"[H⁺] 10⁻² → 10⁻⁴、pH＝4"},{"kc":"K4","lv":2,"q":"pH＝3 の塩酸を水で100倍に薄めると pH はいくらになるか。","c":["5","1","6","3"],"a":0,"tg":{"1":"pHの向き"},"hint":"100倍は10倍を2回。","exp":"pH＝5"},{"kc":"K4","lv":2,"q":"pH＝12 の水酸化ナトリウム水溶液を水で10倍に薄めると pH はいくらになるか。","c":["11","13","2","12"],"a":0,"tg":{"1":"pHの向き"},"hint":"[OH⁻] が1/10になると、塩基性は弱くなります。","exp":"[OH⁻] 10⁻² → 10⁻³、[H⁺]＝10⁻¹¹、pH＝11"},{"kc":"K4","lv":2,"q":"pH＝10 の水酸化ナトリウム水溶液を水で100倍に薄めると pH はいくらになるか。","c":["8","12","6","10"],"a":0,"tg":{"1":"pHの向き","2":"希釈で7をこえる"},"hint":"塩基を薄めると pH は7に近づきます。","exp":"[OH⁻] 10⁻⁴ → 10⁻⁶、[H⁺]＝10⁻⁸、pH＝8"},{"kc":"K4","lv":3,"q":"pH＝5 の塩酸を水で1000倍に薄めると、pH はどうなるか。","c":["7に近づくが、7より大きくはならない","8になる","5のまま変わらない","2になる"],"a":0,"tg":{"1":"希釈で7をこえる","3":"pHの向き"},"hint":"酸をいくら薄めても塩基性にはなりません。","exp":"水の電離による H⁺ が無視できなくなるため、pH は7に近づくだけです。"},{"kc":"K4","lv":3,"q":"酸の水溶液をいくら薄めても pH が7をこえない理由はどれか。","c":["水の電離で生じる H⁺ を無視できなくなるから","酸が電離しなくなるから","OH⁻ がなくなるから","水が酸性だから"],"a":0,"tg":{"1":"希釈で7をこえる","2":"希釈で7をこえる"},"hint":"純水もわずかに電離しています。","exp":"水自身の電離による H⁺ があるため、pH は7に近づくだけです。"},{"kc":"K4","lv":3,"q":"強塩基の水溶液を水で10倍ずつ薄めていくときの pH の変化として正しいものはどれか。","c":["1ずつ小さくなり、7に近づく","1ずつ大きくなる","1ずつ小さくなり、やがて7より小さくなる","変わらない"],"a":0,"tg":{"1":"pHの向き","2":"希釈で7をこえる"},"hint":"塩基の場合は酸と逆向きです。","exp":"pH は1ずつ小さくなり、7より小さくはなりません。"},{"kc":"K4","lv":3,"q":"pH＝1 の塩酸 10 mL を 1000 mL にすると pH はいくらになるか。","c":["3","2","100","0.01"],"a":0,"tg":{"1":"pHの向き"},"hint":"何倍に薄めたかを先に考えます。","exp":"100倍に希釈したので pH は2大きくなり3"},{"kc":"K5","lv":1,"q":"水溶液の pH によって色が変化する物質を何というか。","c":["pH 指示薬","触媒","標準液","電解質"],"a":0,"hint":"リトマスや BTB の仲間です。","exp":"pH 指示薬（単に指示薬）といいます。"},{"kc":"K5","lv":1,"q":"指示薬の色が変わる pH の範囲を何というか。","c":["変色域","中和点","電離度","終点"],"a":0,"hint":"色が変わる「範囲」です。","exp":"変色域といいます。"},{"kc":"K5","lv":1,"q":"BTB 溶液が中性で示す色はどれか。","c":["緑色","青色","黄色","赤色"],"a":0,"tg":{"1":"指示薬の色の取り違え","2":"指示薬の色の取り違え"},"hint":"酸性で黄色、塩基性で青色です。","exp":"中性では緑色です。"},{"kc":"K5","lv":1,"q":"フェノールフタレインを塩基性の水溶液に加えると何色になるか。","c":["赤色","無色","黄色","青色"],"a":0,"tg":{"1":"指示薬の色の取り違え","2":"指示薬の色の取り違え"},"hint":"酸性・中性では無色です。","exp":"塩基性で赤色になります。"},{"kc":"K5","lv":2,"q":"メチルオレンジの色の変化として正しいものはどれか（酸性側 → 塩基性側）。","c":["赤色 → 黄色","黄色 → 赤色","無色 → 赤色","黄色 → 青色"],"a":0,"tg":{"1":"指示薬の色の取り違え","2":"指示薬の色の取り違え","3":"指示薬の色の取り違え"},"hint":"酸性側で赤くなります。","exp":"メチルオレンジは酸性側で赤色、塩基性側で黄色です。"},{"kc":"K5","lv":2,"q":"フェノールフタレインの変色域として正しいものはどれか。","c":["pH 8.0〜9.8","pH 3.1〜4.4","pH 6.0〜7.6","pH 1.2〜2.8"],"a":0,"tg":{"1":"指示薬の色の取り違え","2":"指示薬の色の取り違え"},"hint":"塩基性側にあります。","exp":"フェノールフタレインは pH 8.0〜9.8"},{"kc":"K5","lv":2,"q":"メチルオレンジの変色域として正しいものはどれか。","c":["pH 3.1〜4.4","pH 8.0〜9.8","pH 6.0〜7.6","pH 10〜12"],"a":0,"tg":{"1":"指示薬の色の取り違え","2":"指示薬の色の取り違え"},"hint":"酸性側にあります。","exp":"メチルオレンジは pH 3.1〜4.4"},{"kc":"K5","lv":2,"q":"BTB の変色域として正しいものはどれか。","c":["pH 6.0〜7.6","pH 3.1〜4.4","pH 8.0〜9.8","pH 0〜2"],"a":0,"tg":{"1":"指示薬の色の取り違え","2":"指示薬の色の取り違え"},"hint":"中性付近です。","exp":"BTB は pH 6.0〜7.6"},{"kc":"K5","lv":2,"q":"水溶液の pH を正確に測定したいときに使うものはどれか。","c":["pH 計","リトマス紙","BTB 溶液","メチルオレンジ"],"a":0,"hint":"数値で表示する器具です。","exp":"正確な値は pH 計で測定します。"},{"kc":"K5","lv":3,"q":"pH＝5 の水溶液にメチルオレンジを加えると何色になるか。","c":["黄色","赤色","無色","青色"],"a":0,"tg":{"1":"指示薬の色の取り違え"},"hint":"変色域 3.1〜4.4 よりも塩基性側です。","exp":"pH 4.4 より大きいので黄色です。"},{"kc":"K5","lv":3,"q":"pH＝6 の水溶液にフェノールフタレインを加えると何色になるか。","c":["無色","赤色","黄色","緑色"],"a":0,"tg":{"1":"指示薬の色の取り違え"},"hint":"変色域は 8.0〜9.8 です。","exp":"pH 8.0 より小さいので無色です。"},{"kc":"K5","lv":3,"q":"pH＝9 の水溶液に BTB を加えると何色になるか。","c":["青色","黄色","緑色","赤色"],"a":0,"tg":{"1":"指示薬の色の取り違え","2":"指示薬の色の取り違え"},"hint":"変色域 6.0〜7.6 よりも塩基性側です。","exp":"pH 7.6 より大きいので青色です。"},{"kc":"K5","lv":3,"q":"pH＝3 の水溶液に加えたときの色の組合せとして正しいものはどれか。","c":["メチルオレンジ 赤色、フェノールフタレイン 無色","メチルオレンジ 黄色、フェノールフタレイン 赤色","メチルオレンジ 赤色、フェノールフタレイン 赤色","メチルオレンジ 黄色、フェノールフタレイン 無色"],"a":0,"tg":{"1":"指示薬の色の取り違え","2":"指示薬の色の取り違え","3":"指示薬の色の取り違え"},"hint":"pH＝3 は MO の変色域より酸性側です。","exp":"MO は 3.1 より小さいので赤色、PP は無色です。"}];
+const STEPS=[{"id":"F1","mode":"fill","given":2,"kc":"K3","tag":"価数の掛け忘れ","title":"0.0050 mol/L の硫酸（完全に電離）の pH を求めよう。","exp":"[H⁺]＝2×0.0050＝1.0×10⁻² mol/L、pH＝2。","steps":[{"q":"S1　硫酸 H₂SO₄ の価数はいくつか。","c":["2価","1価","4価","3価"],"a":0,"exp":"2価です。"},{"q":"S2　[H⁺] を求める式はどれか。","c":["2 × 0.0050 × 1","0.0050 × 1","0.0050 ÷ 2","2 ÷ 0.0050"],"a":0,"tg":{"1":"価数の掛け忘れ"},"exp":"[H⁺]＝価数×c×α"},{"q":"S3　[H⁺] は何 mol/L か。","c":["1.0×10⁻² mol/L","5.0×10⁻³ mol/L","2.5×10⁻³ mol/L","1.0×10⁻³ mol/L"],"a":0,"tg":{"1":"価数の掛け忘れ"},"hint":"0.0050 × 2 を計算します。","exp":"1.0×10⁻² mol/L"},{"q":"S4　pH はいくらか。","c":["2","3","12","2.3"],"a":0,"tg":{"1":"価数の掛け忘れ","2":"[OH⁻]のままpH"},"hint":"[H⁺]＝1.0×10⁻ⁿ のとき pH＝n","exp":"pH＝2"}]},{"id":"F2","mode":"fill","given":2,"kc":"K2","tag":"[OH⁻]のままpH","title":"0.010 mol/L の水酸化ナトリウム水溶液（電離度 1.0）の pH を求めよう。","exp":"[OH⁻]＝1.0×10⁻² → [H⁺]＝1.0×10⁻¹² → pH＝12。","steps":[{"q":"S1　NaOH は何価の塩基か。","c":["1価","2価","0価","3価"],"a":0,"exp":"1価です。"},{"q":"S2　[OH⁻] は何 mol/L か。","c":["1.0×10⁻² mol/L","1.0×10⁻¹² mol/L","2.0×10⁻² mol/L","1.0×10⁻⁷ mol/L"],"a":0,"exp":"0.010 × 1 × 1.0 ＝ 1.0×10⁻² mol/L"},{"q":"S3　[H⁺] は何 mol/L か。","c":["1.0×10⁻¹² mol/L","1.0×10⁻² mol/L","1.0×10⁻⁷ mol/L","1.0×10² mol/L"],"a":0,"tg":{"1":"[OH⁻]のままpH"},"hint":"[H⁺]×[OH⁻]＝1.0×10⁻¹⁴ です。","exp":"1.0×10⁻¹² mol/L"},{"q":"S4　pH はいくらか。","c":["12","2","10","7"],"a":0,"tg":{"1":"[OH⁻]のままpH"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"pH＝12"}]},{"id":"F3","mode":"fill","given":2,"kc":"K3","tag":"電離度の掛け忘れ","title":"0.040 mol/L の酢酸水溶液（電離度 0.025）の pH を求めよう。","exp":"[H⁺]＝0.040×0.025＝1.0×10⁻³、pH＝3。","steps":[{"q":"S1　酢酸の価数はいくつか。","c":["1価","4価","2価","3価"],"a":0,"exp":"1価です。"},{"q":"S2　[H⁺] を求める式はどれか。","c":["1 × 0.040 × 0.025","1 × 0.040","0.040 ÷ 0.025","4 × 0.040 × 0.025"],"a":0,"tg":{"1":"電離度の掛け忘れ"},"exp":"価数×c×α"},{"q":"S3　[H⁺] は何 mol/L か。","c":["1.0×10⁻³ mol/L","4.0×10⁻² mol/L","1.0×10⁻² mol/L","1.6 mol/L"],"a":0,"tg":{"1":"電離度の掛け忘れ"},"hint":"0.040 × 0.025","exp":"1.0×10⁻³ mol/L"},{"q":"S4　pH はいくらか。","c":["3","1.4","2","11"],"a":0,"tg":{"3":"[OH⁻]のままpH"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"pH＝3"}]},{"id":"F4","mode":"fill","given":2,"kc":"K4","tag":"希釈で7をこえる","title":"pH＝2 の塩酸 10 mL に水を加えて 1000 mL にした。pH を求めよう。","exp":"100倍に希釈 → [H⁺] 10⁻² → 10⁻⁴、pH＝4。","steps":[{"q":"S1　何倍に薄めたことになるか。","c":["100倍","10倍","1000倍","990倍"],"a":0,"exp":"1000 ÷ 10 ＝ 100倍"},{"q":"S2　薄める前の [H⁺] は何 mol/L か。","c":["1.0×10⁻² mol/L","2.0 mol/L","1.0×10⁻¹² mol/L","1.0×10² mol/L"],"a":0,"exp":"pH＝2 なので 1.0×10⁻² mol/L"},{"q":"S3　薄めたあとの [H⁺] は何 mol/L か。","c":["1.0×10⁻⁴ mol/L","1.0×10⁻³ mol/L","1.0×10⁰ mol/L","1.0×10⁻² mol/L"],"a":0,"tg":{"2":"pHの向き"},"hint":"100倍に薄めると [H⁺] は1/100です。","exp":"1.0×10⁻⁴ mol/L"},{"q":"S4　pH はいくらか。","c":["4","0","3","102"],"a":0,"tg":{"1":"pHの向き"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"pH＝4"}]},{"id":"F5","mode":"fill","given":2,"kc":"K5","tag":"指示薬の色の取り違え","title":"pH＝10 の水溶液に、メチルオレンジ・フェノールフタレインを別々に加えたときの色を答えよう。","exp":"MO（3.1〜4.4）より塩基性側なので黄色、PP（8.0〜9.8）より塩基性側なので赤色。","steps":[{"q":"S1　メチルオレンジの変色域はどれか。","c":["pH 3.1〜4.4","pH 8.0〜9.8","pH 6.0〜7.6","pH 10〜12"],"a":0,"tg":{"1":"指示薬の色の取り違え"},"exp":"3.1〜4.4"},{"q":"S2　pH＝10 でメチルオレンジは何色か。","c":["黄色","赤色","橙色","無色"],"a":0,"tg":{"1":"指示薬の色の取り違え"},"hint":"変色域より塩基性側です。","exp":"黄色"},{"q":"S3　フェノールフタレインの変色域はどれか。","c":["pH 8.0〜9.8","pH 3.1〜4.4","pH 6.0〜7.6","pH 11〜13"],"a":0,"tg":{"1":"指示薬の色の取り違え"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"8.0〜9.8"},{"q":"S4　pH＝10 でフェノールフタレインは何色か。","c":["赤色","無色","黄色","青色"],"a":0,"tg":{"1":"指示薬の色の取り違え"},"hint":"変色域より塩基性側です。","exp":"赤色"}]},{"id":"S6","mode":"self","given":0,"kc":"K3","tag":"価数の掛け忘れ","title":"0.050 mol/L の水酸化カルシウム水溶液（完全に電離）の pH を求めよう。","exp":"[OH⁻]＝2×0.050＝0.10 → [H⁺]＝1.0×10⁻¹³ → pH＝13。","steps":[{"q":"S1　Ca(OH)₂ の価数はいくつか。","c":["2価","1価","3価","4価"],"a":0,"hint":"OH の数です。","exp":"2価"},{"q":"S2　[OH⁻] は何 mol/L か。","c":["0.10 mol/L","0.050 mol/L","0.025 mol/L","1.0×10⁻¹³ mol/L"],"a":0,"tg":{"1":"価数の掛け忘れ"},"hint":"0.050 × 2","exp":"0.10 mol/L"},{"q":"S3　[H⁺] は何 mol/L か。","c":["1.0×10⁻¹³ mol/L","1.0×10⁻¹ mol/L","1.0×10⁻¹² mol/L","5.0×10⁻² mol/L"],"a":0,"tg":{"1":"[OH⁻]のままpH"},"hint":"[H⁺]×[OH⁻]＝1.0×10⁻¹⁴","exp":"1.0×10⁻¹³ mol/L"},{"q":"S4　pH はいくらか。","c":["13","1","12","2"],"a":0,"tg":{"1":"[OH⁻]のままpH"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"pH＝13"}]},{"id":"S7","mode":"self","given":0,"kc":"K3","tag":"電離度の掛け忘れ","title":"0.040 mol/L のアンモニア水（電離度 0.025）の pH を求めよう。","exp":"[OH⁻]＝0.040×0.025＝1.0×10⁻³ → [H⁺]＝1.0×10⁻¹¹ → pH＝11。","steps":[{"q":"S1　[OH⁻] を求める式はどれか。","c":["1 × 0.040 × 0.025","1 × 0.040","3 × 0.040 × 0.025","0.040 ÷ 0.025"],"a":0,"tg":{"1":"電離度の掛け忘れ"},"hint":"NH₃ は1価の塩基です。","exp":"価数×c×α"},{"q":"S2　[OH⁻] は何 mol/L か。","c":["1.0×10⁻³ mol/L","4.0×10⁻² mol/L","1.0×10⁻¹¹ mol/L","2.5×10⁻² mol/L"],"a":0,"tg":{"1":"電離度の掛け忘れ"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"1.0×10⁻³ mol/L"},{"q":"S3　[H⁺] は何 mol/L か。","c":["1.0×10⁻¹¹ mol/L","1.0×10⁻³ mol/L","1.0×10⁻⁷ mol/L","1.0×10⁻¹⁴ mol/L"],"a":0,"tg":{"1":"[OH⁻]のままpH"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"1.0×10⁻¹¹ mol/L"},{"q":"S4　pH はいくらか。","c":["11","3","12","10"],"a":0,"tg":{"1":"[OH⁻]のままpH"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"pH＝11"}]},{"id":"S8","mode":"self","given":0,"kc":"K4","tag":"希釈で7をこえる","title":"pH＝11 の水酸化ナトリウム水溶液を水で100倍に薄めたときの pH を求めよう。","exp":"[OH⁻] 10⁻³ → 10⁻⁵、[H⁺]＝10⁻⁹、pH＝9。","steps":[{"q":"S1　薄める前の [OH⁻] は何 mol/L か。","c":["1.0×10⁻³ mol/L","1.0×10⁻¹¹ mol/L","1.1×10⁻¹ mol/L","1.0×10⁻⁷ mol/L"],"a":0,"tg":{"1":"[OH⁻]のままpH"},"hint":"[H⁺]＝1.0×10⁻¹¹ のときの [OH⁻] です。","exp":"1.0×10⁻³ mol/L"},{"q":"S2　薄めたあとの [OH⁻] は何 mol/L か。","c":["1.0×10⁻⁵ mol/L","1.0×10⁻¹ mol/L","1.0×10⁻⁴ mol/L","1.0×10⁻³ mol/L"],"a":0,"tg":{"1":"pHの向き"},"hint":"1/100 になります。","exp":"1.0×10⁻⁵ mol/L"},{"q":"S3　薄めたあとの [H⁺] は何 mol/L か。","c":["1.0×10⁻⁹ mol/L","1.0×10⁻⁵ mol/L","1.0×10⁻¹³ mol/L","1.0×10⁻⁷ mol/L"],"a":0,"tg":{"1":"[OH⁻]のままpH"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"1.0×10⁻⁹ mol/L"},{"q":"S4　pH はいくらか。","c":["9","13","5","7"],"a":0,"tg":{"1":"pHの向き","2":"[OH⁻]のままpH"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"pH＝9"}]},{"id":"S9","mode":"self","given":0,"kc":"K3","tag":"電離度の掛け忘れ","title":"pH＝3 の酢酸水溶液の濃度が 0.050 mol/L であった。酢酸の電離度を求めよう。","exp":"[H⁺]＝1.0×10⁻³＝0.050×α、α＝0.020。","steps":[{"q":"S1　pH＝3 の [H⁺] は何 mol/L か。","c":["1.0×10⁻³ mol/L","3.0 mol/L","1.0×10⁻¹¹ mol/L","3.0×10⁻¹ mol/L"],"a":0,"tg":{"2":"[OH⁻]のままpH"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"1.0×10⁻³ mol/L"},{"q":"S2　[H⁺] と濃度・電離度の関係式はどれか。","c":["1.0×10⁻³ ＝ 1 × 0.050 × α","1.0×10⁻³ ＝ 0.050 ÷ α","0.050 ＝ 1.0×10⁻³ × α","1.0×10⁻³ ＝ 4 × 0.050 × α"],"a":0,"hint":"酢酸は1価です。","exp":"[H⁺]＝価数×c×α"},{"q":"S3　α を求める式はどれか。","c":["1.0×10⁻³ ÷ 0.050","0.050 ÷ 1.0×10⁻³","1.0×10⁻³ × 0.050","0.050 − 1.0×10⁻³"],"a":0,"hint":"ここまでの段の答えを使って考えましょう。","exp":"α＝[H⁺] ÷ c"},{"q":"S4　電離度はいくらか。","c":["0.020","0.050","50","0.0020"],"a":0,"hint":"ここまでの段の答えを使って考えましょう。","exp":"0.020"}]},{"id":"S10","mode":"self","given":0,"kc":"K1","tag":"pHの向き","title":"25℃で、A：[H⁺]＝1.0×10⁻⁴ mol/L、B：[OH⁻]＝1.0×10⁻⁴ mol/L の2つの水溶液の pH と性質を比べよう。","exp":"A は pH＝4 で酸性、B は [H⁺]＝1.0×10⁻¹⁰ で pH＝10、塩基性。","steps":[{"q":"S1　A の pH はいくらか。","c":["4","10","−4","7"],"a":0,"tg":{"1":"[OH⁻]のままpH"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"pH＝4"},{"q":"S2　B の [H⁺] は何 mol/L か。","c":["1.0×10⁻¹⁰ mol/L","1.0×10⁻⁴ mol/L","1.0×10⁻⁷ mol/L","1.0×10⁴ mol/L"],"a":0,"tg":{"1":"[OH⁻]のままpH"},"hint":"[H⁺]×[OH⁻]＝1.0×10⁻¹⁴","exp":"1.0×10⁻¹⁰ mol/L"},{"q":"S3　B の pH はいくらか。","c":["10","4","14","−10"],"a":0,"tg":{"1":"[OH⁻]のままpH"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"pH＝10"},{"q":"S4　正しい組合せはどれか。","c":["A 酸性、B 塩基性","A 塩基性、B 酸性","どちらも酸性","どちらも中性"],"a":0,"tg":{"1":"pHの向き"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"pH＜7 は酸性、pH＞7 は塩基性です。"}]}];
+const FIX={"pHの向き":"K2 [H⁺] と pH の関係","価数の掛け忘れ":"K3 価数を掛ける","[OH⁻]のままpH":"K2 [OH⁻] から [H⁺] へ","希釈で7をこえる":"K4 薄めたときの pH","中性の値の誤り":"K1 中性の [H⁺]","指示薬の色の取り違え":"K5 指示薬の色と変色域","電離度の掛け忘れ":"K3 電離度を掛ける"};              // つまずきタグ → 戻す先KC
+const GAS_URL="https://script.google.com/macros/s/AKfycbzpQloDrnluceZVUFyLruPKE8PVOENnG-u_yfrsGx90bqVSfDtxNdxViJ1JhfQA7Bv3Dw/exec";               // 結果送信をする場合のみ Apps Script の URL を入れる
+
+/* 出題の段取り：やさしい問題から順に、最後に自力の段階問題まで上げていく */
+const PLAN=[
+  {kind:"q", lv:1, n:3, label:"基本",     cls:"s1"},
+  {kind:"q", lv:2, n:4, label:"標準",     cls:"s2"},
+  {kind:"s", mode:"fill", label:"段階問題（穴埋め）", cls:"sx"},
+  {kind:"q", lv:3, n:3, label:"発展",     cls:"s3"},
+  {kind:"s", mode:"self", label:"段階問題（自力）",   cls:"sx"}
+];
+
+/* ====== 状態 ====== */
+let queue=[], idx=0, score=0, log=[], kcStat={}, tagCnt={};
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+$("go").onclick=start;
+
+function pick(){
+  const out=[], used=new Set(), usedKc=new Set();
+  const byLv={1:[],2:[],3:[]};
+  ITEMS.forEach(x=>{ (byLv[x.lv]=byLv[x.lv]||[]).push(x); });
+  const F=shuffle(STEPS.filter(s=>s.mode==="fill")), S=shuffle(STEPS.filter(s=>s.mode==="self"));
+  let fi=0, si=0;
+
+  PLAN.forEach(p=>{
+    if(p.kind==="s"){
+      const d = p.mode==="fill" ? (F[fi++]||S[si++]) : (S[si++]||F[fi++]);
+      if(d) out.push({t:"s", d, label:p.label, cls:p.cls});
+      return;
+    }
+    // そのレベルから、まだ出ていない力（KC）を優先して選ぶ
+    let pool=shuffle((byLv[p.lv]||[]).filter(x=>!used.has(x)));
+    if(!pool.length) pool=shuffle(ITEMS.filter(x=>!used.has(x)));
+    const fresh=pool.filter(x=>!usedKc.has(x.kc)), rest=pool.filter(x=>usedKc.has(x.kc));
+    const order=fresh.concat(rest);
+    for(let i=0;i<p.n && order.length;i++){
+      const d=order.shift();
+      used.add(d); usedKc.add(d.kc);
+      out.push({t:"q", d, label:p.label, cls:p.cls});
+    }
+  });
+  return out;
+}
+
+function toHalfWidthDigits(s){
+  return s.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+}
+
+function start(){
+  const sid=toHalfWidthDigits($("sid").value.trim());
+  if(!/^(20(0[0-9]|10)|1[1-6](0[1-9]|[1-3][0-9]|40))$/.test(sid)){
+    alert("学籍番号が正しくありません。\n1桁目は学年「1」、2桁目は組「1〜6」、3・4桁目は出席番号「01〜40」です（例：1年1組4番→1104）。");
+    $("sid").focus();
+    return;
+  }
+  $("sid").value=sid;
+  try{localStorage.setItem('quizStudentId',sid);}catch(e){}
+  queue=pick(); idx=0; score=0; log=[]; kcStat={}; tagCnt={};
+  $("start").classList.add("hide"); $("quiz").classList.remove("hide");
+  render();
+}
+
+/* ====== 出題 ====== */
+function render(){
+  const it=queue[idx];
+  $("pg").textContent=(idx+1)+" / "+queue.length;
+  $("md").innerHTML='<span class="stage '+it.cls+'">'+it.label+'</span>';
+  $("pbar").style.width=(idx/queue.length*100)+"%";
+  $("fb").className="fb"; $("fb").innerHTML=""; $("next").classList.add("hide");
+  if(it.t==="q") renderQ(it.d); else renderS(it.d);
+  window.scrollTo(0,0);
+}
+
+function renderQ(d){
+  $("qt").textContent=d.q;
+  const order=shuffle(d.c.map((c,i)=>i));
+  let tries=0;
+  const box=document.createElement("div"); box.className="choices";
+  order.forEach(oi=>{
+    const b=document.createElement("button");
+    b.className="ch"; b.type="button"; b.textContent=d.c[oi];
+    b.onclick=()=>{
+      if(oi===d.a){
+        b.classList.add("correct"); lock();
+        const pt=tries===0?1:0.5; score+=pt;
+        mark(d.kc, tries===0?"o":"t");
+        say("ok","正解", d.exp);
+        log.push({q:d.q, ans:d.c[d.a], exp:d.exp, res:tries===0?"o":"t"});
+        done();
+      }else{
+        tries++;
+        b.classList.add("wrong"); b.disabled=true;
+        const tg=(d.tg&&d.tg[oi])||d.tag;
+        if(tg) tagCnt[tg]=(tagCnt[tg]||0)+1;
+        if(tries===1){
+          say("hint","ヒント", d.hint);
+        }else{
+          lock(); mark(d.kc,"x");
+          say("ng","正解は「"+d.c[d.a]+"」", d.exp);
+          log.push({q:d.q, ans:d.c[d.a], exp:d.exp, res:"x"});
+          done();
+        }
+      }
+    };
+    box.appendChild(b);
+  });
+  $("body").innerHTML=""; $("body").appendChild(box);
+  function lock(){ box.querySelectorAll(".ch").forEach(e=>{e.disabled=true;
+    if(e.textContent===d.c[d.a]) e.classList.add("correct");}); }
+}
+
+function renderS(d){
+  $("qt").textContent=d.title;
+  const wrap=document.createElement("div"); wrap.className="steps";
+  $("body").innerHTML=""; $("body").appendChild(wrap);
+  const given=d.mode==="fill"?d.given:0;
+  let cur=0, got=0, total=d.steps.length-given, rec=[];
+
+  d.steps.forEach((s,i)=>{
+    const el=document.createElement("div");
+    el.className="step"+(i<given?" given":"");
+    el.innerHTML='<div class="lb">S'+(i+1)+'</div><div class="sq">'+s.q.replace(/^S\d+[\s　]*/,'')+'</div>';
+    if(i<given){ el.innerHTML+='<div class="ans">'+s.c[s.a]+'</div>'; }
+    wrap.appendChild(el);
+  });
+  cur=given; ask();
+
+  function ask(){
+    if(cur>=d.steps.length){ finish(); return; }
+    const s=d.steps[cur], el=wrap.children[cur];
+    const box=document.createElement("div"); box.className="choices";
+    let tries=0;
+    shuffle(s.c.map((c,i)=>i)).forEach(oi=>{
+      const b=document.createElement("button");
+      b.className="ch"; b.type="button"; b.textContent=s.c[oi];
+      b.onclick=()=>{
+        if(oi===s.a){
+          box.remove(); el.classList.add("done");
+          el.innerHTML+='<div class="ans">'+s.c[s.a]+'</div>';
+          got+= tries===0?1:0.5;
+          rec.push({s:"S"+(cur+1), a:s.c[s.a], ok:tries===0});
+          cur++; ask();
+        }else{
+          tries++;
+          b.classList.add("wrong"); b.disabled=true;
+          const tg=(s.tg&&s.tg[oi])||d.tag;
+          if(tg) tagCnt[tg]=(tagCnt[tg]||0)+1;
+          if(tries===1){ say("hint","ヒント", s.hint||d.hint||""); }
+          else{
+            box.querySelectorAll(".ch").forEach(e=>e.disabled=true);
+            box.remove(); el.classList.add("done");
+            el.innerHTML+='<div class="ans">'+s.c[s.a]+'</div>';
+            rec.push({s:"S"+(cur+1), a:s.c[s.a], ok:false});
+            say("ng","S"+(cur+1)+"の正解は「"+s.c[s.a]+"」", s.exp||"");
+            cur++; setTimeout(ask,10);
+          }
+        }
+      };
+      box.appendChild(b);
+    });
+    el.appendChild(box);
+  }
+  function finish(){
+    const r= total? got/total : 1;
+    score+=r;
+    mark(d.kc, r>=1?"o": r>=0.5?"t":"x");
+    say(r>=0.8?"ok":"ng", "この問題の得点　"+r.toFixed(1)+" 点", d.exp);
+    log.push({q:d.title, ans:rec.map(x=>x.s+"："+x.a).join("　／　"), exp:d.exp, res:r>=1?"o":r>=0.5?"t":"x"});
+    done();
+  }
+}
+
+function say(kind,title,text){
+  $("fb").className="fb show "+kind;
+  $("fb").innerHTML="<b>"+title+"</b>"+(text||"");
+}
+function mark(kc,r){
+  const s=kcStat[kc]=kcStat[kc]||{o:0,t:0,x:0}; s[r]++;
+}
+function done(){
+  $("next").classList.remove("hide");
+  $("next").textContent = idx===queue.length-1 ? "結果を見る →" : "次へ →";
+  $("next").onclick=()=>{ idx++; idx<queue.length? render() : result(); };
+}
+
+/* ====== 結果 ====== */
+function result(){
+  $("quiz").classList.add("hide"); $("result").classList.remove("hide");
+  const full=queue.length, pt=Math.round(score*10)/10, rate=pt/full;
+  $("sc").innerHTML=pt+' <small>/ '+full+' 点</small>';
+  const pass=rate>=0.8;
+  $("jd").className="judge "+(pass?"pass":"fail");
+  $("jd").textContent=pass?"合格ライン（80％）に到達":"あと少し。下の「次にやること」へ";
+
+  // KC別
+  let h="<tr><th>この単元で使う力</th><th class='c'>判定</th></tr>";
+  Object.keys(KC).forEach(k=>{
+    const s=kcStat[k]; if(!s) return;
+    const m = s.x>0 ? "<span class='x'>×</span>" : s.t>0 ? "<span class='t'>△</span>" : "<span class='o'>◯</span>";
+    h+="<tr><td>"+KC[k]+"</td><td class='c'>"+m+"</td></tr>";
+  });
+  $("kct").innerHTML=h;
+
+  // つまずきタグ
+  const tg=Object.entries(tagCnt).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  $("tags").innerHTML = tg.length
+    ? tg.map(([t,n])=>'<div class="tag"><span>'+t+'</span><em>'+n+' 回　→ '+(FIX[t]||"")+'</em></div>').join("")
+    : '<p class="sub" style="margin:0">目立ったつまずきの型はありませんでした。</p>';
+
+  // 次にやること
+  const weak=Object.keys(kcStat).filter(k=>kcStat[k].x>0);
+  const soso=Object.keys(kcStat).filter(k=>kcStat[k].x===0&&kcStat[k].t>0);
+  let n2="";
+  if(weak.length) n2+="<p style='margin:0 0 8px'><b>まず確認する</b><br>"+weak.map(k=>"・"+KC[k]).join("<br>")+"</p>";
+  if(soso.length) n2+="<p style='margin:0 0 8px'><b>もう一度なぞる</b><br>"+soso.map(k=>"・"+KC[k]).join("<br>")+"</p>";
+  n2+="<p style='margin:0'>"+(pass
+    ? "今日はここまでで大丈夫です。<b>3日後</b>にもう一度、同じモードで解いてみましょう。"
+    : "教科書の該当ページを読み直してから、<b>今日中にもう一度</b>解いてみましょう。")+"</p>";
+  $("next2").innerHTML=n2;
+
+  // 全問の確認
+  $("rev").innerHTML=log.map((l,i)=>{
+    const m=l.res==="o"?"<span class='mark o'>◯</span>":l.res==="t"?"<span class='mark t'>△</span>":"<span class='mark x'>×</span>";
+    return '<div class="rev"><div class="hd">'+m+'第'+(i+1)+'問</div><div class="q">'+l.q+
+      '</div><div class="a">答　<b>'+l.ans+'</b></div><div class="e">'+(l.exp||"")+'</div></div>';
+  }).join("");
+
+  send(pt, full);
+  window.scrollTo(0,0);
+}
+
+function stripTags(html){
+  const d=document.createElement("div");
+  d.innerHTML=html;
+  return (d.textContent||"").replace(/\s+/g," ").trim();
+}
+
+function send(pt,full){
+  const statusEl=$("submitStatus");
+  if(!GAS_URL){
+    if(statusEl) statusEl.textContent="※送信先が未設定のため、この結果は記録されていません";
+    return;
+  }
+  const sid=$("sid").value.trim();
+  const payload={
+    studentId:sid,
+    quizName:CODE+" "+UNIT,
+    score:pt,
+    total:full,
+    passed:(full && pt/full>=0.8)?"合格":"不合格",
+    timestamp:new Date().toISOString(),
+    missed:log.filter(l=>l.res!=="o").map(l=>stripTags(l.q))
+  };
+  try{
+    fetch(GAS_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(payload)});
+    if(statusEl) statusEl.textContent="学籍番号: "+sid+"｜記録しました";
+  }catch(err){
+    if(statusEl) statusEl.textContent="※通信エラーのため記録できませんでした";
+  }
+}
+
+/* 学籍番号の引き継ぎ：前回このブラウザで入力した番号を初期表示する */
+(function(){
+  try{
+    var saved=localStorage.getItem('quizStudentId');
+    if(saved) $("sid").value=saved;
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

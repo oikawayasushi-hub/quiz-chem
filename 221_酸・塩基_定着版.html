@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>化学基礎クイズ｜221 酸・塩基</title>
+<style>
+:root{
+  --bg:#f5f6f8; --card:#fff; --ink:#1b1f24; --sub:#5b6570; --line:#e2e6ea;
+  --accent:#1f6feb; --accent-d:#1550b3; --ok:#0f9d58; --ng:#d93025; --warm:#c77700;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  line-height:1.7;-webkit-text-size-adjust:100%}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:1.15rem;margin:6px 0 2px;letter-spacing:.02em}
+h2{font-size:1.02rem;margin:22px 0 8px;padding-left:9px;border-left:4px solid var(--accent)}
+.sub{color:var(--sub);font-size:.85rem;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 15px;margin:12px 0}
+.note{background:#eef4ff;border:1px solid #cfe0ff;border-radius:10px;padding:11px 13px;font-size:.87rem;color:#20344f}
+ul.rule{margin:6px 0 0;padding-left:1.15em;font-size:.87rem;color:var(--sub)}
+ul.rule li{margin:3px 0}
+label.fld{display:block;font-size:.85rem;color:var(--sub);margin:14px 0 5px}
+input[type=text]{width:100%;padding:11px 12px;font-size:1rem;border:1px solid var(--line);
+  border-radius:9px;background:#fff;font-family:inherit}
+input[type=text]:focus{outline:2px solid var(--accent);border-color:transparent}
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:13px 0 2px}
+.flow span{background:#eef4ff;border:1px solid #cfe0ff;color:#20344f;border-radius:99px;
+  padding:4px 11px;font-size:.8rem;font-weight:700;white-space:nowrap}
+.flow i{color:#9fb0c4;font-style:normal;font-weight:700}
+.stage{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.76rem;font-weight:700}
+.stage.s1{background:#eaf7ef;color:var(--ok)}
+.stage.s2{background:#eef4ff;color:var(--accent)}
+.stage.s3{background:#fff1e8;color:#c2521a}
+.stage.sx{background:#f3eefc;color:#6b3fa0}
+button.main{width:100%;padding:14px;font-size:1.02rem;font-weight:700;color:#fff;background:var(--accent);
+  border:0;border-radius:10px;cursor:pointer;margin-top:16px;font-family:inherit}
+button.main:hover{background:var(--accent-d)}
+button.main:disabled{background:#b7c2cd;cursor:not-allowed}
+.bar{height:6px;background:#e6eaef;border-radius:99px;overflow:hidden;margin:4px 0 12px}
+.bar>i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.meta{display:flex;justify-content:space-between;font-size:.8rem;color:var(--sub)}
+.qtext{font-size:1.04rem;font-weight:600;margin:6px 0 13px;white-space:pre-wrap}
+.choices{display:grid;gap:8px}
+.ch{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:11px 13px;text-align:left;
+  font-size:.97rem;cursor:pointer;font-family:inherit;line-height:1.55}
+.ch:hover:not(:disabled){border-color:#b9c6d4}
+.ch:disabled{cursor:default}
+.ch.correct{border-color:var(--ok);background:#eaf7ef}
+.ch.wrong{border-color:var(--ng);background:#fdeeed}
+.fb{margin-top:12px;padding:11px 13px;border-radius:10px;font-size:.9rem;display:none}
+.fb.show{display:block}
+.fb.ok{background:#eaf7ef;border:1px solid #b9e2c8}
+.fb.ng{background:#fdeeed;border:1px solid #f3c4c0}
+.fb.hint{background:#fff6e5;border:1px solid #f0d9a8}
+.fb b{display:block;margin-bottom:3px}
+.steps{display:grid;gap:10px}
+.step{border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fbfcfd}
+.step.done{background:#f2f8f4;border-color:#c6e4d2}
+.step.given{background:#eef4ff;border-color:#cfe0ff}
+.step .lb{font-size:.78rem;color:var(--sub);font-weight:700;letter-spacing:.04em}
+.step .sq{font-size:.95rem;font-weight:600;margin:3px 0 9px}
+.step .ans{font-size:.95rem;font-weight:700;color:var(--ok)}
+.score{text-align:center;padding:6px 0 2px}
+.score .n{font-size:2.5rem;font-weight:800;letter-spacing:-.02em}
+.score .n small{font-size:1rem;font-weight:600;color:var(--sub)}
+.judge{display:inline-block;padding:4px 14px;border-radius:99px;font-size:.88rem;font-weight:700;margin-top:4px}
+.judge.pass{background:#eaf7ef;color:var(--ok)}
+.judge.fail{background:#fff6e5;color:var(--warm)}
+table{width:100%;border-collapse:collapse;font-size:.86rem;margin-top:4px}
+th,td{border:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{background:#f1f4f7;font-weight:700}
+td.c{text-align:center;width:4em;font-weight:700;font-size:1.05rem}
+#kct th:last-child{width:4em;text-align:center;white-space:nowrap}
+.o{color:var(--ok)}.t{color:var(--warm)}.x{color:var(--ng)}
+.tag{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.9rem}
+.tag:last-child{border-bottom:0}
+.tag em{font-style:normal;color:var(--sub);font-size:.83rem}
+.rev{border-top:1px solid var(--line);padding:12px 0}
+.rev:first-of-type{border-top:0}
+.rev .hd{font-size:.83rem;color:var(--sub);font-weight:700}
+.rev .q{font-weight:600;margin:3px 0 5px;white-space:pre-wrap}
+.rev .a{font-size:.9rem}
+.rev .a b{color:var(--ok)}
+.rev .e{font-size:.87rem;color:var(--sub);margin-top:4px}
+.mark{font-weight:800;margin-right:6px}
+.hide{display:none}
+.foot{text-align:center;color:var(--sub);font-size:.78rem;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ============ START ============ -->
+<section id="start">
+  <h1>化学基礎クイズ　221　酸・塩基</h1>
+  <p class="sub">教科書 p.142〜148（第２編 第２章 １）　毎回ランダム出題</p>
+
+  <div class="card">
+    <div class="note">酸・塩基は「H⁺ を出す／受け取る」で決まります。<b>価数</b>は電離できる H（OH）の数、<b>強弱</b>は電離度の大小——この2つは別のものです。ここを混同すると pH や中和の計算がすべてずれます。</div>
+    <ul class="rule">
+      <li>全 12 問。<b>基本 → 標準 → 発展</b> の順に、少しずつ難しくなっていきます。</li>
+      <li>途中に、答えまでの道すじを1段ずつたどる<b>段階問題</b>が 2 問入ります。</li>
+      <li>まちがえたら、すぐに答えを出さずに<b>ヒント</b>が出ます。もう一度考えて答えましょう。</li>
+      <li>ヒントを見て正解した問題は 0.5 点、2回ともまちがえた問題は 0 点です。</li>
+      <li>合格ラインは <b>正答率 80 ％</b>。毎回ちがう問題が出るので、くり返し使えます。</li>
+    </ul>
+
+    <div class="flow">
+      <span>基本 3問</span><i>›</i><span>標準 4問</span><i>›</i><span>段階</span><i>›</i><span>発展 3問</span><i>›</i><span>段階</span>
+    </div>
+
+    <label class="fld">学籍番号（学年・組・出席番号を半角4桁で）</label>
+    <input type="text" id="sid" inputmode="numeric" maxlength="4" placeholder="例）1305">
+
+    <button class="main" id="go">スタート</button>
+  </div>
+  <p class="foot">221 酸・塩基／収録 78 問</p>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="quiz" class="hide">
+  <div class="meta"><span id="pg"></span><span id="md"></span></div>
+  <div class="bar"><i id="pbar"></i></div>
+  <div class="card">
+    <div class="qtext" id="qt"></div>
+    <div id="body"></div>
+    <div class="fb" id="fb"></div>
+    <button class="main hide" id="next">次へ →</button>
+  </div>
+</section>
+
+<!-- ============ RESULT ============ -->
+<section id="result" class="hide">
+  <h1>結果</h1>
+  <div class="card">
+    <div class="score"><div class="n" id="sc"></div><div><span class="judge" id="jd"></span></div></div>
+  </div>
+
+  <h2>力ごとの定着</h2>
+  <div class="card"><table id="kct"></table>
+    <p class="sub" style="margin:9px 0 0">◯＝この場では正しく使えた／△＝ヒントが要る／×＝もう一度確認<br>
+    画面の◯は目安です。本当に身についたかは「別の日にもう一度やって、続けて正解できるか」で決まります。</p>
+  </div>
+
+  <h2>つまずきの型</h2>
+  <div class="card" id="tags"></div>
+
+  <h2>次にやること</h2>
+  <div class="card" id="next2"></div>
+
+  <h2>要点まとめ</h2>
+  <div class="card"><table>
+<tr><th></th><th>酸</th><th>塩基</th></tr>
+<tr><td>アレニウス</td><td>水溶液中で H⁺ を生じる</td><td>水溶液中で OH⁻ を生じる</td></tr>
+<tr><td>ブレンステッド・ローリー</td><td>H⁺ を与える</td><td>H⁺ を受け取る</td></tr>
+</table>
+<p class="sub" style="margin:8px 0 0"><b>電離度</b> α＝電離した量÷溶かした量（0＜α≦1）。強酸・強塩基は α≒1。<br>
+強酸：HCl・HNO₃・H₂SO₄　強塩基：NaOH・KOH・Ca(OH)₂・Ba(OH)₂　弱酸：CH₃COOH など　弱塩基：NH₃ など<br>
+<b>強弱と価数は無関係。</b>酢酸 CH₃COOH は1価、NH₃ は1価。</p></div>
+
+  <h2>全問の確認</h2>
+  <div class="card" id="rev"></div>
+
+  <button class="main" onclick="location.reload()">もう一度やる</button>
+  <p class="foot" id="submitStatus"></p>
+  <p class="foot"><a href="index.html">← クイズ一覧に戻る</a></p>
+</section>
+
+</div>
+<script>
+/* ====== データ ====== */
+const CODE="221", UNIT="酸・塩基";
+const KC={"K1":"酸性・塩基性の性質を答えられる","K2":"アレニウスの定義で酸・塩基を説明し、電離式を書ける","K3":"ブレンステッド・ローリーの定義で、H⁺の授受から酸・塩基を判定できる","K4":"化学式から酸・塩基の価数を求められる","K5":"電離度の意味を説明し、電離度を計算できる","K6":"代表的な酸・塩基を強弱と価数で分類できる"};
+const ITEMS=[{"kc":"K1","lv":1,"q":"酸の水溶液を青色リトマス紙につけると、どうなるか。","c":["赤色に変わる","青色のまま変わらない","無色になる","黄色に変わる"],"a":0,"tg":{"1":"リトマスの色の逆転","2":"リトマスの色の逆転"},"hint":"酸は「青→赤」、塩基は「赤→青」です。","exp":"酸性の水溶液は青色リトマス紙を赤く変えます。"},{"kc":"K1","lv":1,"q":"塩基の水溶液を赤色リトマス紙につけると、どうなるか。","c":["青色に変わる","赤色のまま変わらない","無色になる","黄色に変わる"],"a":0,"tg":{"1":"リトマスの色の逆転"},"hint":"塩基性は「赤→青」です。","exp":"塩基性（アルカリ性）の水溶液は赤色リトマス紙を青く変えます。"},{"kc":"K1","lv":1,"q":"マグネシウムや亜鉛を加えると水素を発生する水溶液はどれか。","c":["塩酸","水酸化ナトリウム水溶液","アンモニア水","食塩水"],"a":0,"tg":{"1":"リトマスの色の逆転","2":"リトマスの色の逆転"},"hint":"金属と反応して H₂ を出すのは酸の性質です。","exp":"酸は Mg・Fe・Zn などの金属と反応して水素を発生します。"},{"kc":"K1","lv":1,"q":"水によく溶ける塩基を何というか。","c":["アルカリ","酸","塩","電解質"],"a":0,"hint":"「○○性」という言葉で、塩基性の別のよび方にもなっています。","exp":"水によく溶ける塩基をアルカリということがあります。"},{"kc":"K1","lv":2,"q":"塩基の性質として正しいものはどれか。","c":["酸と反応して酸の性質を打ち消す","青色リトマス紙を赤くする","金属と反応して水素を発生する","すっぱい味がする"],"a":0,"tg":{"1":"リトマスの色の逆転"},"hint":"中和を思い出しましょう。","exp":"塩基は酸と反応して酸性を打ち消します。②〜④は酸の性質です。"},{"kc":"K1","lv":2,"q":"次の物質のうち、水溶液が酸性を示すものはどれか。","c":["酢酸 CH₃COOH","水酸化カルシウム Ca(OH)₂","アンモニア NH₃","水酸化ナトリウム NaOH"],"a":0,"tg":{"2":"NH₃の扱い"},"hint":"H をもち、H⁺ を出す物質を選びます。","exp":"酢酸は酸です。残りはすべて塩基です。"},{"kc":"K2","lv":1,"q":"アレニウスの定義で、酸とはどのような物質か。","c":["水溶液中で水素イオン H⁺ を生じる物質","水溶液中で水酸化物イオン OH⁻ を生じる物質","H⁺ を受け取る物質","電子を受け取る物質"],"a":0,"tg":{"1":"定義の取り違え","2":"定義の取り違え"},"hint":"アレニウスは「水溶液中で生じるイオン」に注目しました。","exp":"酸は水溶液中で H⁺ を生じる物質です。"},{"kc":"K2","lv":1,"q":"アレニウスの定義で、塩基とはどのような物質か。","c":["水溶液中で水酸化物イオン OH⁻ を生じる物質","水溶液中で水素イオン H⁺ を生じる物質","H⁺ を与える物質","電子を与える物質"],"a":0,"tg":{"1":"定義の取り違え","2":"定義の取り違え"},"hint":"塩基は何イオンを生じますか。","exp":"塩基は水溶液中で OH⁻ を生じる物質です。"},{"kc":"K2","lv":1,"q":"水溶液中で H⁺ は実際にはどのようなイオンとして存在しているか。","c":["オキソニウムイオン H₃O⁺","水酸化物イオン OH⁻","アンモニウムイオン NH₄⁺","ヒドロキシイオン HO⁺"],"a":0,"hint":"H⁺ が水分子と配位結合しています。","exp":"H⁺ は H₂O と配位結合して H₃O⁺ として存在します。簡単に H⁺ と書くことが多いです。"},{"kc":"K2","lv":2,"q":"塩化水素 HCl の電離式として正しいものはどれか。","c":["HCl → H⁺ ＋ Cl⁻","HCl → H⁻ ＋ Cl⁺","HCl → H ＋ Cl","HCl → H₂ ＋ Cl₂"],"a":0,"tg":{"1":"電離式の誤り","2":"電離式の誤り","3":"電離式の誤り"},"hint":"酸は H⁺ を生じます。","exp":"HCl → H⁺ ＋ Cl⁻"},{"kc":"K2","lv":2,"q":"水酸化ナトリウム NaOH の電離式として正しいものはどれか。","c":["NaOH → Na⁺ ＋ OH⁻","NaOH → Na⁻ ＋ OH⁺","NaOH → NaO⁻ ＋ H⁺","NaOH → Na ＋ O ＋ H"],"a":0,"tg":{"1":"電離式の誤り","2":"電離式の誤り","3":"電離式の誤り"},"hint":"塩基は OH⁻ を生じます。","exp":"NaOH → Na⁺ ＋ OH⁻"},{"kc":"K2","lv":2,"q":"水酸化カルシウム Ca(OH)₂ の電離式として正しいものはどれか。","c":["Ca(OH)₂ → Ca²⁺ ＋ 2OH⁻","Ca(OH)₂ → Ca⁺ ＋ OH⁻","Ca(OH)₂ → Ca²⁺ ＋ OH⁻","Ca(OH)₂ → Ca²⁺ ＋ 2H⁺ ＋ 2O²⁻"],"a":0,"tg":{"1":"電離式の誤り","2":"電離式の誤り","3":"電離式の誤り"},"hint":"OH は2つあります。電荷の総和も確認しましょう。","exp":"Ca(OH)₂ → Ca²⁺ ＋ 2OH⁻"},{"kc":"K2","lv":2,"q":"硝酸 HNO₃ の電離式として正しいものはどれか。","c":["HNO₃ → H⁺ ＋ NO₃⁻","HNO₃ → H⁺ ＋ N³⁻ ＋ 3O","HNO₃ → HNO₂ ＋ O⁻","HNO₃ → H⁻ ＋ NO₃⁺"],"a":0,"tg":{"1":"電離式の誤り","2":"電離式の誤り","3":"電離式の誤り"},"hint":"NO₃⁻ は硝酸イオンです。","exp":"HNO₃ → H⁺ ＋ NO₃⁻"},{"kc":"K2","lv":2,"q":"水酸化バリウム Ba(OH)₂ の電離式として正しいものはどれか。","c":["Ba(OH)₂ → Ba²⁺ ＋ 2OH⁻","Ba(OH)₂ → Ba⁺ ＋ 2OH⁻","Ba(OH)₂ → Ba²⁺ ＋ OH⁻","Ba(OH)₂ → Ba ＋ 2OH"],"a":0,"tg":{"1":"電離式の誤り","2":"電離式の誤り","3":"電離式の誤り"},"hint":"Ba は2族なので Ba²⁺ です。","exp":"Ba(OH)₂ → Ba²⁺ ＋ 2OH⁻"},{"kc":"K2","lv":2,"q":"アンモニアが水に溶けたときの反応式として正しいものはどれか。","c":["NH₃ ＋ H₂O ⇄ NH₄⁺ ＋ OH⁻","NH₃ → N³⁻ ＋ 3H⁺","NH₃ ＋ H₂O ⇄ NH₂⁻ ＋ H₃O⁺","NH₃ → NH₂ ＋ H"],"a":0,"tg":{"1":"NH₃の扱い","2":"NH₃の扱い","3":"NH₃の扱い"},"hint":"NH₃ は水から H⁺ を受け取ります。","exp":"NH₃ ＋ H₂O ⇄ NH₄⁺ ＋ OH⁻　一部が反応して OH⁻ が生じます。"},{"kc":"K2","lv":3,"q":"アンモニア NH₃ が塩基である理由として正しいものはどれか。","c":["水と反応して OH⁻ を生じるから","分子中に OH を含むから","水溶液中で H⁺ を生じるから","水に溶けないから"],"a":0,"tg":{"1":"NH₃の扱い","2":"定義の取り違え"},"hint":"NH₃ の化学式には OH がありません。","exp":"NH₃ は OH を含みませんが、水と反応して OH⁻ を生じるので塩基です。"},{"kc":"K2","lv":3,"q":"硫酸 H₂SO₄ の電離を2段階で表したとき、2段階目の式として正しいものはどれか。","c":["HSO₄⁻ ⇄ H⁺ ＋ SO₄²⁻","H₂SO₄ → H⁺ ＋ HSO₄⁻","HSO₄⁻ ⇄ H₂ ＋ SO₄","SO₄²⁻ ⇄ S ＋ 2O⁻"],"a":0,"tg":{"1":"電離式の誤り","2":"電離式の誤り","3":"電離式の誤り"},"hint":"1段階目で HSO₄⁻ ができています。","exp":"1段階目 H₂SO₄ → H⁺ ＋ HSO₄⁻、2段階目 HSO₄⁻ ⇄ H⁺ ＋ SO₄²⁻。まとめると H₂SO₄ → 2H⁺ ＋ SO₄²⁻"},{"kc":"K2","lv":3,"q":"酢酸の電離式で「⇄」が使われている理由として正しいものはどれか。","c":["右向きと左向きのどちらにも反応が起こり、一部しか電離しないから","反応が非常に速いから","気体が発生するから","沈殿ができるから"],"a":0,"tg":{"1":"電離度は一定と考える"},"hint":"酢酸は弱酸です。","exp":"⇄ は両方向に起こる反応を表します。酢酸は一部だけ電離した状態になります。"},{"kc":"K3","lv":1,"q":"ブレンステッド・ローリーの定義で、酸とはどのような物質か。","c":["水素イオン H⁺ を他に与える物質","水素イオン H⁺ を他から受け取る物質","水酸化物イオン OH⁻ を生じる物質","電子を与える物質"],"a":0,"tg":{"1":"定義の取り違え","2":"定義の取り違え"},"hint":"「H⁺ の授受」で定義します。","exp":"酸は H⁺ を与える物質、塩基は H⁺ を受け取る物質です。"},{"kc":"K3","lv":1,"q":"ブレンステッド・ローリーの定義で、塩基とはどのような物質か。","c":["水素イオン H⁺ を他から受け取る物質","水素イオン H⁺ を他に与える物質","水溶液中で H⁺ を生じる物質","電子を受け取る物質"],"a":0,"tg":{"1":"定義の取り違え","2":"定義の取り違え"},"hint":"酸の反対です。","exp":"塩基は H⁺ を受け取る物質です。"},{"kc":"K3","lv":2,"q":"HCl ＋ NH₃ → NH₄Cl の反応で、塩基としてはたらいているのはどれか。","c":["NH₃","HCl","NH₄Cl","どちらも酸"],"a":0,"tg":{"1":"定義の取り違え"},"hint":"H⁺ を受け取ったのはどちらですか。","exp":"NH₃ が HCl から H⁺ を受け取って NH₄⁺ になっています。"},{"kc":"K3","lv":2,"q":"HCl ＋ H₂O → Cl⁻ ＋ H₃O⁺ で、H₂O は何としてはたらいているか。","c":["塩基","酸","酸でも塩基でもない","触媒"],"a":0,"tg":{"1":"定義の取り違え"},"hint":"H₂O は H⁺ を受け取って H₃O⁺ になりました。","exp":"H₂O は HCl から H⁺ を受け取っているので塩基です。"},{"kc":"K3","lv":2,"q":"NH₃ ＋ H₂O ⇄ NH₄⁺ ＋ OH⁻ で、H₂O は何としてはたらいているか。","c":["酸","塩基","酸でも塩基でもない","触媒"],"a":0,"tg":{"1":"定義の取り違え"},"hint":"H₂O は H⁺ を失って OH⁻ になりました。","exp":"H₂O は NH₃ に H⁺ を与えているので酸です。"},{"kc":"K3","lv":2,"q":"気体の HCl と気体の NH₃ の反応がアレニウスの定義では説明しづらい理由はどれか。","c":["水溶液中の反応ではないから","H⁺ がやりとりされないから","生成物が塩ではないから","NH₃ が酸だから"],"a":0,"tg":{"1":"定義の取り違え","3":"NH₃の扱い"},"hint":"アレニウスの定義には「水溶液中で」という条件があります。","exp":"水溶液中でないので、H⁺ の授受で定義するブレンステッド・ローリーの定義を使います。"},{"kc":"K3","lv":3,"q":"CO₃²⁻ ＋ H₂O ⇄ HCO₃⁻ ＋ OH⁻ で、H₂O は何としてはたらいているか。","c":["酸","塩基","酸でも塩基でもない","酸化剤"],"a":0,"tg":{"1":"定義の取り違え"},"hint":"H₂O が OH⁻ になっています。","exp":"H₂O は CO₃²⁻ に H⁺ を与えているので酸です。"},{"kc":"K3","lv":3,"q":"H₂S ＋ H₂O ⇄ HS⁻ ＋ H₃O⁺ で、H₂S は何としてはたらいているか。","c":["酸","塩基","酸でも塩基でもない","還元剤"],"a":0,"tg":{"1":"定義の取り違え"},"hint":"H₂S は HS⁻ になりました。","exp":"H₂S は H₂O に H⁺ を与えているので酸です。"},{"kc":"K3","lv":3,"q":"ブレンステッド・ローリーの定義に関する記述として正しいものはどれか。","c":["水は反応する相手によって酸にも塩基にもなる","水はつねに酸としてはたらく","水はつねに塩基としてはたらく","水は酸にも塩基にもならない"],"a":0,"tg":{"1":"定義の取り違え","2":"定義の取り違え"},"hint":"HCl との反応と NH₃ との反応を比べましょう。","exp":"H₂O は HCl に対しては塩基、NH₃ に対しては酸としてはたらきます。"},{"kc":"K3","lv":3,"q":"水にほとんど溶けない水酸化銅（Ⅱ）Cu(OH)₂ が塩基に分類される理由はどれか。","c":["酸の水溶液中で H⁺ を受け取るから","水に溶けて OH⁻ を多量に生じるから","H⁺ を与えるから","金属を含むから"],"a":0,"tg":{"1":"定義の取り違え","2":"定義の取り違え"},"hint":"Cu(OH)₂ ＋ 2H⁺ → Cu²⁺ ＋ 2H₂O","exp":"Cu(OH)₂ は H⁺ を受け取るので、ブレンステッド・ローリーの定義で塩基です。"},{"kc":"K3","lv":2,"q":"CH₃COOH ＋ H₂O ⇄ CH₃COO⁻ ＋ H₃O⁺ で、酸としてはたらいているのはどれか。","c":["CH₃COOH","H₂O","CH₃COO⁻","H₃O⁺ だけ"],"a":0,"tg":{"1":"定義の取り違え"},"hint":"H⁺ を与えたのはどちらですか。","exp":"CH₃COOH が H₂O に H⁺ を与えています。"},{"kc":"K4","lv":1,"q":"酸の価数とは何か。","c":["電離して H⁺ になることができる H の数","分子中の H 原子の総数","分子中の O 原子の数","電離度の大きさ"],"a":0,"tg":{"1":"酢酸の価数","3":"強弱と価数の混同"},"hint":"酢酸の H は4個ですが…","exp":"電離して H⁺ になれる H の数が酸の価数です。"},{"kc":"K4","lv":1,"q":"塩化水素 HCl は何価の酸か。","c":["1価","2価","3価","0価"],"a":0,"hint":"H⁺ になれる H はいくつですか。","exp":"HCl は1価の酸です。"},{"kc":"K4","lv":1,"q":"硫酸 H₂SO₄ は何価の酸か。","c":["2価","1価","4価","6価"],"a":0,"hint":"H は2個です。","exp":"H₂SO₄ は2価の酸です。"},{"kc":"K4","lv":1,"q":"水酸化カルシウム Ca(OH)₂ は何価の塩基か。","c":["2価","1価","3価","4価"],"a":0,"hint":"OH はいくつありますか。","exp":"OH が2つあるので2価の塩基です。"},{"kc":"K4","lv":2,"q":"酢酸 CH₃COOH は何価の酸か。","c":["1価","4価","2価","3価"],"a":0,"tg":{"1":"酢酸の価数","2":"酢酸の価数"},"hint":"O と結合している H だけが電離します。","exp":"酢酸の4個の H のうち、電離するのは O に結合した H 1個だけなので1価です。"},{"kc":"K4","lv":2,"q":"アンモニア NH₃ は何価の塩基か。","c":["1価","3価","0価","2価"],"a":0,"tg":{"1":"NH₃の扱い","2":"NH₃の扱い"},"hint":"NH₃ は H⁺ をいくつ受け取って NH₄⁺ になりますか。","exp":"NH₃ は H⁺ を1個受け取るので1価の塩基です。"},{"kc":"K4","lv":2,"q":"リン酸 H₃PO₄ は何価の酸か。","c":["3価","1価","2価","4価"],"a":0,"hint":"電離できる H の数です。","exp":"H₃PO₄ は3価の酸です。"},{"kc":"K4","lv":2,"q":"シュウ酸 (COOH)₂ は何価の酸か。","c":["2価","1価","4価","6価"],"a":0,"tg":{"1":"酢酸の価数"},"hint":"COOH が2つあります。","exp":"COOH の H が2つ電離するので2価の酸です。"},{"kc":"K4","lv":2,"q":"次のうち、2価の酸はどれか。","c":["硫化水素 H₂S","硝酸 HNO₃","酢酸 CH₃COOH","リン酸 H₃PO₄"],"a":0,"tg":{"2":"酢酸の価数"},"hint":"H₂S の H は2つとも電離できます。","exp":"H₂S は2価の酸です。HNO₃・CH₃COOH は1価、H₃PO₄ は3価。"},{"kc":"K4","lv":2,"q":"次のうち、2価の塩基はどれか。","c":["水酸化バリウム Ba(OH)₂","水酸化カリウム KOH","アンモニア NH₃","水酸化ナトリウム NaOH"],"a":0,"tg":{"2":"NH₃の扱い"},"hint":"OH の数を数えます。","exp":"Ba(OH)₂ は2価。KOH・NaOH・NH₃ は1価です。"},{"kc":"K4","lv":3,"q":"二酸化炭素 CO₂ が2価の酸に分類される理由として正しいものはどれか。","c":["水と反応して H₂CO₃ となり、最大2個の H⁺ を出すから","O が2個あるから","C が2価だから","水に溶けないから"],"a":0,"hint":"CO₂ ＋ H₂O ⇄ H₂CO₃","exp":"CO₂ は水と反応して炭酸 H₂CO₃ になり、2段階で電離するので2価の酸です。"},{"kc":"K4","lv":3,"q":"塩基の価数の説明として正しいものはどれか。","c":["電離して OH⁻ になれる OH の数（受け取れる H⁺ の数）","化学式中の H の数","金属原子の数","電離度の大きさ"],"a":0,"tg":{"3":"強弱と価数の混同"},"hint":"NH₃ のように OH を含まない塩基もあります。","exp":"OH⁻ になれる OH の数、または受け取れる H⁺ の数が塩基の価数です。"},{"kc":"K4","lv":3,"q":"価数の組合せとして誤っているものはどれか。","c":["CH₃COOH：4価","HNO₃：1価","Ca(OH)₂：2価","H₃PO₄：3価"],"a":0,"hint":"H の数＝価数とは限りません。","exp":"酢酸は1価です。H が4個あるからといって4価ではありません。"},{"kc":"K5","lv":1,"q":"酸や塩基が水溶液中で電離する割合を何というか。","c":["電離度","価数","pH","モル濃度"],"a":0,"tg":{"1":"強弱と価数の混同"},"hint":"記号 α で表します。","exp":"電離度 α といいます。"},{"kc":"K5","lv":1,"q":"電離度 α を表す式として正しいものはどれか。","c":["電離した酸の物質量 ÷ 溶かした酸の物質量","溶かした酸の物質量 ÷ 電離した酸の物質量","電離した酸の物質量 × 溶かした酸の物質量","価数 ÷ 物質量"],"a":0,"hint":"「割合」なので、全体で割ります。","exp":"α ＝ 電離した物質量 ÷ 溶かした物質量（0＜α≦1）"},{"kc":"K5","lv":1,"q":"電離度のとりうる範囲として正しいものはどれか。","c":["0 ＜ α ≦ 1","1 ≦ α ≦ 14","0 ≦ α ≦ 100","α ＞ 1"],"a":0,"hint":"割合です。","exp":"電離度は 0 より大きく 1 以下です（百分率で表すこともあります）。"},{"kc":"K5","lv":2,"q":"0.050 mol の酢酸を水に溶かすと、H⁺ が 1.0×10⁻³ mol 生じた。電離度はいくらか。","c":["0.020","0.050","0.0010","50"],"a":0,"tg":{"2":"電離度は一定と考える"},"hint":"1.0×10⁻³ ÷ 0.050","exp":"1.0×10⁻³ ÷ 0.050 ＝ 0.020"},{"kc":"K5","lv":2,"q":"0.10 mol/L の塩酸（25℃）の電離度は1である。これはどういう意味か。","c":["HCl がほぼすべて電離している","HCl がまったく電離していない","H⁺ が1個だけ生じる","pH が1である"],"a":0,"hint":"α＝1 は「全部」です。","exp":"電離度1は、溶かした HCl がすべて電離していることを表します。"},{"kc":"K5","lv":2,"q":"同じ濃度の塩酸と酢酸水溶液で、塩酸のほうが電気をよく通す理由はどれか。","c":["塩酸のほうが電離度が大きく、イオンが多いから","塩酸のほうが価数が大きいから","酢酸は電離しないから","酢酸のほうが濃いから"],"a":0,"tg":{"1":"強弱と価数の混同","2":"電離度は一定と考える"},"hint":"どちらも1価の酸です。","exp":"HCl はほぼすべて電離し、酢酸は一部しか電離しないので、塩酸のほうがイオンが多くなります。"},{"kc":"K5","lv":2,"q":"同じモル濃度の塩酸と酢酸水溶液に亜鉛を加えた。正しい記述はどれか。","c":["塩酸のほうが激しく水素を発生する","酢酸水溶液のほうが激しく水素を発生する","どちらも同じ速さで発生する","酢酸水溶液では水素は発生しない"],"a":0,"tg":{"1":"強弱と価数の混同","2":"強弱と価数の混同"},"hint":"H⁺ の濃度が大きいのはどちらですか。","exp":"塩酸のほうが H⁺ 濃度が大きいので、激しく反応します。"},{"kc":"K5","lv":2,"q":"0.10 mol/L 酢酸水溶液の電離度は 0.016 である。酢酸分子1000個のうち、電離しているのは何個か。","c":["16個","1.6個","160個","984個"],"a":0,"tg":{"3":"電離度は一定と考える"},"hint":"1000 × 0.016","exp":"1000 × 0.016 ＝ 16 個"},{"kc":"K5","lv":3,"q":"酢酸水溶液の濃度と電離度の関係として正しいものはどれか（温度一定）。","c":["濃度が小さくなるほど電離度は大きくなる","濃度が小さくなるほど電離度は小さくなる","濃度によらず電離度は一定である","濃度が大きいほど電離度は1に近づく"],"a":0,"tg":{"1":"電離度は一定と考える","2":"電離度は一定と考える","3":"電離度は一定と考える"},"hint":"表1：1.0 mol/L で 0.0052、0.001 mol/L で 0.16 でした。","exp":"弱酸の電離度は、薄いほど大きくなります。"},{"kc":"K5","lv":3,"q":"電離度に関する記述として正しいものはどれか。","c":["同じ物質でも濃度や温度によって異なる","物質ごとに決まった一定の値である","価数が大きいほど大きい","強酸では0に近い"],"a":0,"tg":{"1":"電離度は一定と考える","2":"強弱と価数の混同"},"hint":"表1を思い出しましょう。","exp":"電離度は同じ物質でも濃度と温度で変わります。"},{"kc":"K5","lv":3,"q":"0.20 mol/L の弱酸 HA 水溶液中の H⁺ 濃度が 4.0×10⁻³ mol/L であった。電離度はいくらか。","c":["0.020","0.20","0.040","0.0080"],"a":0,"hint":"4.0×10⁻³ ÷ 0.20","exp":"モル濃度で考えても同じです。4.0×10⁻³ ÷ 0.20 ＝ 0.020"},{"kc":"K5","lv":3,"q":"0.040 mol/L の酢酸水溶液の電離度が 0.025 のとき、H⁺ の濃度は何 mol/L か。","c":["1.0×10⁻³ mol/L","4.0×10⁻² mol/L","2.5×10⁻² mol/L","1.6×10⁻³ mol/L"],"a":0,"tg":{"1":"電離度は一定と考える"},"hint":"濃度 × 電離度","exp":"0.040 × 0.025 ＝ 1.0×10⁻³ mol/L"},{"kc":"K6","lv":1,"q":"電離度が1に近く、水溶液中でほぼすべて電離する酸を何というか。","c":["強酸","弱酸","多価の酸","1価の酸"],"a":0,"tg":{"2":"強弱と価数の混同","3":"強弱と価数の混同"},"hint":"強弱は電離度で決まります。","exp":"強酸といいます。"},{"kc":"K6","lv":1,"q":"次のうち、強酸はどれか。","c":["塩化水素 HCl","酢酸 CH₃COOH","硫化水素 H₂S","リン酸 H₃PO₄"],"a":0,"hint":"強酸として覚える酸は3つだけです。","exp":"HCl は強酸です。"},{"kc":"K6","lv":1,"q":"次のうち、弱塩基はどれか。","c":["アンモニア NH₃","水酸化ナトリウム NaOH","水酸化カリウム KOH","水酸化バリウム Ba(OH)₂"],"a":0,"hint":"強塩基は NaOH・KOH・Ca(OH)₂・Ba(OH)₂ です。","exp":"NH₃ は弱塩基です。"},{"kc":"K6","lv":1,"q":"次のうち、強塩基はどれか。","c":["水酸化カルシウム Ca(OH)₂","アンモニア NH₃","水酸化銅（Ⅱ）Cu(OH)₂","水酸化鉄（Ⅱ）Fe(OH)₂"],"a":0,"hint":"アルカリ金属・アルカリ土類金属の水酸化物です。","exp":"Ca(OH)₂ は強塩基です。"},{"kc":"K6","lv":2,"q":"次のうち、弱酸はどれか。","c":["酢酸 CH₃COOH","硝酸 HNO₃","硫酸 H₂SO₄","塩化水素 HCl"],"a":0,"hint":"強酸は3つだけです。","exp":"CH₃COOH は弱酸です。"},{"kc":"K6","lv":2,"q":"酸・塩基の強弱と価数の関係として正しいものはどれか。","c":["強弱と価数は無関係である","価数が大きいほど強い酸である","価数が小さいほど強い酸である","2価以上の酸はすべて強酸である"],"a":0,"tg":{"1":"強弱と価数の混同","2":"強弱と価数の混同","3":"強弱と価数の混同"},"hint":"リン酸は3価ですが弱酸です。","exp":"強弱は電離度で決まり、価数とは関係ありません。"},{"kc":"K6","lv":2,"q":"「1価の強酸」に当てはまるものはどれか。","c":["硝酸 HNO₃","硫酸 H₂SO₄","酢酸 CH₃COOH","シュウ酸 (COOH)₂"],"a":0,"tg":{"1":"強弱と価数の混同"},"hint":"強酸で、H⁺ を1個だけ出すもの。","exp":"HNO₃ は1価の強酸。H₂SO₄ は2価の強酸です。"},{"kc":"K6","lv":2,"q":"「2価の弱酸」に当てはまるものはどれか。","c":["シュウ酸 (COOH)₂","硫酸 H₂SO₄","酢酸 CH₃COOH","リン酸 H₃PO₄"],"a":0,"tg":{"1":"強弱と価数の混同","2":"酢酸の価数"},"hint":"表2の弱酸・2価の列です。","exp":"2価の弱酸は (COOH)₂・CO₂・H₂S。"},{"kc":"K6","lv":2,"q":"「2価の強塩基」に当てはまるものはどれか。","c":["水酸化バリウム Ba(OH)₂","水酸化ナトリウム NaOH","アンモニア NH₃","水酸化銅（Ⅱ）Cu(OH)₂"],"a":0,"tg":{"3":"強弱と価数の混同"},"hint":"Cu(OH)₂ は2価ですが…","exp":"Ba(OH)₂ と Ca(OH)₂ が2価の強塩基です。Cu(OH)₂ は2価の弱塩基。"},{"kc":"K6","lv":2,"q":"フッ化水素 HF の分類として正しいものはどれか。","c":["1価の弱酸","1価の強酸","2価の弱酸","1価の弱塩基"],"a":0,"tg":{"1":"強弱と価数の混同"},"hint":"同じハロゲンでも HCl とはちがいます。","exp":"HF は1価の弱酸です。"},{"kc":"K6","lv":3,"q":"強酸と弱酸の組合せとして正しいものはどれか。","c":["強酸 H₂SO₄、弱酸 H₃PO₄","強酸 CH₃COOH、弱酸 HCl","強酸 H₃PO₄、弱酸 HNO₃","強酸 H₂S、弱酸 H₂SO₄"],"a":0,"tg":{"2":"強弱と価数の混同","3":"強弱と価数の混同"},"hint":"価数が大きい＝強い、ではありません。","exp":"H₂SO₄ は強酸、H₃PO₄ は弱酸です。"},{"kc":"K6","lv":3,"q":"水酸化銅（Ⅱ）Cu(OH)₂ が弱塩基に分類される理由として正しいものはどれか。","c":["水にほとんど溶けないから","H⁺ を与えるから","1価だから","OH を含まないから"],"a":0,"tg":{"1":"定義の取り違え","2":"強弱と価数の混同"},"hint":"表2の注を思い出しましょう。","exp":"Cu(OH)₂ は H⁺ を受け取るので塩基ですが、水にほとんど溶けないため弱塩基に分類されます。"},{"kc":"K6","lv":3,"q":"次の記述のうち、正しいものはどれか。","c":["0.1 mol/L の塩酸と酢酸水溶液では、H⁺ 濃度は塩酸のほうが大きい","1価の酸はすべて弱酸である","硫酸は2価なので弱酸である","アンモニアは強塩基である"],"a":0,"tg":{"1":"強弱と価数の混同","2":"強弱と価数の混同","3":"NH₃の扱い"},"hint":"どちらも1価ですが、電離度がちがいます。","exp":"塩酸は α≒1、酢酸は α が小さいので、塩酸のほうが H⁺ 濃度が大きくなります。"},{"kc":"K6","lv":3,"q":"酸・塩基の分類として誤っているものはどれか。","c":["H₃PO₄：3価の強酸","HNO₃：1価の強酸","KOH：1価の強塩基","NH₃：1価の弱塩基"],"a":0,"hint":"リン酸は中程度の強さの酸ですが、分類は弱酸です。","exp":"H₃PO₄ は3価の弱酸です。"}];
+const STEPS=[{"id":"F1","mode":"fill","given":2,"kc":"K5","tag":"電離度は一定と考える","title":"0.10 mol の酢酸を水に溶かして 1.0 L にすると、H⁺ が 1.6×10⁻³ mol 生じた。電離度を求め、強酸か弱酸かを判定しよう。","exp":"α＝1.6×10⁻³÷0.10＝0.016。1よりずっと小さいので弱酸。","steps":[{"q":"S1　電離度 α の定義はどれか。","c":["電離した物質量 ÷ 溶かした物質量","溶かした物質量 ÷ 電離した物質量","電離した物質量 × 溶かした物質量","溶かした物質量 − 電離した物質量"],"a":0,"exp":"割合なので全体で割ります。"},{"q":"S2　溶かした酢酸の物質量は何 mol か。","c":["0.10 mol","1.6×10⁻³ mol","1.0 mol","0.016 mol"],"a":0,"exp":"0.10 mol"},{"q":"S3　電離度 α はいくらか。","c":["0.016","0.16","1.6","0.0016"],"a":0,"tg":{"3":"電離度は一定と考える"},"hint":"1.6×10⁻³ ÷ 0.10 です。","exp":"0.016"},{"q":"S4　この結果から、酢酸は強酸・弱酸のどちらか。","c":["弱酸","強酸","強弱は判定できない","中性物質"],"a":0,"tg":{"2":"強弱と価数の混同"},"hint":"α が1に近いかどうかで判断します。","exp":"α が1よりずっと小さいので弱酸です。"}]},{"id":"F2","mode":"fill","given":2,"kc":"K3","tag":"定義の取り違え","title":"HCO₃⁻ ＋ H₂O ⇄ H₂CO₃ ＋ OH⁻ の反応で、HCO₃⁻ と H₂O がそれぞれ酸・塩基のどちらとしてはたらいているか判定しよう。","exp":"H₂O は H⁺ を与えて OH⁻ に（酸）、HCO₃⁻ は H⁺ を受け取って H₂CO₃ に（塩基）。","steps":[{"q":"S1　ブレンステッド・ローリーの定義で、酸とは何か。","c":["H⁺ を与える物質","H⁺ を受け取る物質","OH⁻ を生じる物質","電子を与える物質"],"a":0,"tg":{"1":"定義の取り違え"},"exp":"H⁺ を与える物質が酸です。"},{"q":"S2　H₂O は反応後に何になっているか。","c":["OH⁻","H₃O⁺","H₂CO₃","H₂"],"a":0,"exp":"H₂O は H⁺ を失って OH⁻ になっています。"},{"q":"S3　H₂O は酸・塩基のどちらとしてはたらいているか。","c":["酸","塩基","どちらでもない","両方"],"a":0,"tg":{"1":"定義の取り違え"},"hint":"H₂O は H⁺ を与えましたか、受け取りましたか。","exp":"H⁺ を与えているので酸です。"},{"q":"S4　HCO₃⁻ は酸・塩基のどちらとしてはたらいているか。","c":["塩基","酸","どちらでもない","両方"],"a":0,"tg":{"1":"定義の取り違え"},"hint":"HCO₃⁻ は H₂CO₃ になりました。","exp":"H⁺ を受け取っているので塩基です。"}]},{"id":"F3","mode":"fill","given":2,"kc":"K4","tag":"酢酸の価数","title":"酢酸 CH₃COOH の価数を、構造式から考えよう。","exp":"4個の H のうち、O と結合した H 1個だけが電離するので1価。","steps":[{"q":"S1　酸の価数とは何か。","c":["電離して H⁺ になれる H の数","分子中の H の総数","分子中の O の数","電離度"],"a":0,"tg":{"1":"酢酸の価数"},"exp":"電離できる H の数です。"},{"q":"S2　CH₃COOH の分子中に H 原子は何個あるか。","c":["4個","1個","3個","2個"],"a":0,"exp":"CH₃ に3個、COOH に1個で4個です。"},{"q":"S3　電離して H⁺ になれるのはどの H か。","c":["O と結合している H","C と結合している H","すべての H","どの H も電離しない"],"a":0,"tg":{"2":"酢酸の価数"},"hint":"COOH の部分に注目します。","exp":"O と結合した H だけが電離します。"},{"q":"S4　酢酸は何価の酸か。","c":["1価","4価","3価","2価"],"a":0,"tg":{"1":"酢酸の価数","2":"酢酸の価数"},"hint":"電離できる H は1個でした。","exp":"1価の酸です。"}]},{"id":"F4","mode":"fill","given":2,"kc":"K6","tag":"強弱と価数の混同","title":"硫酸 H₂SO₄ とリン酸 H₃PO₄ を、価数と強弱で分類しよう。","exp":"H₂SO₄ は2価の強酸、H₃PO₄ は3価の弱酸。価数と強弱は別。","steps":[{"q":"S1　H₂SO₄ の価数はいくつか。","c":["2価","1価","4価","3価"],"a":0,"exp":"2価です。"},{"q":"S2　H₃PO₄ の価数はいくつか。","c":["3価","1価","2価","4価"],"a":0,"exp":"3価です。"},{"q":"S3　強酸はどちらか。","c":["H₂SO₄","H₃PO₄","どちらも強酸","どちらも弱酸"],"a":0,"tg":{"1":"強弱と価数の混同"},"hint":"表2で強酸に入っているのは3つだけです。","exp":"H₂SO₄ が強酸、H₃PO₄ は弱酸です。"},{"q":"S4　この結果からいえることはどれか。","c":["価数が大きくても強い酸とは限らない","価数が大きいほど強い酸である","価数が小さいほど強い酸である","価数と強弱は比例する"],"a":0,"tg":{"1":"強弱と価数の混同","2":"強弱と価数の混同"},"hint":"3価の H₃PO₄ は弱酸でした。","exp":"強弱と価数は無関係です。"}]},{"id":"F5","mode":"fill","given":2,"kc":"K2","tag":"NH₃の扱い","title":"アンモニア NH₃ がアレニウスの定義で塩基といえる理由を、反応式から考えよう。","exp":"NH₃ ＋ H₂O ⇄ NH₄⁺ ＋ OH⁻ で OH⁻ を生じるので塩基。","steps":[{"q":"S1　アレニウスの定義で塩基とは何か。","c":["水溶液中で OH⁻ を生じる物質","水溶液中で H⁺ を生じる物質","H⁺ を与える物質","OH を含む物質"],"a":0,"tg":{"3":"NH₃の扱い"},"exp":"水溶液中で OH⁻ を生じる物質です。"},{"q":"S2　NH₃ の化学式に OH は含まれているか。","c":["含まれていない","1つ含まれている","3つ含まれている","水溶液では含まれる"],"a":0,"exp":"NH₃ に OH はありません。"},{"q":"S3　NH₃ が水に溶けたときの反応式はどれか。","c":["NH₃ ＋ H₂O ⇄ NH₄⁺ ＋ OH⁻","NH₃ → N³⁻ ＋ 3H⁺","NH₃ ＋ H₂O ⇄ NH₂⁻ ＋ H₃O⁺","NH₃ → NH₂ ＋ H"],"a":0,"tg":{"1":"NH₃の扱い","2":"NH₃の扱い"},"hint":"NH₃ は水から H⁺ を受け取ります。","exp":"NH₃ ＋ H₂O ⇄ NH₄⁺ ＋ OH⁻"},{"q":"S4　NH₃ が塩基といえる理由はどれか。","c":["水と反応して OH⁻ を生じるから","OH を含むから","H⁺ を生じるから","水に溶けやすいから"],"a":0,"tg":{"1":"NH₃の扱い","2":"定義の取り違え"},"hint":"S3 の右辺を見ましょう。","exp":"OH⁻ を生じるので塩基です。"}]},{"id":"S6","mode":"self","given":0,"kc":"K5","tag":"電離度は一定と考える","title":"0.20 mol/L の酢酸水溶液 500 mL 中で、H⁺ が 1.2×10⁻³ mol 生じていた。電離度を求めよう。","exp":"酢酸 0.10 mol、α＝1.2×10⁻³÷0.10＝0.012。","steps":[{"q":"S1　溶液の体積は何 L か。","c":["0.500 L","500 L","5.00 L","0.0500 L"],"a":0,"hint":"mL ÷ 1000 です。","exp":"0.500 L"},{"q":"S2　溶かした酢酸は何 mol か。","c":["0.10 mol","0.20 mol","1.0 mol","0.40 mol"],"a":0,"hint":"0.20 mol/L × 0.500 L","exp":"0.10 mol"},{"q":"S3　電離度を求める式はどれか。","c":["1.2×10⁻³ ÷ 0.10","0.10 ÷ 1.2×10⁻³","1.2×10⁻³ × 0.10","1.2×10⁻³ ÷ 0.20"],"a":0,"tg":{"3":"電離度は一定と考える"},"hint":"電離した量 ÷ 溶かした量。","exp":"物質量どうしで割ります。"},{"q":"S4　電離度はいくらか。","c":["0.012","0.12","0.0060","1.2"],"a":0,"hint":"ここまでの段の答えを使って考えましょう。","exp":"1.2×10⁻³ ÷ 0.10 ＝ 0.012"}]},{"id":"S7","mode":"self","given":0,"kc":"K2","tag":"電離式の誤り","title":"水酸化バリウム Ba(OH)₂ 0.010 mol が完全に電離したとき、生じる OH⁻ の物質量を求めよう。","exp":"Ba(OH)₂ → Ba²⁺ ＋ 2OH⁻ なので OH⁻ は 0.020 mol。","steps":[{"q":"S1　Ba(OH)₂ の電離式はどれか。","c":["Ba(OH)₂ → Ba²⁺ ＋ 2OH⁻","Ba(OH)₂ → Ba⁺ ＋ OH⁻","Ba(OH)₂ → Ba²⁺ ＋ OH⁻","Ba(OH)₂ → Ba ＋ 2OH"],"a":0,"tg":{"1":"電離式の誤り","2":"電離式の誤り","3":"電離式の誤り"},"hint":"電荷の総和を確かめます。","exp":"Ba(OH)₂ → Ba²⁺ ＋ 2OH⁻"},{"q":"S2　Ba(OH)₂ は何価の塩基か。","c":["2価","1価","3価","4価"],"a":0,"hint":"OH の数です。","exp":"2価です。"},{"q":"S3　Ba(OH)₂ 1 mol から生じる OH⁻ は何 mol か。","c":["2 mol","1 mol","0.5 mol","4 mol"],"a":0,"hint":"電離式の係数を見ます。","exp":"2 mol"},{"q":"S4　0.010 mol から生じる OH⁻ は何 mol か。","c":["0.020 mol","0.010 mol","0.0050 mol","0.040 mol"],"a":0,"tg":{"1":"電離式の誤り"},"hint":"0.010 × 2","exp":"0.020 mol"}]},{"id":"S8","mode":"self","given":0,"kc":"K3","tag":"定義の取り違え","title":"NH₄⁺ ＋ H₂O ⇄ NH₃ ＋ H₃O⁺ の反応で、酸としてはたらいている物質を答えよう。","exp":"NH₄⁺ が H₂O に H⁺ を与えて NH₃ になるので、NH₄⁺ が酸、H₂O が塩基。","steps":[{"q":"S1　NH₄⁺ は反応後に何になったか。","c":["NH₃","NH₂⁻","N₂","NH₄OH"],"a":0,"hint":"ここまでの段の答えを使って考えましょう。","exp":"NH₃ になりました。"},{"q":"S2　NH₄⁺ は H⁺ を与えたか、受け取ったか。","c":["与えた","受け取った","どちらでもない","電子を与えた"],"a":0,"tg":{"1":"定義の取り違え"},"hint":"NH₄⁺ → NH₃ で H が1つ減っています。","exp":"H⁺ を与えました。"},{"q":"S3　H₂O は反応後に何になったか。","c":["H₃O⁺","OH⁻","H₂","O₂"],"a":0,"hint":"ここまでの段の答えを使って考えましょう。","exp":"H₃O⁺ になりました。"},{"q":"S4　この反応で酸としてはたらいているのはどれか。","c":["NH₄⁺","H₂O","NH₃","H₃O⁺ のみ"],"a":0,"tg":{"1":"定義の取り違え"},"hint":"H⁺ を与えた物質です。","exp":"NH₄⁺ が酸、H₂O が塩基です。"}]},{"id":"S9","mode":"self","given":0,"kc":"K6","tag":"強弱と価数の混同","title":"0.10 mol/L の塩酸と 0.10 mol/L の酢酸水溶液（電離度 0.016）の H⁺ 濃度を比べよう。","exp":"塩酸 0.10 mol/L、酢酸 0.10×0.016＝1.6×10⁻³ mol/L。塩酸のほうが大きい。","steps":[{"q":"S1　HCl と CH₃COOH の価数の組合せはどれか。","c":["どちらも1価","HCl 1価、CH₃COOH 4価","どちらも2価","HCl 2価、CH₃COOH 1価"],"a":0,"tg":{"1":"酢酸の価数"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"どちらも1価です。"},{"q":"S2　塩酸の H⁺ 濃度は何 mol/L か（電離度1）。","c":["0.10 mol/L","0.010 mol/L","1.0 mol/L","1.6×10⁻³ mol/L"],"a":0,"hint":"濃度 × 電離度","exp":"0.10 × 1 ＝ 0.10 mol/L"},{"q":"S3　酢酸水溶液の H⁺ 濃度は何 mol/L か。","c":["1.6×10⁻³ mol/L","0.10 mol/L","1.6×10⁻² mol/L","0.016 mol/L × 4"],"a":0,"tg":{"3":"酢酸の価数"},"hint":"0.10 × 0.016","exp":"1.6×10⁻³ mol/L"},{"q":"S4　この比較からいえることはどれか。","c":["同じ1価でも強酸のほうが H⁺ 濃度が大きい","価数が同じなら H⁺ 濃度も同じ","酢酸のほうが H⁺ 濃度が大きい","電離度は関係しない"],"a":0,"tg":{"1":"強弱と価数の混同","3":"電離度は一定と考える"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"H⁺ 濃度は電離度で決まります。"}]},{"id":"S10","mode":"self","given":0,"kc":"K5","tag":"電離度は一定と考える","title":"0.010 mol/L の酢酸水溶液の電離度は 0.052 である。この水溶液の H⁺ 濃度を求め、0.10 mol/L（電離度 0.016）の場合と比べよう。","exp":"0.010×0.052＝5.2×10⁻⁴ mol/L。濃度は1/10でも、電離度が大きいので H⁺ 濃度は1/10よりも大きい（1.6×10⁻³ の約1/3）。","steps":[{"q":"S1　H⁺ 濃度を求める式はどれか。","c":["濃度 × 電離度","濃度 ÷ 電離度","電離度 ÷ 濃度","濃度 × 電離度 × 2"],"a":0,"hint":"ここまでの段の答えを使って考えましょう。","exp":"[H⁺]＝価数×c×α、酢酸は1価です。"},{"q":"S2　0.010 mol/L の酢酸水溶液の H⁺ 濃度は何 mol/L か。","c":["5.2×10⁻⁴ mol/L","5.2×10⁻³ mol/L","1.6×10⁻⁴ mol/L","1.0×10⁻² mol/L"],"a":0,"tg":{"2":"電離度は一定と考える"},"hint":"0.010 × 0.052","exp":"5.2×10⁻⁴ mol/L"},{"q":"S3　濃度を 0.10 → 0.010 mol/L と1/10にしたとき、電離度はどうなったか。","c":["大きくなった","小さくなった","変わらなかった","0になった"],"a":0,"tg":{"1":"電離度は一定と考える","2":"電離度は一定と考える"},"hint":"0.016 → 0.052","exp":"薄いほど電離度は大きくなります。"},{"q":"S4　この結果からいえることはどれか。","c":["弱酸の電離度は濃度によって変わる","電離度は物質ごとに一定である","薄めると電離しにくくなる","H⁺ 濃度は濃度に正確に比例する"],"a":0,"tg":{"1":"電離度は一定と考える","3":"電離度は一定と考える"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"弱酸の電離度は濃度と温度で変わります。"}]}];
+const FIX={"酢酸の価数":"K4 価数の数え方","強弱と価数の混同":"K6 強弱と価数は別","NH₃の扱い":"K2 アンモニアの電離","定義の取り違え":"K3 H⁺を与える／受け取る","電離度は一定と考える":"K5 電離度と濃度","リトマスの色の逆転":"K1 酸性・塩基性の性質","電離式の誤り":"K2 電離式の書き方"};              // つまずきタグ → 戻す先KC
+const GAS_URL="https://script.google.com/macros/s/AKfycbzpQloDrnluceZVUFyLruPKE8PVOENnG-u_yfrsGx90bqVSfDtxNdxViJ1JhfQA7Bv3Dw/exec";               // 結果送信をする場合のみ Apps Script の URL を入れる
+
+/* 出題の段取り：やさしい問題から順に、最後に自力の段階問題まで上げていく */
+const PLAN=[
+  {kind:"q", lv:1, n:3, label:"基本",     cls:"s1"},
+  {kind:"q", lv:2, n:4, label:"標準",     cls:"s2"},
+  {kind:"s", mode:"fill", label:"段階問題（穴埋め）", cls:"sx"},
+  {kind:"q", lv:3, n:3, label:"発展",     cls:"s3"},
+  {kind:"s", mode:"self", label:"段階問題（自力）",   cls:"sx"}
+];
+
+/* ====== 状態 ====== */
+let queue=[], idx=0, score=0, log=[], kcStat={}, tagCnt={};
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+$("go").onclick=start;
+
+function pick(){
+  const out=[], used=new Set(), usedKc=new Set();
+  const byLv={1:[],2:[],3:[]};
+  ITEMS.forEach(x=>{ (byLv[x.lv]=byLv[x.lv]||[]).push(x); });
+  const F=shuffle(STEPS.filter(s=>s.mode==="fill")), S=shuffle(STEPS.filter(s=>s.mode==="self"));
+  let fi=0, si=0;
+
+  PLAN.forEach(p=>{
+    if(p.kind==="s"){
+      const d = p.mode==="fill" ? (F[fi++]||S[si++]) : (S[si++]||F[fi++]);
+      if(d) out.push({t:"s", d, label:p.label, cls:p.cls});
+      return;
+    }
+    // そのレベルから、まだ出ていない力（KC）を優先して選ぶ
+    let pool=shuffle((byLv[p.lv]||[]).filter(x=>!used.has(x)));
+    if(!pool.length) pool=shuffle(ITEMS.filter(x=>!used.has(x)));
+    const fresh=pool.filter(x=>!usedKc.has(x.kc)), rest=pool.filter(x=>usedKc.has(x.kc));
+    const order=fresh.concat(rest);
+    for(let i=0;i<p.n && order.length;i++){
+      const d=order.shift();
+      used.add(d); usedKc.add(d.kc);
+      out.push({t:"q", d, label:p.label, cls:p.cls});
+    }
+  });
+  return out;
+}
+
+function toHalfWidthDigits(s){
+  return s.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+}
+
+function start(){
+  const sid=toHalfWidthDigits($("sid").value.trim());
+  if(!/^(20(0[0-9]|10)|1[1-6](0[1-9]|[1-3][0-9]|40))$/.test(sid)){
+    alert("学籍番号が正しくありません。\n1桁目は学年「1」、2桁目は組「1〜6」、3・4桁目は出席番号「01〜40」です（例：1年1組4番→1104）。");
+    $("sid").focus();
+    return;
+  }
+  $("sid").value=sid;
+  try{localStorage.setItem('quizStudentId',sid);}catch(e){}
+  queue=pick(); idx=0; score=0; log=[]; kcStat={}; tagCnt={};
+  $("start").classList.add("hide"); $("quiz").classList.remove("hide");
+  render();
+}
+
+/* ====== 出題 ====== */
+function render(){
+  const it=queue[idx];
+  $("pg").textContent=(idx+1)+" / "+queue.length;
+  $("md").innerHTML='<span class="stage '+it.cls+'">'+it.label+'</span>';
+  $("pbar").style.width=(idx/queue.length*100)+"%";
+  $("fb").className="fb"; $("fb").innerHTML=""; $("next").classList.add("hide");
+  if(it.t==="q") renderQ(it.d); else renderS(it.d);
+  window.scrollTo(0,0);
+}
+
+function renderQ(d){
+  $("qt").textContent=d.q;
+  const order=shuffle(d.c.map((c,i)=>i));
+  let tries=0;
+  const box=document.createElement("div"); box.className="choices";
+  order.forEach(oi=>{
+    const b=document.createElement("button");
+    b.className="ch"; b.type="button"; b.textContent=d.c[oi];
+    b.onclick=()=>{
+      if(oi===d.a){
+        b.classList.add("correct"); lock();
+        const pt=tries===0?1:0.5; score+=pt;
+        mark(d.kc, tries===0?"o":"t");
+        say("ok","正解", d.exp);
+        log.push({q:d.q, ans:d.c[d.a], exp:d.exp, res:tries===0?"o":"t"});
+        done();
+      }else{
+        tries++;
+        b.classList.add("wrong"); b.disabled=true;
+        const tg=(d.tg&&d.tg[oi])||d.tag;
+        if(tg) tagCnt[tg]=(tagCnt[tg]||0)+1;
+        if(tries===1){
+          say("hint","ヒント", d.hint);
+        }else{
+          lock(); mark(d.kc,"x");
+          say("ng","正解は「"+d.c[d.a]+"」", d.exp);
+          log.push({q:d.q, ans:d.c[d.a], exp:d.exp, res:"x"});
+          done();
+        }
+      }
+    };
+    box.appendChild(b);
+  });
+  $("body").innerHTML=""; $("body").appendChild(box);
+  function lock(){ box.querySelectorAll(".ch").forEach(e=>{e.disabled=true;
+    if(e.textContent===d.c[d.a]) e.classList.add("correct");}); }
+}
+
+function renderS(d){
+  $("qt").textContent=d.title;
+  const wrap=document.createElement("div"); wrap.className="steps";
+  $("body").innerHTML=""; $("body").appendChild(wrap);
+  const given=d.mode==="fill"?d.given:0;
+  let cur=0, got=0, total=d.steps.length-given, rec=[];
+
+  d.steps.forEach((s,i)=>{
+    const el=document.createElement("div");
+    el.className="step"+(i<given?" given":"");
+    el.innerHTML='<div class="lb">S'+(i+1)+'</div><div class="sq">'+s.q.replace(/^S\d+[\s　]*/,'')+'</div>';
+    if(i<given){ el.innerHTML+='<div class="ans">'+s.c[s.a]+'</div>'; }
+    wrap.appendChild(el);
+  });
+  cur=given; ask();
+
+  function ask(){
+    if(cur>=d.steps.length){ finish(); return; }
+    const s=d.steps[cur], el=wrap.children[cur];
+    const box=document.createElement("div"); box.className="choices";
+    let tries=0;
+    shuffle(s.c.map((c,i)=>i)).forEach(oi=>{
+      const b=document.createElement("button");
+      b.className="ch"; b.type="button"; b.textContent=s.c[oi];
+      b.onclick=()=>{
+        if(oi===s.a){
+          box.remove(); el.classList.add("done");
+          el.innerHTML+='<div class="ans">'+s.c[s.a]+'</div>';
+          got+= tries===0?1:0.5;
+          rec.push({s:"S"+(cur+1), a:s.c[s.a], ok:tries===0});
+          cur++; ask();
+        }else{
+          tries++;
+          b.classList.add("wrong"); b.disabled=true;
+          const tg=(s.tg&&s.tg[oi])||d.tag;
+          if(tg) tagCnt[tg]=(tagCnt[tg]||0)+1;
+          if(tries===1){ say("hint","ヒント", s.hint||d.hint||""); }
+          else{
+            box.querySelectorAll(".ch").forEach(e=>e.disabled=true);
+            box.remove(); el.classList.add("done");
+            el.innerHTML+='<div class="ans">'+s.c[s.a]+'</div>';
+            rec.push({s:"S"+(cur+1), a:s.c[s.a], ok:false});
+            say("ng","S"+(cur+1)+"の正解は「"+s.c[s.a]+"」", s.exp||"");
+            cur++; setTimeout(ask,10);
+          }
+        }
+      };
+      box.appendChild(b);
+    });
+    el.appendChild(box);
+  }
+  function finish(){
+    const r= total? got/total : 1;
+    score+=r;
+    mark(d.kc, r>=1?"o": r>=0.5?"t":"x");
+    say(r>=0.8?"ok":"ng", "この問題の得点　"+r.toFixed(1)+" 点", d.exp);
+    log.push({q:d.title, ans:rec.map(x=>x.s+"："+x.a).join("　／　"), exp:d.exp, res:r>=1?"o":r>=0.5?"t":"x"});
+    done();
+  }
+}
+
+function say(kind,title,text){
+  $("fb").className="fb show "+kind;
+  $("fb").innerHTML="<b>"+title+"</b>"+(text||"");
+}
+function mark(kc,r){
+  const s=kcStat[kc]=kcStat[kc]||{o:0,t:0,x:0}; s[r]++;
+}
+function done(){
+  $("next").classList.remove("hide");
+  $("next").textContent = idx===queue.length-1 ? "結果を見る →" : "次へ →";
+  $("next").onclick=()=>{ idx++; idx<queue.length? render() : result(); };
+}
+
+/* ====== 結果 ====== */
+function result(){
+  $("quiz").classList.add("hide"); $("result").classList.remove("hide");
+  const full=queue.length, pt=Math.round(score*10)/10, rate=pt/full;
+  $("sc").innerHTML=pt+' <small>/ '+full+' 点</small>';
+  const pass=rate>=0.8;
+  $("jd").className="judge "+(pass?"pass":"fail");
+  $("jd").textContent=pass?"合格ライン（80％）に到達":"あと少し。下の「次にやること」へ";
+
+  // KC別
+  let h="<tr><th>この単元で使う力</th><th class='c'>判定</th></tr>";
+  Object.keys(KC).forEach(k=>{
+    const s=kcStat[k]; if(!s) return;
+    const m = s.x>0 ? "<span class='x'>×</span>" : s.t>0 ? "<span class='t'>△</span>" : "<span class='o'>◯</span>";
+    h+="<tr><td>"+KC[k]+"</td><td class='c'>"+m+"</td></tr>";
+  });
+  $("kct").innerHTML=h;
+
+  // つまずきタグ
+  const tg=Object.entries(tagCnt).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  $("tags").innerHTML = tg.length
+    ? tg.map(([t,n])=>'<div class="tag"><span>'+t+'</span><em>'+n+' 回　→ '+(FIX[t]||"")+'</em></div>').join("")
+    : '<p class="sub" style="margin:0">目立ったつまずきの型はありませんでした。</p>';
+
+  // 次にやること
+  const weak=Object.keys(kcStat).filter(k=>kcStat[k].x>0);
+  const soso=Object.keys(kcStat).filter(k=>kcStat[k].x===0&&kcStat[k].t>0);
+  let n2="";
+  if(weak.length) n2+="<p style='margin:0 0 8px'><b>まず確認する</b><br>"+weak.map(k=>"・"+KC[k]).join("<br>")+"</p>";
+  if(soso.length) n2+="<p style='margin:0 0 8px'><b>もう一度なぞる</b><br>"+soso.map(k=>"・"+KC[k]).join("<br>")+"</p>";
+  n2+="<p style='margin:0'>"+(pass
+    ? "今日はここまでで大丈夫です。<b>3日後</b>にもう一度、同じモードで解いてみましょう。"
+    : "教科書の該当ページを読み直してから、<b>今日中にもう一度</b>解いてみましょう。")+"</p>";
+  $("next2").innerHTML=n2;
+
+  // 全問の確認
+  $("rev").innerHTML=log.map((l,i)=>{
+    const m=l.res==="o"?"<span class='mark o'>◯</span>":l.res==="t"?"<span class='mark t'>△</span>":"<span class='mark x'>×</span>";
+    return '<div class="rev"><div class="hd">'+m+'第'+(i+1)+'問</div><div class="q">'+l.q+
+      '</div><div class="a">答　<b>'+l.ans+'</b></div><div class="e">'+(l.exp||"")+'</div></div>';
+  }).join("");
+
+  send(pt, full);
+  window.scrollTo(0,0);
+}
+
+function stripTags(html){
+  const d=document.createElement("div");
+  d.innerHTML=html;
+  return (d.textContent||"").replace(/\s+/g," ").trim();
+}
+
+function send(pt,full){
+  const statusEl=$("submitStatus");
+  if(!GAS_URL){
+    if(statusEl) statusEl.textContent="※送信先が未設定のため、この結果は記録されていません";
+    return;
+  }
+  const sid=$("sid").value.trim();
+  const payload={
+    studentId:sid,
+    quizName:CODE+" "+UNIT,
+    score:pt,
+    total:full,
+    passed:(full && pt/full>=0.8)?"合格":"不合格",
+    timestamp:new Date().toISOString(),
+    missed:log.filter(l=>l.res!=="o").map(l=>stripTags(l.q))
+  };
+  try{
+    fetch(GAS_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(payload)});
+    if(statusEl) statusEl.textContent="学籍番号: "+sid+"｜記録しました";
+  }catch(err){
+    if(statusEl) statusEl.textContent="※通信エラーのため記録できませんでした";
+  }
+}
+
+/* 学籍番号の引き継ぎ：前回このブラウザで入力した番号を初期表示する */
+(function(){
+  try{
+    var saved=localStorage.getItem('quizStudentId');
+    if(saved) $("sid").value=saved;
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

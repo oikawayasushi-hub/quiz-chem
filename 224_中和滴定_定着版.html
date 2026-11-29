@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>化学基礎クイズ｜224 中和滴定</title>
+<style>
+:root{
+  --bg:#f5f6f8; --card:#fff; --ink:#1b1f24; --sub:#5b6570; --line:#e2e6ea;
+  --accent:#1f6feb; --accent-d:#1550b3; --ok:#0f9d58; --ng:#d93025; --warm:#c77700;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  line-height:1.7;-webkit-text-size-adjust:100%}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:1.15rem;margin:6px 0 2px;letter-spacing:.02em}
+h2{font-size:1.02rem;margin:22px 0 8px;padding-left:9px;border-left:4px solid var(--accent)}
+.sub{color:var(--sub);font-size:.85rem;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 15px;margin:12px 0}
+.note{background:#eef4ff;border:1px solid #cfe0ff;border-radius:10px;padding:11px 13px;font-size:.87rem;color:#20344f}
+ul.rule{margin:6px 0 0;padding-left:1.15em;font-size:.87rem;color:var(--sub)}
+ul.rule li{margin:3px 0}
+label.fld{display:block;font-size:.85rem;color:var(--sub);margin:14px 0 5px}
+input[type=text]{width:100%;padding:11px 12px;font-size:1rem;border:1px solid var(--line);
+  border-radius:9px;background:#fff;font-family:inherit}
+input[type=text]:focus{outline:2px solid var(--accent);border-color:transparent}
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:13px 0 2px}
+.flow span{background:#eef4ff;border:1px solid #cfe0ff;color:#20344f;border-radius:99px;
+  padding:4px 11px;font-size:.8rem;font-weight:700;white-space:nowrap}
+.flow i{color:#9fb0c4;font-style:normal;font-weight:700}
+.stage{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.76rem;font-weight:700}
+.stage.s1{background:#eaf7ef;color:var(--ok)}
+.stage.s2{background:#eef4ff;color:var(--accent)}
+.stage.s3{background:#fff1e8;color:#c2521a}
+.stage.sx{background:#f3eefc;color:#6b3fa0}
+button.main{width:100%;padding:14px;font-size:1.02rem;font-weight:700;color:#fff;background:var(--accent);
+  border:0;border-radius:10px;cursor:pointer;margin-top:16px;font-family:inherit}
+button.main:hover{background:var(--accent-d)}
+button.main:disabled{background:#b7c2cd;cursor:not-allowed}
+.bar{height:6px;background:#e6eaef;border-radius:99px;overflow:hidden;margin:4px 0 12px}
+.bar>i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.meta{display:flex;justify-content:space-between;font-size:.8rem;color:var(--sub)}
+.qtext{font-size:1.04rem;font-weight:600;margin:6px 0 13px;white-space:pre-wrap}
+.choices{display:grid;gap:8px}
+.ch{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:11px 13px;text-align:left;
+  font-size:.97rem;cursor:pointer;font-family:inherit;line-height:1.55}
+.ch:hover:not(:disabled){border-color:#b9c6d4}
+.ch:disabled{cursor:default}
+.ch.correct{border-color:var(--ok);background:#eaf7ef}
+.ch.wrong{border-color:var(--ng);background:#fdeeed}
+.fb{margin-top:12px;padding:11px 13px;border-radius:10px;font-size:.9rem;display:none}
+.fb.show{display:block}
+.fb.ok{background:#eaf7ef;border:1px solid #b9e2c8}
+.fb.ng{background:#fdeeed;border:1px solid #f3c4c0}
+.fb.hint{background:#fff6e5;border:1px solid #f0d9a8}
+.fb b{display:block;margin-bottom:3px}
+.steps{display:grid;gap:10px}
+.step{border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fbfcfd}
+.step.done{background:#f2f8f4;border-color:#c6e4d2}
+.step.given{background:#eef4ff;border-color:#cfe0ff}
+.step .lb{font-size:.78rem;color:var(--sub);font-weight:700;letter-spacing:.04em}
+.step .sq{font-size:.95rem;font-weight:600;margin:3px 0 9px}
+.step .ans{font-size:.95rem;font-weight:700;color:var(--ok)}
+.score{text-align:center;padding:6px 0 2px}
+.score .n{font-size:2.5rem;font-weight:800;letter-spacing:-.02em}
+.score .n small{font-size:1rem;font-weight:600;color:var(--sub)}
+.judge{display:inline-block;padding:4px 14px;border-radius:99px;font-size:.88rem;font-weight:700;margin-top:4px}
+.judge.pass{background:#eaf7ef;color:var(--ok)}
+.judge.fail{background:#fff6e5;color:var(--warm)}
+table{width:100%;border-collapse:collapse;font-size:.86rem;margin-top:4px}
+th,td{border:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{background:#f1f4f7;font-weight:700}
+td.c{text-align:center;width:4em;font-weight:700;font-size:1.05rem}
+#kct th:last-child{width:4em;text-align:center;white-space:nowrap}
+.o{color:var(--ok)}.t{color:var(--warm)}.x{color:var(--ng)}
+.tag{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.9rem}
+.tag:last-child{border-bottom:0}
+.tag em{font-style:normal;color:var(--sub);font-size:.83rem}
+.rev{border-top:1px solid var(--line);padding:12px 0}
+.rev:first-of-type{border-top:0}
+.rev .hd{font-size:.83rem;color:var(--sub);font-weight:700}
+.rev .q{font-weight:600;margin:3px 0 5px;white-space:pre-wrap}
+.rev .a{font-size:.9rem}
+.rev .a b{color:var(--ok)}
+.rev .e{font-size:.87rem;color:var(--sub);margin-top:4px}
+.mark{font-weight:800;margin-right:6px}
+.hide{display:none}
+.foot{text-align:center;color:var(--sub);font-size:.78rem;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ============ START ============ -->
+<section id="start">
+  <h1>化学基礎クイズ　224　中和滴定</h1>
+  <p class="sub">教科書 p.161〜169（第２編 第２章 ４）　毎回ランダム出題</p>
+
+  <div class="card">
+    <div class="note">ちょうど中和するのは <b>酸の H⁺ の物質量 ＝ 塩基の OH⁻ の物質量</b> のとき。式にすると <b>a × c × V ＝ b × c′ × V′</b>。価数を掛け忘れる、mL を L に直し忘れる——この2つがいちばん多いミスです。</div>
+    <ul class="rule">
+      <li>全 12 問。<b>基本 → 標準 → 発展</b> の順に、少しずつ難しくなっていきます。</li>
+      <li>途中に、答えまでの道すじを1段ずつたどる<b>段階問題</b>が 2 問入ります。</li>
+      <li>まちがえたら、すぐに答えを出さずに<b>ヒント</b>が出ます。もう一度考えて答えましょう。</li>
+      <li>ヒントを見て正解した問題は 0.5 点、2回ともまちがえた問題は 0 点です。</li>
+      <li>合格ラインは <b>正答率 80 ％</b>。毎回ちがう問題が出るので、くり返し使えます。</li>
+    </ul>
+
+    <div class="flow">
+      <span>基本 3問</span><i>›</i><span>標準 4問</span><i>›</i><span>段階</span><i>›</i><span>発展 3問</span><i>›</i><span>段階</span>
+    </div>
+
+    <label class="fld">学籍番号（学年・組・出席番号を半角4桁で）</label>
+    <input type="text" id="sid" inputmode="numeric" maxlength="4" placeholder="例）1305">
+
+    <button class="main" id="go">スタート</button>
+  </div>
+  <p class="foot">224 中和滴定／収録 72 問</p>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="quiz" class="hide">
+  <div class="meta"><span id="pg"></span><span id="md"></span></div>
+  <div class="bar"><i id="pbar"></i></div>
+  <div class="card">
+    <div class="qtext" id="qt"></div>
+    <div id="body"></div>
+    <div class="fb" id="fb"></div>
+    <button class="main hide" id="next">次へ →</button>
+  </div>
+</section>
+
+<!-- ============ RESULT ============ -->
+<section id="result" class="hide">
+  <h1>結果</h1>
+  <div class="card">
+    <div class="score"><div class="n" id="sc"></div><div><span class="judge" id="jd"></span></div></div>
+  </div>
+
+  <h2>力ごとの定着</h2>
+  <div class="card"><table id="kct"></table>
+    <p class="sub" style="margin:9px 0 0">◯＝この場では正しく使えた／△＝ヒントが要る／×＝もう一度確認<br>
+    画面の◯は目安です。本当に身についたかは「別の日にもう一度やって、続けて正解できるか」で決まります。</p>
+  </div>
+
+  <h2>つまずきの型</h2>
+  <div class="card" id="tags"></div>
+
+  <h2>次にやること</h2>
+  <div class="card" id="next2"></div>
+
+  <h2>要点まとめ</h2>
+  <div class="card"><table>
+<tr><th>器具</th><th>使いみち</th><th>純水でぬれていたら</th></tr>
+<tr><td>メスフラスコ</td><td>正確な濃度の溶液をつくる</td><td>そのまま使う</td></tr>
+<tr><td>コニカルビーカー</td><td>酸と塩基を反応させる</td><td>そのまま使う</td></tr>
+<tr><td>ホールピペット</td><td>一定体積をはかり取る</td><td>共洗いする</td></tr>
+<tr><td>ビュレット</td><td>滴下した体積をはかる</td><td>共洗いする</td></tr>
+</table>
+<p class="sub" style="margin:8px 0 0"><b>中和の関係式</b>　酸の（価数）×（濃度）×（体積） ＝ 塩基の（価数）×（濃度）×（体積）　体積は L で。<br>
+<b>指示薬</b>　強酸×強塩基 → MO・PP どちらも可　弱酸×強塩基 → PP　強酸×弱塩基 → MO　弱酸×弱塩基 → 不適<br>
+中和点は pH＝7 とは限らない。中和する量は<b>強弱（電離度）に関係しない</b>。</p></div>
+
+  <h2>全問の確認</h2>
+  <div class="card" id="rev"></div>
+
+  <button class="main" onclick="location.reload()">もう一度やる</button>
+  <p class="foot" id="submitStatus"></p>
+  <p class="foot"><a href="index.html">← クイズ一覧に戻る</a></p>
+</section>
+
+</div>
+<script>
+/* ====== データ ====== */
+const CODE="224", UNIT="中和滴定";
+const KC={"K1":"中和の量的関係（H⁺の物質量＝OH⁻の物質量）を使って物質量を求められる","K2":"中和の関係式 a×c×V＝b×c′×V′ で濃度・体積・質量を求められる","K3":"中和滴定の器具の用途と、共洗いの要否を答えられる","K4":"滴定曲線から酸・塩基の強弱を読み取り、適切な指示薬を選べる","K5":"中和滴定の操作と標準液について説明できる"};
+const ITEMS=[{"kc":"K1","lv":1,"q":"酸と塩基が過不足なく中和する条件として正しいものはどれか。","c":["酸から生じる H⁺ の物質量と塩基から生じる OH⁻ の物質量が等しい","酸と塩基の物質量が等しい","酸と塩基の質量が等しい","酸と塩基の体積が等しい"],"a":0,"tg":{"1":"価数の掛け忘れ"},"hint":"2価の酸 1 mol から H⁺ は 2 mol 出ます。","exp":"H⁺ の物質量＝OH⁻ の物質量 のとき、過不足なく中和します。"},{"kc":"K1","lv":1,"q":"HCl 1 mol と過不足なく中和する NaOH は何 mol か。","c":["1 mol","2 mol","0.5 mol","0 mol"],"a":0,"tg":{"1":"価数の掛け忘れ"},"hint":"どちらも1価です。","exp":"1 mol"},{"kc":"K1","lv":1,"q":"HCl 1 mol と過不足なく中和する Ca(OH)₂ は何 mol か。","c":["0.5 mol","1 mol","2 mol","0.25 mol"],"a":0,"tg":{"1":"価数の掛け忘れ","2":"価数の掛け忘れ"},"hint":"Ca(OH)₂ 1 mol から OH⁻ は 2 mol 出ます。","exp":"H⁺ 1 mol と中和する OH⁻ は 1 mol、Ca(OH)₂ なら 0.5 mol"},{"kc":"K1","lv":2,"q":"0.10 mol の硝酸と過不足なく中和する水酸化カルシウムは何 mol か。","c":["0.050 mol","0.10 mol","0.20 mol","0.025 mol"],"a":0,"tg":{"1":"価数の掛け忘れ","2":"価数の掛け忘れ"},"hint":"HNO₃ は1価、Ca(OH)₂ は2価です。","exp":"1×0.10 ＝ 2×x より x＝0.050 mol"},{"kc":"K1","lv":2,"q":"0.20 mol の硫酸と過不足なく中和する水酸化ナトリウムは何 mol か。","c":["0.40 mol","0.20 mol","0.10 mol","0.80 mol"],"a":0,"tg":{"1":"価数の掛け忘れ","2":"価数の掛け忘れ"},"hint":"H₂SO₄ は2価です。","exp":"2×0.20 ＝ 1×x より x＝0.40 mol"},{"kc":"K1","lv":2,"q":"0.30 mol の NaOH と過不足なく中和する H₂SO₄ は何 mol か。","c":["0.15 mol","0.30 mol","0.60 mol","0.10 mol"],"a":0,"tg":{"1":"価数の掛け忘れ","2":"価数の掛け忘れ"},"hint":"H₂SO₄ 1 mol で OH⁻ 2 mol と中和します。","exp":"2×x ＝ 1×0.30 より x＝0.15 mol"},{"kc":"K1","lv":2,"q":"0.10 mol の酢酸と過不足なく中和する NaOH は何 mol か。","c":["0.10 mol","0.0016 mol","0.40 mol","0.050 mol"],"a":0,"tg":{"1":"弱酸は少ししか中和しない","2":"価数の掛け忘れ"},"hint":"酢酸は1価です。電離度は関係しません。","exp":"1×0.10 ＝ 1×x より 0.10 mol"},{"kc":"K1","lv":2,"q":"中和する酸・塩基の物質量と、酸・塩基の強弱の関係として正しいものはどれか。","c":["強弱（電離度）には関係しない","弱酸は電離度の分だけしか中和しない","強酸のほうが多くの塩基と中和する","弱酸は中和できない"],"a":0,"tg":{"1":"弱酸は少ししか中和しない","2":"弱酸は少ししか中和しない"},"hint":"H⁺ が消費されると、酢酸分子が電離して新たな H⁺ が出ます。","exp":"最終的に 1 mol の酸から価数分の H⁺ が出るので、強弱は関係しません。"},{"kc":"K1","lv":3,"q":"同じ濃度・同じ体積の塩酸と酢酸水溶液を、それぞれ NaOH 水溶液で中和した。必要な NaOH 水溶液の体積の関係として正しいものはどれか。","c":["どちらも同じ","塩酸のほうが多い","酢酸水溶液のほうが多い","酢酸水溶液は中和できない"],"a":0,"tg":{"1":"弱酸は少ししか中和しない","2":"弱酸は少ししか中和しない"},"hint":"どちらも1価の酸で、物質量は同じです。","exp":"中和量は強弱に関係しないので同じです。"},{"kc":"K1","lv":3,"q":"0.10 mol のシュウ酸 (COOH)₂ と過不足なく中和する NaOH は何 mol か。","c":["0.20 mol","0.10 mol","0.050 mol","0.40 mol"],"a":0,"tg":{"1":"価数の掛け忘れ","2":"価数の掛け忘れ"},"hint":"シュウ酸は2価です。","exp":"2×0.10 ＝ 1×x より 0.20 mol"},{"kc":"K1","lv":3,"q":"0.10 mol のリン酸 H₃PO₄ を完全に中和するのに必要な NaOH は何 mol か。","c":["0.30 mol","0.10 mol","0.033 mol","0.20 mol"],"a":0,"tg":{"1":"価数の掛け忘れ","2":"価数の掛け忘れ"},"hint":"H₃PO₄ は3価です。","exp":"3×0.10 ＝ 1×x より 0.30 mol"},{"kc":"K1","lv":3,"q":"Ca(OH)₂ 3.7 g を完全に中和するのに必要な HCl は何 mol か。（H＝1.0、O＝16、Ca＝40）","c":["0.10 mol","0.050 mol","0.20 mol","3.7 mol"],"a":0,"tg":{"1":"価数の掛け忘れ"},"hint":"Ca(OH)₂＝74。まず mol に直します。","exp":"3.7÷74＝0.050 mol、2×0.050＝0.10 mol"},{"kc":"K2","lv":1,"q":"中和の関係式として正しいものはどれか（a,b：価数、c,c′：濃度、V,V′：体積）。","c":["a × c × V ＝ b × c′ × V′","a × c ÷ V ＝ b × c′ ÷ V′","c × V ＝ c′ × V′ ＋ a","a ＋ c ＋ V ＝ b ＋ c′ ＋ V′"],"a":0,"hint":"両辺とも「価数×物質量」です。","exp":"a×c×V＝b×c′×V′"},{"kc":"K2","lv":1,"q":"中和の関係式で、体積の単位が mL のときの扱いとして正しいものはどれか。","c":["1000 で割って L に直す","1000 を掛ける","そのまま mL で使う","100 で割る"],"a":0,"tg":{"1":"mLのまま計算","2":"mLのまま計算"},"hint":"濃度の単位は mol/L です。","exp":"mL ÷ 1000 で L に直します。"},{"kc":"K2","lv":2,"q":"0.10 mol/L の塩酸 10 mL を完全に中和するのに、0.20 mol/L の NaOH 水溶液は何 mL 必要か。","c":["5.0 mL","10 mL","20 mL","2.0 mL"],"a":0,"tg":{"2":"価数の掛け忘れ"},"hint":"1×0.10×10 ＝ 1×0.20×V′","exp":"V′＝5.0 mL"},{"kc":"K2","lv":2,"q":"0.10 mol/L の硫酸 10 mL を完全に中和するのに、0.10 mol/L の NaOH 水溶液は何 mL 必要か。","c":["20 mL","10 mL","5.0 mL","40 mL"],"a":0,"tg":{"1":"価数の掛け忘れ","2":"価数の掛け忘れ"},"hint":"硫酸は2価です。","exp":"2×0.10×10 ＝ 1×0.10×V′ より 20 mL"},{"kc":"K2","lv":2,"q":"ある濃度の塩酸 20 mL を、0.10 mol/L の NaOH 水溶液で滴定すると 15 mL 必要だった。塩酸の濃度は何 mol/L か。","c":["0.075 mol/L","0.13 mol/L","0.15 mol/L","0.30 mol/L"],"a":0,"tg":{"1":"価数の掛け忘れ","2":"価数の掛け忘れ"},"hint":"1×c×20 ＝ 1×0.10×15","exp":"c＝0.075 mol/L"},{"kc":"K2","lv":2,"q":"ある濃度の酢酸水溶液 10.0 mL を完全に中和するのに、0.10 mol/L の NaOH 水溶液を 9.6 mL 要した。酢酸の濃度は何 mol/L か。","c":["9.6×10⁻² mol/L","1.0×10⁻¹ mol/L","2.4×10⁻² mol/L","9.6×10⁻¹ mol/L"],"a":0,"tg":{"2":"価数の掛け忘れ","3":"mLのまま計算"},"hint":"酢酸は1価です。","exp":"1×c×10.0 ＝ 1×0.10×9.6 より c＝9.6×10⁻² mol/L"},{"kc":"K2","lv":2,"q":"0.050 mol/L の Ca(OH)₂ 水溶液 20 mL を中和するのに、0.10 mol/L の塩酸は何 mL 必要か。","c":["20 mL","10 mL","40 mL","5.0 mL"],"a":0,"tg":{"1":"価数の掛け忘れ","2":"価数の掛け忘れ"},"hint":"Ca(OH)₂ は2価です。","exp":"1×0.10×V ＝ 2×0.050×20 より V＝20 mL"},{"kc":"K2","lv":2,"q":"中和の関係式で、価数を掛ける理由として正しいものはどれか。","c":["1 mol から生じる H⁺（OH⁻）の数が価数で決まるから","電離度を表すから","濃度の単位をそろえるから","体積を L に直すため"],"a":0,"tg":{"1":"価数の掛け忘れ"},"hint":"H₂SO₄ 1 mol からは H⁺ が 2 mol 生じます。","exp":"価数×物質量＝H⁺（OH⁻）の物質量です。"},{"kc":"K2","lv":3,"q":"ある濃度の希硫酸 10.0 mL を完全に中和するのに、0.20 mol/L の NaOH 水溶液を 8.6 mL 要した。希硫酸の濃度は何 mol/L か。","c":["8.6×10⁻² mol/L","1.7×10⁻¹ mol/L","4.3×10⁻² mol/L","3.4×10⁻¹ mol/L"],"a":0,"tg":{"1":"価数の掛け忘れ","2":"価数の掛け忘れ"},"hint":"2×c×10.0 ＝ 1×0.20×8.6","exp":"c＝0.20×8.6÷20 ＝ 8.6×10⁻² mol/L"},{"kc":"K2","lv":3,"q":"ある濃度の塩酸 15.0 mL を完全に中和するのに、0.10 mol/L のアンモニア水を 24.0 mL 要した。塩酸の濃度は何 mol/L か。","c":["0.16 mol/L","0.063 mol/L","0.32 mol/L","0.016 mol/L"],"a":0,"tg":{"1":"価数の掛け忘れ","2":"弱酸は少ししか中和しない"},"hint":"NH₃ は1価の塩基です。電離度は関係しません。","exp":"1×c×15.0 ＝ 1×0.10×24.0 より c＝0.16 mol/L"},{"kc":"K2","lv":3,"q":"ある量の Ca(OH)₂ を水に溶かした水溶液を完全に中和するのに、0.16 mol/L の塩酸を 25.0 mL 要した。用いた Ca(OH)₂ は何 g か。（H＝1.0、O＝16、Ca＝40）","c":["0.15 g","0.30 g","0.074 g","4.0×10⁻³ g"],"a":0,"tg":{"1":"価数の掛け忘れ","3":"mLのまま計算"},"hint":"HCl は 0.16×25.0/1000 ＝ 4.0×10⁻³ mol。Ca(OH)₂ はその半分です。","exp":"Ca(OH)₂ 2.0×10⁻³ mol × 74 g/mol ＝ 0.148 ≒ 0.15 g"},{"kc":"K2","lv":3,"q":"0.050 mol/L のシュウ酸水溶液 10.0 mL を NaOH 水溶液で滴定すると 10.42 mL 要した。NaOH 水溶液の濃度は何 mol/L か。","c":["9.6×10⁻² mol/L","4.8×10⁻² mol/L","5.2×10⁻² mol/L","1.0×10⁻¹ mol/L"],"a":0,"tg":{"1":"価数の掛け忘れ","2":"価数の掛け忘れ"},"hint":"シュウ酸は2価です。","exp":"2×0.050×10.0 ＝ 1×c×10.42 より c≒9.6×10⁻² mol/L"},{"kc":"K2","lv":3,"q":"0.10 mol/L の塩酸 30 mL に 0.10 mol/L の NaOH 水溶液 10 mL を加えた。残っている H⁺ は何 mol か。","c":["2.0×10⁻³ mol","3.0×10⁻³ mol","1.0×10⁻³ mol","0 mol"],"a":0,"tg":{"1":"mLのまま計算"},"hint":"H⁺ 3.0×10⁻³ mol、OH⁻ 1.0×10⁻³ mol です。","exp":"3.0×10⁻³ − 1.0×10⁻³ ＝ 2.0×10⁻³ mol"},{"kc":"K2","lv":3,"q":"食酢を正確に10倍に薄めた水溶液 10.0 mL を、0.10 mol/L の NaOH 水溶液で滴定すると 7.0 mL 要した。薄める前の食酢中の酢酸の濃度は何 mol/L か。","c":["0.70 mol/L","0.070 mol/L","7.0 mol/L","0.14 mol/L"],"a":0,"tg":{"1":"mLのまま計算"},"hint":"まず薄めた液の濃度を求め、最後に10倍します。","exp":"薄めた液 0.070 mol/L × 10 ＝ 0.70 mol/L"},{"kc":"K3","lv":1,"q":"一定体積の溶液を正確にはかり取る器具はどれか。","c":["ホールピペット","ビュレット","メスシリンダー","コニカルビーカー"],"a":0,"tg":{"1":"器具の取り違え","3":"器具の取り違え"},"hint":"安全ピペッターをつけて使います。","exp":"ホールピペットです。"},{"kc":"K3","lv":1,"q":"滴下した溶液の体積を正確にはかる器具はどれか。","c":["ビュレット","ホールピペット","メスフラスコ","ビーカー"],"a":0,"tg":{"1":"器具の取り違え","2":"器具の取り違え"},"hint":"コックがついた細長い器具です。","exp":"ビュレットです。"},{"kc":"K3","lv":1,"q":"正確な濃度の溶液をつくるときに使う器具はどれか。","c":["メスフラスコ","ビュレット","コニカルビーカー","ホールピペット"],"a":0,"tg":{"1":"器具の取り違え","3":"器具の取り違え"},"hint":"標線まで純水を加えます。","exp":"メスフラスコです。"},{"kc":"K3","lv":1,"q":"中和滴定で、酸と塩基を反応させる器具はどれか。","c":["コニカルビーカー","メスフラスコ","ホールピペット","ビュレット"],"a":0,"tg":{"1":"器具の取り違え"},"hint":"振り混ぜやすい形をしています。","exp":"コニカルビーカーです。"},{"kc":"K3","lv":1,"q":"使用する溶液で器具の内部を2〜3回すすぐ操作を何というか。","c":["共洗い","希釈","乾燥","滴定"],"a":0,"hint":"「共に洗う」と書きます。","exp":"共洗いといいます。"},{"kc":"K3","lv":2,"q":"内部が純水でぬれているとき、共洗いをしてから使う器具の組合せはどれか。","c":["ホールピペットとビュレット","メスフラスコとコニカルビーカー","ビュレットとメスフラスコ","コニカルビーカーとホールピペット"],"a":0,"tg":{"1":"共洗いの逆転","2":"共洗いの逆転","3":"共洗いの逆転"},"hint":"はかり取る溶液が薄まると困る器具です。","exp":"ホールピペットとビュレットは共洗いします。"},{"kc":"K3","lv":2,"q":"コニカルビーカーが純水でぬれたまま使ってよい理由はどれか。","c":["溶質の物質量が変わらないので、滴定結果に影響しないから","純水が中和を助けるから","乾燥させると割れるから","純水で薄めると濃度が正確になるから"],"a":0,"tg":{"1":"共洗いの逆転"},"hint":"中和に関係するのは溶質の物質量です。","exp":"はかり取った溶質の物質量は変わらないので、そのまま使えます。"},{"kc":"K3","lv":2,"q":"メスフラスコが純水でぬれたまま使ってよい理由はどれか。","c":["あとから純水を加えるので、溶液調製に影響しないから","共洗いすると濃度が上がるから","メスフラスコは精度が低いから","純水が蒸発するから"],"a":0,"tg":{"1":"共洗いの逆転"},"hint":"標線まで何を加えますか。","exp":"どうせ標線まで純水を加えるので影響しません。"},{"kc":"K3","lv":2,"q":"体積を正確にはかる器具を加熱乾燥してはいけない理由はどれか。","c":["ガラスが膨張・収縮して変形し、体積が変わるから","割れて危険だから","溶液が蒸発するから","色が変わるから"],"a":0,"hint":"ガラスは熱で…","exp":"熱でガラスが変形し、目盛りが正確でなくなります。"},{"kc":"K3","lv":3,"q":"ビュレットを純水でぬれたまま使って NaOH 水溶液を入れ、滴定した。結果への影響として正しいものはどれか。","c":["NaOH が薄まり、滴下量が多くなる","NaOH が濃くなり、滴下量が少なくなる","影響はない","中和点がわからなくなる"],"a":0,"tg":{"1":"共洗いの逆転","2":"共洗いの逆転"},"hint":"中の NaOH 水溶液が純水で薄まります。","exp":"薄まった分だけ多く滴下することになり、濃度を小さく見積もってしまいます。"},{"kc":"K3","lv":3,"q":"ホールピペットを純水でぬれたまま使って酸をはかり取った。結果への影響として正しいものはどれか。","c":["はかり取った酸の物質量が減り、滴下量が少なくなる","酸の物質量が増え、滴下量が多くなる","影響はない","pH が変わらないので影響はない"],"a":0,"tg":{"1":"共洗いの逆転","2":"共洗いの逆転"},"hint":"同じ体積でも、薄まった溶液には溶質が少なくなります。","exp":"はかり取る酸が薄まるので、中和に必要な塩基は少なくなります。"},{"kc":"K3","lv":3,"q":"中和滴定の器具と純水でぬれていたときの扱いの組合せとして誤っているものはどれか。","c":["コニカルビーカー：共洗いする","ビュレット：共洗いする","ホールピペット：共洗いする","メスフラスコ：そのまま使う"],"a":0,"hint":"コニカルビーカーを共洗いすると、溶質が増えてしまいます。","exp":"コニカルビーカーはぬれたまま使います。共洗いすると器壁に残った溶液の分だけ溶質が増えます。"},{"kc":"K4","lv":1,"q":"中和滴定で、加えた酸（塩基）の体積と pH の関係を表した曲線を何というか。","c":["滴定曲線","溶解度曲線","中和点","変色域"],"a":0,"hint":"「滴定」の曲線です。","exp":"滴定曲線といいます。"},{"kc":"K4","lv":1,"q":"酸と塩基が完全に中和する点を何というか。","c":["中和点","終点","変色域","沸点"],"a":0,"hint":"「中和」の点です。","exp":"中和点といいます。指示薬の変色で判定した点を終点といいます。"},{"kc":"K4","lv":1,"q":"中和点付近で pH はどのように変化するか。","c":["急激に変化する","ほとんど変化しない","ゆっくり変化する","0になる"],"a":0,"hint":"中和点付近では H⁺ や OH⁻ がとても少なくなっています。","exp":"中和点付近で pH は急激に変化します。"},{"kc":"K4","lv":2,"q":"中和点の水溶液の pH について正しいものはどれか。","c":["生じる塩によって、酸性・中性・塩基性のいずれにもなる","必ず7になる","必ず7より小さい","必ず7より大きい"],"a":0,"tg":{"1":"中和点はpH7"},"hint":"CH₃COONa の水溶液は何性でしたか。","exp":"中和点の pH は、生じる塩の性質で決まります。"},{"kc":"K4","lv":2,"q":"酢酸水溶液を NaOH 水溶液で滴定するとき、適切な指示薬はどれか。","c":["フェノールフタレイン","メチルオレンジ","どちらも適切","どちらも不適"],"a":0,"tg":{"1":"指示薬の選び方","2":"指示薬の選び方"},"hint":"中和点は塩基性側にあります。","exp":"弱酸×強塩基では塩基性側で pH が急変するので PP を使います。"},{"kc":"K4","lv":2,"q":"アンモニア水を塩酸で滴定するとき、適切な指示薬はどれか。","c":["メチルオレンジ","フェノールフタレイン","どちらも適切","どちらも不適"],"a":0,"tg":{"1":"指示薬の選び方","2":"指示薬の選び方"},"hint":"中和点は酸性側にあります。","exp":"強酸×弱塩基では酸性側で急変するので MO を使います。"},{"kc":"K4","lv":2,"q":"塩酸を NaOH 水溶液で滴定するとき、適切な指示薬はどれか。","c":["メチルオレンジとフェノールフタレインのどちらも使える","メチルオレンジだけ","フェノールフタレインだけ","どちらも使えない"],"a":0,"tg":{"1":"指示薬の選び方","2":"指示薬の選び方"},"hint":"強酸×強塩基では pH の急変する範囲が広いです。","exp":"pH が 3〜11 くらいまで急変するので、どちらも使えます。"},{"kc":"K4","lv":2,"q":"酢酸水溶液を NaOH 水溶液で滴定したときの中和点の水溶液は何性か。","c":["塩基性","中性","酸性","判定できない"],"a":0,"tg":{"1":"中和点はpH7"},"hint":"中和点では CH₃COONa の水溶液になっています。","exp":"CH₃COONa の水溶液なので塩基性です。"},{"kc":"K4","lv":2,"q":"アンモニア水を塩酸で滴定したときの中和点の水溶液は何性か。","c":["酸性","中性","塩基性","判定できない"],"a":0,"tg":{"1":"中和点はpH7"},"hint":"中和点では NH₄Cl の水溶液になっています。","exp":"NH₄Cl の水溶液なので酸性です。"},{"kc":"K4","lv":3,"q":"指示薬を用いて中和点を知ることが難しい組合せはどれか。","c":["弱酸と弱塩基","強酸と強塩基","弱酸と強塩基","強酸と弱塩基"],"a":0,"tg":{"1":"指示薬の選び方","2":"指示薬の選び方","3":"指示薬の選び方"},"hint":"pH の急変がはっきりしない組合せです。","exp":"弱酸×弱塩基は急変がはっきりしないので、指示薬では判定しにくいです。"},{"kc":"K4","lv":3,"q":"滴定曲線で、初めの pH が約13、終わりの pH が約3、急変が pH 7〜11 付近であった。用いた組合せと指示薬として正しいものはどれか。","c":["強塩基に弱酸を滴下、フェノールフタレイン","強塩基に強酸を滴下、メチルオレンジ","弱塩基に強酸を滴下、メチルオレンジ","強酸に強塩基を滴下、フェノールフタレイン"],"a":0,"tg":{"1":"指示薬の選び方","2":"指示薬の選び方"},"hint":"初めの pH は最初に入っていた溶液、終わりの pH は加えた溶液の強弱を表します。","exp":"初めが強塩基、終わりが弱酸。急変は塩基性側なので PP。"},{"kc":"K4","lv":3,"q":"NaOH 水溶液に硫酸を滴下する滴定で、適切な指示薬はどれか。","c":["メチルオレンジとフェノールフタレインのどちらも使える","メチルオレンジだけ","フェノールフタレインだけ","どちらも使えない"],"a":0,"tg":{"1":"指示薬の選び方","2":"指示薬の選び方"},"hint":"どちらも強い酸・塩基です。","exp":"強酸×強塩基なのでどちらも使えます。"},{"kc":"K4","lv":3,"q":"0.1 mol/L の酢酸 10 mL に 0.1 mol/L の NaOH 水溶液を滴下したとき、中和点までの滴下量は何 mL か。","c":["10 mL","5 mL","20 mL","0.16 mL"],"a":0,"tg":{"1":"価数の掛け忘れ","3":"弱酸は少ししか中和しない"},"hint":"中和量は強弱に関係しません。","exp":"1×0.1×10 ＝ 1×0.1×V より 10 mL"},{"kc":"K4","lv":3,"q":"フェノールフタレインを指示薬として酸を NaOH 水溶液で滴定するとき、終点の判断として正しいものはどれか。","c":["振り混ぜても薄い赤色が消えなくなったとき","最初に赤色になったとき","黄色になったとき","無色になったとき"],"a":0,"tg":{"1":"指示薬の選び方","2":"指示薬の選び方"},"hint":"初めのうちは、滴下すると赤色になってもすぐ消えます。","exp":"振り混ぜても薄い赤色が消えなくなったら終点です。"},{"kc":"K5","lv":1,"q":"中和滴定などに用いる、濃度が正確にわかっている溶液を何というか。","c":["標準液","飽和溶液","指示薬","緩衝液"],"a":0,"hint":"基準にする溶液です。","exp":"標準液といいます。"},{"kc":"K5","lv":1,"q":"ビュレットの目盛りはどこまで読み取るか。","c":["最小目盛りの 1/10 まで","最小目盛りまで","1 mL の位まで","10 mL の位まで"],"a":0,"hint":"0.01 mL の位まで読みます。","exp":"最小目盛りの 1/10（0.01 mL の位）まで読み取ります。"},{"kc":"K5","lv":2,"q":"酸の標準液としてよく用いられるものはどれか。","c":["シュウ酸二水和物を溶かした水溶液","市販の濃塩酸","濃硫酸","酢酸水溶液"],"a":0,"tg":{"1":"標準液の誤り","2":"標準液の誤り"},"hint":"質量や成分が安定している結晶です。","exp":"シュウ酸二水和物 (COOH)₂・2H₂O の水溶液です。"},{"kc":"K5","lv":2,"q":"塩酸を酸の標準液にできない理由として正しいものはどれか。","c":["塩化水素は揮発性があり濃度が変化しやすいから","塩化水素は弱酸だから","塩酸は電気を通さないから","塩酸は2価の酸だから"],"a":0,"tg":{"1":"標準液の誤り"},"hint":"HCl は蒸発しやすい性質があります。","exp":"揮発性のため濃度が変化しやすいからです（硫酸は吸湿性）。"},{"kc":"K5","lv":2,"q":"水酸化ナトリウムの固体が空気中の水分を吸収して溶ける現象を何というか。","c":["潮解","風解","昇華","融解"],"a":0,"tg":{"1":"標準液の誤り"},"hint":"水分を「吸う」ほうの現象です。","exp":"潮解といいます。"},{"kc":"K5","lv":2,"q":"NaOH 水溶液を標準液としてそのまま使えない理由はどれか。","c":["潮解や CO₂ の吸収のため、質量を正確にはかれないから","NaOH は弱塩基だから","NaOH は水に溶けないから","NaOH は揮発性だから"],"a":0,"tg":{"1":"標準液の誤り","3":"標準液の誤り"},"hint":"空気中の水分や二酸化炭素と…","exp":"潮解・CO₂ の吸収で質量が正確にはかれないので、シュウ酸で濃度を決めてから使います。"},{"kc":"K5","lv":2,"q":"ビュレットに溶液を入れたあと、滴定前に行う操作として正しいものはどれか。","c":["溶液を少量流し出して先端の空気を除く","ビュレットを加熱する","純水を加える","先端に指示薬をつける"],"a":0,"hint":"先端に空気が残ると体積がずれます。","exp":"少量流し出して、先端まで溶液で満たします。"},{"kc":"K5","lv":3,"q":"滴定前のビュレットの目盛りが 6.25 mL、滴定後が 16.67 mL であった。滴下量は何 mL か。","c":["10.42 mL","22.92 mL","16.67 mL","10.4 mL"],"a":0,"hint":"後 − 前","exp":"16.67 − 6.25 ＝ 10.42 mL"},{"kc":"K5","lv":3,"q":"中和滴定を3回以上くり返す理由として最も適当なものはどれか。","c":["平均をとって誤差を小さくするため","指示薬を節約するため","標準液の濃度を変えるため","中和点を毎回変えるため"],"a":0,"hint":"1回だけだと操作のミスがわかりません。","exp":"複数回の平均をとり、明らかにずれた値は除きます。"},{"kc":"K5","lv":3,"q":"シュウ酸二水和物 (COOH)₂・2H₂O 0.63 g を水に溶かして 100 mL にした。シュウ酸水溶液の濃度は何 mol/L か。（(COOH)₂・2H₂O＝126）","c":["0.050 mol/L","0.0050 mol/L","0.50 mol/L","0.10 mol/L"],"a":0,"tg":{"1":"mLのまま計算"},"hint":"0.63 ÷ 126 ＝ 0.0050 mol","exp":"0.0050 mol ÷ 0.100 L ＝ 0.050 mol/L"}];
+const STEPS=[{"id":"F1","mode":"fill","given":2,"kc":"K2","tag":"価数の掛け忘れ","title":"ある濃度の希硫酸 10.0 mL を完全に中和するのに、0.20 mol/L の NaOH 水溶液を 8.6 mL 要した。希硫酸の濃度を求めよう。","exp":"2×c×10.0/1000 ＝ 1×0.20×8.6/1000 より c＝8.6×10⁻² mol/L","steps":[{"q":"S1　H₂SO₄ と NaOH の価数の組合せはどれか。","c":["H₂SO₄ 2価、NaOH 1価","どちらも1価","H₂SO₄ 1価、NaOH 2価","どちらも2価"],"a":0,"tg":{"1":"価数の掛け忘れ"},"exp":"H₂SO₄ は2価、NaOH は1価です。"},{"q":"S2　NaOH から生じる OH⁻ は何 mol か。","c":["1.72×10⁻³ mol","1.72 mol","8.6×10⁻³ mol","3.44×10⁻³ mol"],"a":0,"tg":{"1":"mLのまま計算"},"exp":"1×0.20×8.6/1000 ＝ 1.72×10⁻³ mol"},{"q":"S3　正しい関係式はどれか。","c":["2 × c × 10.0/1000 ＝ 1.72×10⁻³","c × 10.0/1000 ＝ 1.72×10⁻³","2 × c × 10.0 ＝ 1.72×10⁻³","c × 10.0/1000 ＝ 2 × 1.72×10⁻³"],"a":0,"tg":{"1":"価数の掛け忘れ","2":"mLのまま計算"},"hint":"酸の側にも価数を掛けます。","exp":"2×c×(10.0/1000) ＝ 1.72×10⁻³"},{"q":"S4　希硫酸の濃度は何 mol/L か。","c":["8.6×10⁻² mol/L","1.7×10⁻¹ mol/L","4.3×10⁻² mol/L","8.6×10⁻⁵ mol/L"],"a":0,"tg":{"1":"価数の掛け忘れ"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"c＝8.6×10⁻² mol/L"}]},{"id":"F2","mode":"fill","given":2,"kc":"K2","tag":"mLのまま計算","title":"0.050 mol/L のシュウ酸水溶液 10.0 mL を、濃度不明の NaOH 水溶液で滴定すると 10.42 mL 要した。NaOH 水溶液の濃度を求めよう。","exp":"2×0.050×10.0 ＝ 1×c×10.42 より c≒9.6×10⁻² mol/L","steps":[{"q":"S1　シュウ酸 (COOH)₂ の価数はいくつか。","c":["2価","1価","4価","6価"],"a":0,"exp":"2価です。"},{"q":"S2　シュウ酸から生じる H⁺ は何 mol か。","c":["1.0×10⁻³ mol","5.0×10⁻⁴ mol","1.0 mol","0.10 mol"],"a":0,"tg":{"1":"価数の掛け忘れ","2":"mLのまま計算"},"exp":"2×0.050×10.0/1000 ＝ 1.0×10⁻³ mol"},{"q":"S3　NaOH の濃度を c とすると、OH⁻ の物質量はどう表せるか。","c":["1 × c × 10.42/1000","1 × c × 10.42","2 × c × 10.42/1000","c ÷ 10.42"],"a":0,"tg":{"1":"mLのまま計算"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"1×c×(10.42/1000)"},{"q":"S4　NaOH 水溶液の濃度は何 mol/L か。","c":["9.6×10⁻² mol/L","4.8×10⁻² mol/L","1.0×10⁻¹ mol/L","9.6×10⁻⁵ mol/L"],"a":0,"tg":{"1":"価数の掛け忘れ"},"hint":"1.0×10⁻³ ÷ (10.42/1000)","exp":"9.6×10⁻² mol/L"}]},{"id":"F3","mode":"fill","given":2,"kc":"K4","tag":"指示薬の選び方","title":"0.1 mol/L 酢酸水溶液 10 mL に 0.1 mol/L NaOH 水溶液を滴下するとき、中和点と指示薬を考えよう。","exp":"中和点は 10 mL、塩（CH₃COONa）は塩基性なので PP が適切。","steps":[{"q":"S1　この組合せはどれか。","c":["弱酸と強塩基","強酸と強塩基","強酸と弱塩基","弱酸と弱塩基"],"a":0,"exp":"酢酸は弱酸、NaOH は強塩基です。"},{"q":"S2　中和点までの滴下量は何 mL か。","c":["10 mL","5 mL","20 mL","0.16 mL"],"a":0,"tg":{"3":"弱酸は少ししか中和しない"},"exp":"1×0.1×10 ＝ 1×0.1×V より 10 mL"},{"q":"S3　中和点の水溶液は何性か。","c":["塩基性","中性","酸性","判定できない"],"a":0,"tg":{"1":"中和点はpH7"},"hint":"生じる塩は CH₃COONa です。","exp":"塩基性です。"},{"q":"S4　適切な指示薬はどれか。","c":["フェノールフタレイン","メチルオレンジ","どちらも適切","どちらも不適"],"a":0,"tg":{"1":"指示薬の選び方","2":"指示薬の選び方"},"hint":"pH が急変するのは塩基性側です。","exp":"フェノールフタレインです。"}]},{"id":"F4","mode":"fill","given":2,"kc":"K1","tag":"弱酸は少ししか中和しない","title":"0.10 mol/L の酢酸水溶液 20 mL（電離度 0.016）を中和するのに必要な 0.10 mol/L NaOH 水溶液の体積を求めよう。","exp":"中和量は電離度に関係しない。1×0.10×20 ＝ 1×0.10×V より 20 mL。","steps":[{"q":"S1　中和量の計算に電離度 0.016 は必要か。","c":["必要ない","必要である","酢酸のときだけ必要","NaOH にだけ必要"],"a":0,"tg":{"1":"弱酸は少ししか中和しない"},"exp":"中和では最終的にすべての酢酸が電離します。"},{"q":"S2　酢酸の物質量は何 mol か。","c":["2.0×10⁻³ mol","3.2×10⁻⁵ mol","2.0 mol","0.10 mol"],"a":0,"tg":{"1":"弱酸は少ししか中和しない","2":"mLのまま計算"},"exp":"0.10×20/1000 ＝ 2.0×10⁻³ mol"},{"q":"S3　必要な NaOH は何 mol か。","c":["2.0×10⁻³ mol","1.0×10⁻³ mol","4.0×10⁻³ mol","3.2×10⁻⁵ mol"],"a":0,"tg":{"3":"弱酸は少ししか中和しない"},"hint":"どちらも1価です。","exp":"2.0×10⁻³ mol"},{"q":"S4　必要な NaOH 水溶液は何 mL か。","c":["20 mL","0.32 mL","10 mL","40 mL"],"a":0,"tg":{"1":"弱酸は少ししか中和しない"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"2.0×10⁻³ ÷ 0.10 ＝ 0.020 L ＝ 20 mL"}]},{"id":"F5","mode":"fill","given":2,"kc":"K3","tag":"共洗いの逆転","title":"中和滴定の4つの器具（メスフラスコ・ホールピペット・ビュレット・コニカルビーカー）が純水でぬれていたときの扱いを整理しよう。","exp":"共洗いするのはホールピペットとビュレット。メスフラスコとコニカルビーカーはぬれたままでよい。","steps":[{"q":"S1　一定体積をはかり取る器具はどれか。","c":["ホールピペット","メスフラスコ","コニカルビーカー","ビュレット"],"a":0,"tg":{"1":"器具の取り違え"},"exp":"ホールピペットです。"},{"q":"S2　ホールピペットがぬれていたらどうするか。","c":["共洗いしてから使う","そのまま使う","加熱して乾かす","純水でさらにすすぐ"],"a":0,"tg":{"1":"共洗いの逆転"},"exp":"共洗いしてから使います。"},{"q":"S3　コニカルビーカーがぬれていたらどうするか。","c":["そのまま使う","共洗いしてから使う","加熱して乾かす","新しいものに替える"],"a":0,"tg":{"1":"共洗いの逆転"},"hint":"中に入れる溶質の物質量は変わりますか。","exp":"そのまま使います。"},{"q":"S4　共洗いが必要な器具の組合せはどれか。","c":["ホールピペットとビュレット","メスフラスコとコニカルビーカー","すべての器具","どの器具も不要"],"a":0,"tg":{"1":"共洗いの逆転","2":"共洗いの逆転"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"ホールピペットとビュレットです。"}]},{"id":"S6","mode":"self","given":0,"kc":"K2","tag":"価数の掛け忘れ","title":"ある量の Ca(OH)₂ を水に溶かした水溶液を完全に中和するのに、0.16 mol/L の塩酸を 25.0 mL 要した。Ca(OH)₂ の質量を求めよう。（H＝1.0、O＝16、Ca＝40）","exp":"HCl 4.0×10⁻³ mol → Ca(OH)₂ 2.0×10⁻³ mol × 74 ＝ 0.15 g","steps":[{"q":"S1　HCl の物質量は何 mol か。","c":["4.0×10⁻³ mol","4.0 mol","6.4×10⁻³ mol","0.16 mol"],"a":0,"tg":{"1":"mLのまま計算"},"hint":"0.16 × 25.0/1000","exp":"4.0×10⁻³ mol"},{"q":"S2　中和する Ca(OH)₂ は何 mol か。","c":["2.0×10⁻³ mol","4.0×10⁻³ mol","8.0×10⁻³ mol","1.0×10⁻³ mol"],"a":0,"tg":{"1":"価数の掛け忘れ","2":"価数の掛け忘れ"},"hint":"Ca(OH)₂ は2価です。","exp":"2.0×10⁻³ mol"},{"q":"S3　Ca(OH)₂ の式量はいくらか。","c":["74","57","56","40"],"a":0,"hint":"40＋(16＋1.0)×2","exp":"74"},{"q":"S4　Ca(OH)₂ の質量は何 g か。","c":["0.15 g","0.30 g","0.074 g","0.23 g"],"a":0,"tg":{"1":"価数の掛け忘れ"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"2.0×10⁻³ × 74 ＝ 0.148 ≒ 0.15 g"}]},{"id":"S7","mode":"self","given":0,"kc":"K2","tag":"mLのまま計算","title":"食酢を正確に10倍に薄め、その 10.0 mL を 0.10 mol/L の NaOH 水溶液で滴定すると 7.2 mL 要した。薄める前の食酢中の酢酸のモル濃度を求めよう。","exp":"薄めた液：1×c×10.0 ＝ 1×0.10×7.2 より 0.072 mol/L → ×10 ＝ 0.72 mol/L","steps":[{"q":"S1　関係式はどれか（c：薄めた液の濃度）。","c":["1 × c × 10.0 ＝ 1 × 0.10 × 7.2","4 × c × 10.0 ＝ 1 × 0.10 × 7.2","1 × c × 7.2 ＝ 1 × 0.10 × 10.0","1 × c ＝ 0.10 × 7.2"],"a":0,"tg":{"1":"価数の掛け忘れ"},"hint":"酢酸は1価です。","exp":"1×c×10.0 ＝ 1×0.10×7.2"},{"q":"S2　薄めた液の濃度は何 mol/L か。","c":["0.072 mol/L","0.14 mol/L","0.72 mol/L","0.0072 mol/L"],"a":0,"hint":"ここまでの段の答えを使って考えましょう。","exp":"0.072 mol/L"},{"q":"S3　薄める前の濃度を求めるにはどうするか。","c":["10 を掛ける","10 で割る","そのまま","100 を掛ける"],"a":0,"hint":"10倍に薄めたものを測りました。","exp":"10 倍します。"},{"q":"S4　薄める前の食酢の濃度は何 mol/L か。","c":["0.72 mol/L","0.072 mol/L","7.2 mol/L","0.0072 mol/L"],"a":0,"tg":{"1":"mLのまま計算"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"0.072 × 10 ＝ 0.72 mol/L"}]},{"id":"S8","mode":"self","given":0,"kc":"K4","tag":"中和点はpH7","title":"0.1 mol/L アンモニア水 10 mL に 0.1 mol/L 塩酸を滴下する。中和点の性質と指示薬を考えよう。","exp":"中和点 10 mL、NH₄Cl の水溶液は酸性、急変は酸性側なので MO。","steps":[{"q":"S1　この組合せはどれか。","c":["強酸と弱塩基","弱酸と強塩基","強酸と強塩基","弱酸と弱塩基"],"a":0,"hint":"ここまでの段の答えを使って考えましょう。","exp":"HCl は強酸、NH₃ は弱塩基です。"},{"q":"S2　中和点で生じている塩はどれか。","c":["NH₄Cl","NaCl","NH₄OH","NH₃Cl"],"a":0,"hint":"ここまでの段の答えを使って考えましょう。","exp":"NH₄Cl"},{"q":"S3　中和点の水溶液は何性か。","c":["酸性","中性","塩基性","判定できない"],"a":0,"tg":{"1":"中和点はpH7"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"強酸＋弱塩基の塩なので酸性です。"},{"q":"S4　適切な指示薬はどれか。","c":["メチルオレンジ","フェノールフタレイン","どちらも適切","どちらも不適"],"a":0,"tg":{"1":"指示薬の選び方","2":"指示薬の選び方"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"酸性側で急変するのでメチルオレンジです。"}]},{"id":"S9","mode":"self","given":0,"kc":"K5","tag":"標準液の誤り","title":"シュウ酸二水和物 (COOH)₂・2H₂O 0.63 g を水に溶かし、メスフラスコで 100 mL にした。この標準液の濃度を求めよう。（(COOH)₂・2H₂O＝126）","exp":"0.63÷126＝5.0×10⁻³ mol、÷0.100 L ＝ 0.050 mol/L","steps":[{"q":"S1　シュウ酸を標準液に使う理由はどれか。","c":["質量や成分が安定していて正確にはかれるから","強酸だから","揮発性があるから","潮解するから"],"a":0,"tg":{"1":"標準液の誤り","3":"標準液の誤り"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"質量・成分が安定しているからです。"},{"q":"S2　シュウ酸二水和物の物質量は何 mol か。","c":["5.0×10⁻³ mol","5.0×10⁻² mol","0.63 mol","7.9×10⁻³ mol"],"a":0,"hint":"0.63 ÷ 126","exp":"5.0×10⁻³ mol"},{"q":"S3　溶液の体積は何 L か。","c":["0.100 L","100 L","1.00 L","0.0100 L"],"a":0,"tg":{"1":"mLのまま計算"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"0.100 L"},{"q":"S4　シュウ酸水溶液の濃度は何 mol/L か。","c":["0.050 mol/L","0.0050 mol/L","0.50 mol/L","5.0×10⁻⁵ mol/L"],"a":0,"tg":{"1":"mLのまま計算"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"5.0×10⁻³ ÷ 0.100 ＝ 0.050 mol/L"}]},{"id":"S10","mode":"self","given":0,"kc":"K1","tag":"価数の掛け忘れ","title":"0.10 mol/L の塩酸 30 mL に 0.10 mol/L の NaOH 水溶液 10 mL を加え、水を加えて 200 mL にした。この溶液の pH を求めよう。","exp":"残った H⁺ 2.0×10⁻³ mol ÷ 0.200 L ＝ 1.0×10⁻² mol/L、pH＝2。","steps":[{"q":"S1　HCl から生じる H⁺ は何 mol か。","c":["3.0×10⁻³ mol","3.0 mol","1.0×10⁻³ mol","0.30 mol"],"a":0,"tg":{"1":"mLのまま計算"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"0.10×30/1000 ＝ 3.0×10⁻³ mol"},{"q":"S2　NaOH から生じる OH⁻ は何 mol か。","c":["1.0×10⁻³ mol","1.0 mol","3.0×10⁻³ mol","0.10 mol"],"a":0,"tg":{"1":"mLのまま計算"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"1.0×10⁻³ mol"},{"q":"S3　中和後に残る H⁺ は何 mol か。","c":["2.0×10⁻³ mol","4.0×10⁻³ mol","3.0×10⁻³ mol","0 mol"],"a":0,"hint":"ここまでの段の答えを使って考えましょう。","exp":"3.0×10⁻³ − 1.0×10⁻³ ＝ 2.0×10⁻³ mol"},{"q":"S4　200 mL にしたときの pH はいくらか。","c":["2","1","3","12"],"a":0,"tg":{"3":"中和点はpH7"},"hint":"[H⁺]＝2.0×10⁻³ ÷ 0.200","exp":"[H⁺]＝1.0×10⁻² mol/L、pH＝2"}]}];
+const FIX={"価数の掛け忘れ":"K1 価数を掛ける","mLのまま計算":"K2 体積は L に直す","弱酸は少ししか中和しない":"K1 中和量と強弱は無関係","共洗いの逆転":"K3 共洗いする器具","中和点はpH7":"K4 中和点の pH","指示薬の選び方":"K4 急変する範囲で選ぶ","器具の取り違え":"K3 器具の名前と用途","標準液の誤り":"K5 標準液に使える物質"};              // つまずきタグ → 戻す先KC
+const GAS_URL="https://script.google.com/macros/s/AKfycbzpQloDrnluceZVUFyLruPKE8PVOENnG-u_yfrsGx90bqVSfDtxNdxViJ1JhfQA7Bv3Dw/exec";               // 結果送信をする場合のみ Apps Script の URL を入れる
+
+/* 出題の段取り：やさしい問題から順に、最後に自力の段階問題まで上げていく */
+const PLAN=[
+  {kind:"q", lv:1, n:3, label:"基本",     cls:"s1"},
+  {kind:"q", lv:2, n:4, label:"標準",     cls:"s2"},
+  {kind:"s", mode:"fill", label:"段階問題（穴埋め）", cls:"sx"},
+  {kind:"q", lv:3, n:3, label:"発展",     cls:"s3"},
+  {kind:"s", mode:"self", label:"段階問題（自力）",   cls:"sx"}
+];
+
+/* ====== 状態 ====== */
+let queue=[], idx=0, score=0, log=[], kcStat={}, tagCnt={};
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+$("go").onclick=start;
+
+function pick(){
+  const out=[], used=new Set(), usedKc=new Set();
+  const byLv={1:[],2:[],3:[]};
+  ITEMS.forEach(x=>{ (byLv[x.lv]=byLv[x.lv]||[]).push(x); });
+  const F=shuffle(STEPS.filter(s=>s.mode==="fill")), S=shuffle(STEPS.filter(s=>s.mode==="self"));
+  let fi=0, si=0;
+
+  PLAN.forEach(p=>{
+    if(p.kind==="s"){
+      const d = p.mode==="fill" ? (F[fi++]||S[si++]) : (S[si++]||F[fi++]);
+      if(d) out.push({t:"s", d, label:p.label, cls:p.cls});
+      return;
+    }
+    // そのレベルから、まだ出ていない力（KC）を優先して選ぶ
+    let pool=shuffle((byLv[p.lv]||[]).filter(x=>!used.has(x)));
+    if(!pool.length) pool=shuffle(ITEMS.filter(x=>!used.has(x)));
+    const fresh=pool.filter(x=>!usedKc.has(x.kc)), rest=pool.filter(x=>usedKc.has(x.kc));
+    const order=fresh.concat(rest);
+    for(let i=0;i<p.n && order.length;i++){
+      const d=order.shift();
+      used.add(d); usedKc.add(d.kc);
+      out.push({t:"q", d, label:p.label, cls:p.cls});
+    }
+  });
+  return out;
+}
+
+function toHalfWidthDigits(s){
+  return s.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+}
+
+function start(){
+  const sid=toHalfWidthDigits($("sid").value.trim());
+  if(!/^(20(0[0-9]|10)|1[1-6](0[1-9]|[1-3][0-9]|40))$/.test(sid)){
+    alert("学籍番号が正しくありません。\n1桁目は学年「1」、2桁目は組「1〜6」、3・4桁目は出席番号「01〜40」です（例：1年1組4番→1104）。");
+    $("sid").focus();
+    return;
+  }
+  $("sid").value=sid;
+  try{localStorage.setItem('quizStudentId',sid);}catch(e){}
+  queue=pick(); idx=0; score=0; log=[]; kcStat={}; tagCnt={};
+  $("start").classList.add("hide"); $("quiz").classList.remove("hide");
+  render();
+}
+
+/* ====== 出題 ====== */
+function render(){
+  const it=queue[idx];
+  $("pg").textContent=(idx+1)+" / "+queue.length;
+  $("md").innerHTML='<span class="stage '+it.cls+'">'+it.label+'</span>';
+  $("pbar").style.width=(idx/queue.length*100)+"%";
+  $("fb").className="fb"; $("fb").innerHTML=""; $("next").classList.add("hide");
+  if(it.t==="q") renderQ(it.d); else renderS(it.d);
+  window.scrollTo(0,0);
+}
+
+function renderQ(d){
+  $("qt").textContent=d.q;
+  const order=shuffle(d.c.map((c,i)=>i));
+  let tries=0;
+  const box=document.createElement("div"); box.className="choices";
+  order.forEach(oi=>{
+    const b=document.createElement("button");
+    b.className="ch"; b.type="button"; b.textContent=d.c[oi];
+    b.onclick=()=>{
+      if(oi===d.a){
+        b.classList.add("correct"); lock();
+        const pt=tries===0?1:0.5; score+=pt;
+        mark(d.kc, tries===0?"o":"t");
+        say("ok","正解", d.exp);
+        log.push({q:d.q, ans:d.c[d.a], exp:d.exp, res:tries===0?"o":"t"});
+        done();
+      }else{
+        tries++;
+        b.classList.add("wrong"); b.disabled=true;
+        const tg=(d.tg&&d.tg[oi])||d.tag;
+        if(tg) tagCnt[tg]=(tagCnt[tg]||0)+1;
+        if(tries===1){
+          say("hint","ヒント", d.hint);
+        }else{
+          lock(); mark(d.kc,"x");
+          say("ng","正解は「"+d.c[d.a]+"」", d.exp);
+          log.push({q:d.q, ans:d.c[d.a], exp:d.exp, res:"x"});
+          done();
+        }
+      }
+    };
+    box.appendChild(b);
+  });
+  $("body").innerHTML=""; $("body").appendChild(box);
+  function lock(){ box.querySelectorAll(".ch").forEach(e=>{e.disabled=true;
+    if(e.textContent===d.c[d.a]) e.classList.add("correct");}); }
+}
+
+function renderS(d){
+  $("qt").textContent=d.title;
+  const wrap=document.createElement("div"); wrap.className="steps";
+  $("body").innerHTML=""; $("body").appendChild(wrap);
+  const given=d.mode==="fill"?d.given:0;
+  let cur=0, got=0, total=d.steps.length-given, rec=[];
+
+  d.steps.forEach((s,i)=>{
+    const el=document.createElement("div");
+    el.className="step"+(i<given?" given":"");
+    el.innerHTML='<div class="lb">S'+(i+1)+'</div><div class="sq">'+s.q.replace(/^S\d+[\s　]*/,'')+'</div>';
+    if(i<given){ el.innerHTML+='<div class="ans">'+s.c[s.a]+'</div>'; }
+    wrap.appendChild(el);
+  });
+  cur=given; ask();
+
+  function ask(){
+    if(cur>=d.steps.length){ finish(); return; }
+    const s=d.steps[cur], el=wrap.children[cur];
+    const box=document.createElement("div"); box.className="choices";
+    let tries=0;
+    shuffle(s.c.map((c,i)=>i)).forEach(oi=>{
+      const b=document.createElement("button");
+      b.className="ch"; b.type="button"; b.textContent=s.c[oi];
+      b.onclick=()=>{
+        if(oi===s.a){
+          box.remove(); el.classList.add("done");
+          el.innerHTML+='<div class="ans">'+s.c[s.a]+'</div>';
+          got+= tries===0?1:0.5;
+          rec.push({s:"S"+(cur+1), a:s.c[s.a], ok:tries===0});
+          cur++; ask();
+        }else{
+          tries++;
+          b.classList.add("wrong"); b.disabled=true;
+          const tg=(s.tg&&s.tg[oi])||d.tag;
+          if(tg) tagCnt[tg]=(tagCnt[tg]||0)+1;
+          if(tries===1){ say("hint","ヒント", s.hint||d.hint||""); }
+          else{
+            box.querySelectorAll(".ch").forEach(e=>e.disabled=true);
+            box.remove(); el.classList.add("done");
+            el.innerHTML+='<div class="ans">'+s.c[s.a]+'</div>';
+            rec.push({s:"S"+(cur+1), a:s.c[s.a], ok:false});
+            say("ng","S"+(cur+1)+"の正解は「"+s.c[s.a]+"」", s.exp||"");
+            cur++; setTimeout(ask,10);
+          }
+        }
+      };
+      box.appendChild(b);
+    });
+    el.appendChild(box);
+  }
+  function finish(){
+    const r= total? got/total : 1;
+    score+=r;
+    mark(d.kc, r>=1?"o": r>=0.5?"t":"x");
+    say(r>=0.8?"ok":"ng", "この問題の得点　"+r.toFixed(1)+" 点", d.exp);
+    log.push({q:d.title, ans:rec.map(x=>x.s+"："+x.a).join("　／　"), exp:d.exp, res:r>=1?"o":r>=0.5?"t":"x"});
+    done();
+  }
+}
+
+function say(kind,title,text){
+  $("fb").className="fb show "+kind;
+  $("fb").innerHTML="<b>"+title+"</b>"+(text||"");
+}
+function mark(kc,r){
+  const s=kcStat[kc]=kcStat[kc]||{o:0,t:0,x:0}; s[r]++;
+}
+function done(){
+  $("next").classList.remove("hide");
+  $("next").textContent = idx===queue.length-1 ? "結果を見る →" : "次へ →";
+  $("next").onclick=()=>{ idx++; idx<queue.length? render() : result(); };
+}
+
+/* ====== 結果 ====== */
+function result(){
+  $("quiz").classList.add("hide"); $("result").classList.remove("hide");
+  const full=queue.length, pt=Math.round(score*10)/10, rate=pt/full;
+  $("sc").innerHTML=pt+' <small>/ '+full+' 点</small>';
+  const pass=rate>=0.8;
+  $("jd").className="judge "+(pass?"pass":"fail");
+  $("jd").textContent=pass?"合格ライン（80％）に到達":"あと少し。下の「次にやること」へ";
+
+  // KC別
+  let h="<tr><th>この単元で使う力</th><th class='c'>判定</th></tr>";
+  Object.keys(KC).forEach(k=>{
+    const s=kcStat[k]; if(!s) return;
+    const m = s.x>0 ? "<span class='x'>×</span>" : s.t>0 ? "<span class='t'>△</span>" : "<span class='o'>◯</span>";
+    h+="<tr><td>"+KC[k]+"</td><td class='c'>"+m+"</td></tr>";
+  });
+  $("kct").innerHTML=h;
+
+  // つまずきタグ
+  const tg=Object.entries(tagCnt).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  $("tags").innerHTML = tg.length
+    ? tg.map(([t,n])=>'<div class="tag"><span>'+t+'</span><em>'+n+' 回　→ '+(FIX[t]||"")+'</em></div>').join("")
+    : '<p class="sub" style="margin:0">目立ったつまずきの型はありませんでした。</p>';
+
+  // 次にやること
+  const weak=Object.keys(kcStat).filter(k=>kcStat[k].x>0);
+  const soso=Object.keys(kcStat).filter(k=>kcStat[k].x===0&&kcStat[k].t>0);
+  let n2="";
+  if(weak.length) n2+="<p style='margin:0 0 8px'><b>まず確認する</b><br>"+weak.map(k=>"・"+KC[k]).join("<br>")+"</p>";
+  if(soso.length) n2+="<p style='margin:0 0 8px'><b>もう一度なぞる</b><br>"+soso.map(k=>"・"+KC[k]).join("<br>")+"</p>";
+  n2+="<p style='margin:0'>"+(pass
+    ? "今日はここまでで大丈夫です。<b>3日後</b>にもう一度、同じモードで解いてみましょう。"
+    : "教科書の該当ページを読み直してから、<b>今日中にもう一度</b>解いてみましょう。")+"</p>";
+  $("next2").innerHTML=n2;
+
+  // 全問の確認
+  $("rev").innerHTML=log.map((l,i)=>{
+    const m=l.res==="o"?"<span class='mark o'>◯</span>":l.res==="t"?"<span class='mark t'>△</span>":"<span class='mark x'>×</span>";
+    return '<div class="rev"><div class="hd">'+m+'第'+(i+1)+'問</div><div class="q">'+l.q+
+      '</div><div class="a">答　<b>'+l.ans+'</b></div><div class="e">'+(l.exp||"")+'</div></div>';
+  }).join("");
+
+  send(pt, full);
+  window.scrollTo(0,0);
+}
+
+function stripTags(html){
+  const d=document.createElement("div");
+  d.innerHTML=html;
+  return (d.textContent||"").replace(/\s+/g," ").trim();
+}
+
+function send(pt,full){
+  const statusEl=$("submitStatus");
+  if(!GAS_URL){
+    if(statusEl) statusEl.textContent="※送信先が未設定のため、この結果は記録されていません";
+    return;
+  }
+  const sid=$("sid").value.trim();
+  const payload={
+    studentId:sid,
+    quizName:CODE+" "+UNIT,
+    score:pt,
+    total:full,
+    passed:(full && pt/full>=0.8)?"合格":"不合格",
+    timestamp:new Date().toISOString(),
+    missed:log.filter(l=>l.res!=="o").map(l=>stripTags(l.q))
+  };
+  try{
+    fetch(GAS_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(payload)});
+    if(statusEl) statusEl.textContent="学籍番号: "+sid+"｜記録しました";
+  }catch(err){
+    if(statusEl) statusEl.textContent="※通信エラーのため記録できませんでした";
+  }
+}
+
+/* 学籍番号の引き継ぎ：前回このブラウザで入力した番号を初期表示する */
+(function(){
+  try{
+    var saved=localStorage.getItem('quizStudentId');
+    if(saved) $("sid").value=saved;
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>化学基礎クイズ｜223 中和反応と塩</title>
+<style>
+:root{
+  --bg:#f5f6f8; --card:#fff; --ink:#1b1f24; --sub:#5b6570; --line:#e2e6ea;
+  --accent:#1f6feb; --accent-d:#1550b3; --ok:#0f9d58; --ng:#d93025; --warm:#c77700;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  line-height:1.7;-webkit-text-size-adjust:100%}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:1.15rem;margin:6px 0 2px;letter-spacing:.02em}
+h2{font-size:1.02rem;margin:22px 0 8px;padding-left:9px;border-left:4px solid var(--accent)}
+.sub{color:var(--sub);font-size:.85rem;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 15px;margin:12px 0}
+.note{background:#eef4ff;border:1px solid #cfe0ff;border-radius:10px;padding:11px 13px;font-size:.87rem;color:#20344f}
+ul.rule{margin:6px 0 0;padding-left:1.15em;font-size:.87rem;color:var(--sub)}
+ul.rule li{margin:3px 0}
+label.fld{display:block;font-size:.85rem;color:var(--sub);margin:14px 0 5px}
+input[type=text]{width:100%;padding:11px 12px;font-size:1rem;border:1px solid var(--line);
+  border-radius:9px;background:#fff;font-family:inherit}
+input[type=text]:focus{outline:2px solid var(--accent);border-color:transparent}
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:13px 0 2px}
+.flow span{background:#eef4ff;border:1px solid #cfe0ff;color:#20344f;border-radius:99px;
+  padding:4px 11px;font-size:.8rem;font-weight:700;white-space:nowrap}
+.flow i{color:#9fb0c4;font-style:normal;font-weight:700}
+.stage{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.76rem;font-weight:700}
+.stage.s1{background:#eaf7ef;color:var(--ok)}
+.stage.s2{background:#eef4ff;color:var(--accent)}
+.stage.s3{background:#fff1e8;color:#c2521a}
+.stage.sx{background:#f3eefc;color:#6b3fa0}
+button.main{width:100%;padding:14px;font-size:1.02rem;font-weight:700;color:#fff;background:var(--accent);
+  border:0;border-radius:10px;cursor:pointer;margin-top:16px;font-family:inherit}
+button.main:hover{background:var(--accent-d)}
+button.main:disabled{background:#b7c2cd;cursor:not-allowed}
+.bar{height:6px;background:#e6eaef;border-radius:99px;overflow:hidden;margin:4px 0 12px}
+.bar>i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.meta{display:flex;justify-content:space-between;font-size:.8rem;color:var(--sub)}
+.qtext{font-size:1.04rem;font-weight:600;margin:6px 0 13px;white-space:pre-wrap}
+.choices{display:grid;gap:8px}
+.ch{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:11px 13px;text-align:left;
+  font-size:.97rem;cursor:pointer;font-family:inherit;line-height:1.55}
+.ch:hover:not(:disabled){border-color:#b9c6d4}
+.ch:disabled{cursor:default}
+.ch.correct{border-color:var(--ok);background:#eaf7ef}
+.ch.wrong{border-color:var(--ng);background:#fdeeed}
+.fb{margin-top:12px;padding:11px 13px;border-radius:10px;font-size:.9rem;display:none}
+.fb.show{display:block}
+.fb.ok{background:#eaf7ef;border:1px solid #b9e2c8}
+.fb.ng{background:#fdeeed;border:1px solid #f3c4c0}
+.fb.hint{background:#fff6e5;border:1px solid #f0d9a8}
+.fb b{display:block;margin-bottom:3px}
+.steps{display:grid;gap:10px}
+.step{border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fbfcfd}
+.step.done{background:#f2f8f4;border-color:#c6e4d2}
+.step.given{background:#eef4ff;border-color:#cfe0ff}
+.step .lb{font-size:.78rem;color:var(--sub);font-weight:700;letter-spacing:.04em}
+.step .sq{font-size:.95rem;font-weight:600;margin:3px 0 9px}
+.step .ans{font-size:.95rem;font-weight:700;color:var(--ok)}
+.score{text-align:center;padding:6px 0 2px}
+.score .n{font-size:2.5rem;font-weight:800;letter-spacing:-.02em}
+.score .n small{font-size:1rem;font-weight:600;color:var(--sub)}
+.judge{display:inline-block;padding:4px 14px;border-radius:99px;font-size:.88rem;font-weight:700;margin-top:4px}
+.judge.pass{background:#eaf7ef;color:var(--ok)}
+.judge.fail{background:#fff6e5;color:var(--warm)}
+table{width:100%;border-collapse:collapse;font-size:.86rem;margin-top:4px}
+th,td{border:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{background:#f1f4f7;font-weight:700}
+td.c{text-align:center;width:4em;font-weight:700;font-size:1.05rem}
+#kct th:last-child{width:4em;text-align:center;white-space:nowrap}
+.o{color:var(--ok)}.t{color:var(--warm)}.x{color:var(--ng)}
+.tag{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.9rem}
+.tag:last-child{border-bottom:0}
+.tag em{font-style:normal;color:var(--sub);font-size:.83rem}
+.rev{border-top:1px solid var(--line);padding:12px 0}
+.rev:first-of-type{border-top:0}
+.rev .hd{font-size:.83rem;color:var(--sub);font-weight:700}
+.rev .q{font-weight:600;margin:3px 0 5px;white-space:pre-wrap}
+.rev .a{font-size:.9rem}
+.rev .a b{color:var(--ok)}
+.rev .e{font-size:.87rem;color:var(--sub);margin-top:4px}
+.mark{font-weight:800;margin-right:6px}
+.hide{display:none}
+.foot{text-align:center;color:var(--sub);font-size:.78rem;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ============ START ============ -->
+<section id="start">
+  <h1>化学基礎クイズ　223　中和反応と塩</h1>
+  <p class="sub">教科書 p.155〜159（第２編 第２章 ３）　毎回ランダム出題</p>
+
+  <div class="card">
+    <div class="note">中和の本質は <b>H⁺ ＋ OH⁻ → H₂O</b>。できた塩の水溶液が何性になるかは、<b>もとの酸・塩基の「強いほう」</b>で決まります。「酸性塩」「正塩」という名前は組成による分類で、水溶液の性質とは関係ありません。</div>
+    <ul class="rule">
+      <li>全 12 問。<b>基本 → 標準 → 発展</b> の順に、少しずつ難しくなっていきます。</li>
+      <li>途中に、答えまでの道すじを1段ずつたどる<b>段階問題</b>が 2 問入ります。</li>
+      <li>まちがえたら、すぐに答えを出さずに<b>ヒント</b>が出ます。もう一度考えて答えましょう。</li>
+      <li>ヒントを見て正解した問題は 0.5 点、2回ともまちがえた問題は 0 点です。</li>
+      <li>合格ラインは <b>正答率 80 ％</b>。毎回ちがう問題が出るので、くり返し使えます。</li>
+    </ul>
+
+    <div class="flow">
+      <span>基本 3問</span><i>›</i><span>標準 4問</span><i>›</i><span>段階</span><i>›</i><span>発展 3問</span><i>›</i><span>段階</span>
+    </div>
+
+    <label class="fld">学籍番号（学年・組・出席番号を半角4桁で）</label>
+    <input type="text" id="sid" inputmode="numeric" maxlength="4" placeholder="例）1305">
+
+    <button class="main" id="go">スタート</button>
+  </div>
+  <p class="foot">223 中和反応と塩／収録 66 問</p>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="quiz" class="hide">
+  <div class="meta"><span id="pg"></span><span id="md"></span></div>
+  <div class="bar"><i id="pbar"></i></div>
+  <div class="card">
+    <div class="qtext" id="qt"></div>
+    <div id="body"></div>
+    <div class="fb" id="fb"></div>
+    <button class="main hide" id="next">次へ →</button>
+  </div>
+</section>
+
+<!-- ============ RESULT ============ -->
+<section id="result" class="hide">
+  <h1>結果</h1>
+  <div class="card">
+    <div class="score"><div class="n" id="sc"></div><div><span class="judge" id="jd"></span></div></div>
+  </div>
+
+  <h2>力ごとの定着</h2>
+  <div class="card"><table id="kct"></table>
+    <p class="sub" style="margin:9px 0 0">◯＝この場では正しく使えた／△＝ヒントが要る／×＝もう一度確認<br>
+    画面の◯は目安です。本当に身についたかは「別の日にもう一度やって、続けて正解できるか」で決まります。</p>
+  </div>
+
+  <h2>つまずきの型</h2>
+  <div class="card" id="tags"></div>
+
+  <h2>次にやること</h2>
+  <div class="card" id="next2"></div>
+
+  <h2>要点まとめ</h2>
+  <div class="card"><table>
+<tr><th>正塩のもと</th><th>水溶液</th><th>例</th></tr>
+<tr><td>強酸＋強塩基</td><td>中性</td><td>NaCl、KNO₃、Na₂SO₄</td></tr>
+<tr><td>強酸＋弱塩基</td><td>酸性</td><td>NH₄Cl、CuSO₄、NH₄NO₃</td></tr>
+<tr><td>弱酸＋強塩基</td><td>塩基性</td><td>CH₃COONa、Na₂CO₃</td></tr>
+</table>
+<p class="sub" style="margin:8px 0 0"><b>塩の分類（組成）</b>　酸性塩：H が残る（NaHCO₃・NaHSO₄）　塩基性塩：OH が残る（MgCl(OH)）　正塩：どちらも残らない<br>
+<b>遊離</b>　弱酸の塩＋強酸 → 強酸の塩＋弱酸／弱塩基の塩＋強塩基 → 強塩基の塩＋弱塩基／揮発性の酸の塩＋不揮発性の酸 → 揮発性の酸</p></div>
+
+  <h2>全問の確認</h2>
+  <div class="card" id="rev"></div>
+
+  <button class="main" onclick="location.reload()">もう一度やる</button>
+  <p class="foot" id="submitStatus"></p>
+  <p class="foot"><a href="index.html">← クイズ一覧に戻る</a></p>
+</section>
+
+</div>
+<script>
+/* ====== データ ====== */
+const CODE="223", UNIT="中和反応と塩";
+const KC={"K1":"中和反応の化学反応式を書き、本質が H⁺＋OH⁻→H₂O であることを説明できる","K2":"塩を組成から酸性塩・塩基性塩・正塩に分類できる","K3":"正塩の水溶液の性質を、もとの酸・塩基の強弱から判定できる","K4":"弱酸・弱塩基・揮発性の酸の遊離を判定し、反応式を書ける"};
+const ITEMS=[{"kc":"K1","lv":1,"q":"酸と塩基が反応して、互いの性質を打ち消しあう反応を何というか。","c":["中和反応","電離","加水分解","酸化"],"a":0,"hint":"中学校でも習いました。","exp":"中和（中和反応）といいます。"},{"kc":"K1","lv":1,"q":"中和反応の本質を表すイオン反応式はどれか。","c":["H⁺ ＋ OH⁻ → H₂O","Na⁺ ＋ Cl⁻ → NaCl","H₂ ＋ O₂ → H₂O₂","H⁺ ＋ Cl⁻ → HCl"],"a":0,"hint":"酸の H⁺ と塩基の OH⁻ が結びつきます。","exp":"H⁺ ＋ OH⁻ → H₂O"},{"kc":"K1","lv":1,"q":"塩酸と水酸化ナトリウム水溶液の中和で生じる塩はどれか。","c":["NaCl","NaOH","HCl","H₂O"],"a":0,"tg":{"3":"中和の係数ミス"},"hint":"塩は酸の陰イオンと塩基の陽イオンからできます。","exp":"HCl ＋ NaOH → NaCl ＋ H₂O"},{"kc":"K1","lv":1,"q":"中和反応で、塩とはどのような物質か。","c":["酸の陰イオンと塩基の陽イオンからなる化合物","酸の陽イオンと塩基の陰イオンからなる化合物","H⁺ と OH⁻ からなる化合物","塩化ナトリウムだけを指す"],"a":0,"tg":{"3":"分類名と性質の混同"},"hint":"NaCl の Cl⁻ と Na⁺ はそれぞれどこから来ましたか。","exp":"塩は酸の陰イオンと塩基の陽イオンからなるイオン結合の化合物です。"},{"kc":"K1","lv":2,"q":"HCl ＋ NaOH → NaCl ＋ H₂O で、反応の前後で変化しないイオンはどれか。","c":["Na⁺ と Cl⁻","H⁺ と OH⁻","Na⁺ と OH⁻","H⁺ と Cl⁻"],"a":0,"hint":"両辺に同じ形で残るイオンです。","exp":"Na⁺ と Cl⁻ は変化せず、H⁺ と OH⁻ が H₂O になります。"},{"kc":"K1","lv":2,"q":"CH₃COOH と KOH の中和反応の化学反応式として正しいものはどれか。","c":["CH₃COOH ＋ KOH → CH₃COOK ＋ H₂O","CH₃COOH ＋ KOH → CH₃COOK ＋ 2H₂O","CH₃COOH ＋ 2KOH → CH₃COOK ＋ H₂O","CH₃COOH ＋ KOH → KOH ＋ CH₃COOH"],"a":0,"tg":{"1":"中和の係数ミス","2":"中和の係数ミス"},"hint":"どちらも1価です。","exp":"CH₃COOH ＋ KOH → CH₃COOK ＋ H₂O"},{"kc":"K1","lv":2,"q":"HCl と Ba(OH)₂ の中和反応の化学反応式として正しいものはどれか。","c":["2HCl ＋ Ba(OH)₂ → BaCl₂ ＋ 2H₂O","HCl ＋ Ba(OH)₂ → BaCl ＋ H₂O","HCl ＋ Ba(OH)₂ → BaCl₂ ＋ H₂O","2HCl ＋ Ba(OH)₂ → BaCl₂ ＋ H₂O"],"a":0,"tg":{"1":"中和の係数ミス","2":"中和の係数ミス","3":"中和の係数ミス"},"hint":"Ba(OH)₂ は2価なので HCl は2つ必要です。","exp":"2HCl ＋ Ba(OH)₂ → BaCl₂ ＋ 2H₂O"},{"kc":"K1","lv":2,"q":"H₂SO₄ と NaOH の中和反応の化学反応式として正しいものはどれか。","c":["H₂SO₄ ＋ 2NaOH → Na₂SO₄ ＋ 2H₂O","H₂SO₄ ＋ NaOH → NaSO₄ ＋ H₂O","H₂SO₄ ＋ 2NaOH → Na₂SO₄ ＋ H₂O","2H₂SO₄ ＋ NaOH → Na₂SO₄ ＋ 2H₂O"],"a":0,"tg":{"1":"中和の係数ミス","2":"中和の係数ミス","3":"中和の係数ミス"},"hint":"H₂SO₄ は2価です。H₂O の数も数えます。","exp":"H₂SO₄ ＋ 2NaOH → Na₂SO₄ ＋ 2H₂O"},{"kc":"K1","lv":2,"q":"HNO₃ と Ca(OH)₂ の中和で生じる塩はどれか。","c":["Ca(NO₃)₂","CaNO₃","Ca₂NO₃","CaO"],"a":0,"tg":{"1":"中和の係数ミス","2":"中和の係数ミス"},"hint":"Ca²⁺ と NO₃⁻ の組成式です。","exp":"2HNO₃ ＋ Ca(OH)₂ → Ca(NO₃)₂ ＋ 2H₂O"},{"kc":"K1","lv":3,"q":"気体の HCl と気体の NH₃ の中和反応で、正しい記述はどれか。","c":["水は生じない","水が2分子生じる","塩は生じない","NH₄OH が生じる"],"a":0,"hint":"HCl ＋ NH₃ → NH₄Cl","exp":"塩基に OH⁻ が含まれないので、水を生じない中和もあります。"},{"kc":"K1","lv":3,"q":"H₂SO₄ と KOH の中和反応の化学反応式として正しいものはどれか。","c":["H₂SO₄ ＋ 2KOH → K₂SO₄ ＋ 2H₂O","H₂SO₄ ＋ KOH → KSO₄ ＋ H₂O","H₂SO₄ ＋ 2KOH → K₂SO₄ ＋ H₂O","H₂SO₄ ＋ KOH → K₂SO₄ ＋ H₂O"],"a":0,"tg":{"1":"中和の係数ミス","2":"中和の係数ミス","3":"中和の係数ミス"},"hint":"K⁺ と SO₄²⁻ から組成式をつくります。","exp":"H₂SO₄ ＋ 2KOH → K₂SO₄ ＋ 2H₂O"},{"kc":"K1","lv":3,"q":"H₃PO₄ と NaOH が完全に中和する化学反応式として正しいものはどれか。","c":["H₃PO₄ ＋ 3NaOH → Na₃PO₄ ＋ 3H₂O","H₃PO₄ ＋ NaOH → NaPO₄ ＋ H₂O","H₃PO₄ ＋ 3NaOH → Na₃PO₄ ＋ H₂O","H₃PO₄ ＋ 2NaOH → Na₂PO₄ ＋ 2H₂O"],"a":0,"tg":{"1":"中和の係数ミス","2":"中和の係数ミス","3":"中和の係数ミス"},"hint":"H₃PO₄ は3価です。","exp":"H₃PO₄ ＋ 3NaOH → Na₃PO₄ ＋ 3H₂O"},{"kc":"K1","lv":3,"q":"(COOH)₂ と NaOH が完全に中和する化学反応式として正しいものはどれか。","c":["(COOH)₂ ＋ 2NaOH → (COONa)₂ ＋ 2H₂O","(COOH)₂ ＋ NaOH → (COONa)₂ ＋ H₂O","(COOH)₂ ＋ 2NaOH → (COONa)₂ ＋ H₂O","2(COOH)₂ ＋ NaOH → (COONa)₂ ＋ 2H₂O"],"a":0,"tg":{"1":"中和の係数ミス","2":"中和の係数ミス","3":"中和の係数ミス"},"hint":"シュウ酸は2価です。","exp":"(COOH)₂ ＋ 2NaOH → (COONa)₂ ＋ 2H₂O"},{"kc":"K2","lv":1,"q":"酸に由来する H が残っている塩を何というか。","c":["酸性塩","塩基性塩","正塩","複塩"],"a":0,"tg":{"1":"分類名と性質の混同"},"hint":"「酸の H が残っている」から名前がついています。","exp":"酸性塩といいます。"},{"kc":"K2","lv":1,"q":"塩基に由来する OH が残っている塩を何というか。","c":["塩基性塩","酸性塩","正塩","錯塩"],"a":0,"hint":"OH は塩基のものです。","exp":"塩基性塩といいます。"},{"kc":"K2","lv":1,"q":"酸の H も塩基の OH も残っていない塩を何というか。","c":["正塩","酸性塩","塩基性塩","中性塩"],"a":0,"tg":{"3":"分類名と性質の混同"},"hint":"「中性塩」という分類はありません。","exp":"正塩といいます。"},{"kc":"K2","lv":2,"q":"炭酸水素ナトリウム NaHCO₃ の分類として正しいものはどれか。","c":["酸性塩","正塩","塩基性塩","中性塩"],"a":0,"tg":{"3":"分類名と性質の混同"},"hint":"化学式に H が残っています。","exp":"NaHCO₃ は酸に由来する H が残っているので酸性塩です。"},{"kc":"K2","lv":2,"q":"塩化水酸化マグネシウム MgCl(OH) の分類として正しいものはどれか。","c":["塩基性塩","酸性塩","正塩","中性塩"],"a":0,"hint":"OH が残っています。","exp":"塩基性塩です。"},{"kc":"K2","lv":2,"q":"次のうち、正塩はどれか。","c":["塩化アンモニウム NH₄Cl","炭酸水素ナトリウム NaHCO₃","硫酸水素ナトリウム NaHSO₄","塩化水酸化銅（Ⅱ）CuCl(OH)"],"a":0,"tg":{"1":"分類名と性質の混同"},"hint":"NH₄⁺ の H は酸に由来する H ではありません。","exp":"NH₄Cl は H も OH も残っていない正塩です。"},{"kc":"K2","lv":2,"q":"次のうち、酸性塩はどれか。","c":["硫酸水素ナトリウム NaHSO₄","酢酸ナトリウム CH₃COONa","硫酸アンモニウム (NH₄)₂SO₄","塩化ナトリウム NaCl"],"a":0,"tg":{"1":"分類名と性質の混同","2":"分類名と性質の混同"},"hint":"HSO₄⁻ の H は硫酸の H です。","exp":"NaHSO₄ は酸性塩です。"},{"kc":"K2","lv":2,"q":"酢酸ナトリウム CH₃COONa の分類として正しいものはどれか。","c":["正塩","酸性塩","塩基性塩","酸"],"a":0,"tg":{"1":"分類名と性質の混同"},"hint":"CH₃ の H は酸に由来する H ではありません。","exp":"CH₃COONa は正塩です（水溶液は塩基性）。"},{"kc":"K2","lv":3,"q":"塩の分類について正しい記述はどれか。","c":["分類は組成によるもので、水溶液の性質とは関係ない","酸性塩の水溶液は必ず酸性を示す","正塩の水溶液は必ず中性を示す","塩基性塩の水溶液は必ず塩基性を示す"],"a":0,"tg":{"1":"分類名と性質の混同","2":"塩はすべて中性","3":"分類名と性質の混同"},"hint":"NaHCO₃ は酸性塩ですが水溶液は…","exp":"分類は組成で決まり、水溶液の性質とは関係ありません。"},{"kc":"K2","lv":3,"q":"次のうち、塩基性塩はどれか。","c":["CuCl(OH)","NaHCO₃","Na₂SO₄","(NH₄)₂SO₄"],"a":0,"hint":"OH が残っている塩です。","exp":"CuCl(OH) は塩基性塩です。"},{"kc":"K2","lv":3,"q":"硫酸アンモニウム (NH₄)₂SO₄ の分類として正しいものはどれか。","c":["正塩","酸性塩","塩基性塩","酸"],"a":0,"tg":{"1":"分類名と性質の混同"},"hint":"SO₄²⁻ に H は残っていません。","exp":"H₂SO₄ と NH₃ からできた正塩です。"},{"kc":"K2","lv":3,"q":"酸性塩と正塩の組合せとして正しいものはどれか。","c":["酸性塩 NaHCO₃、正塩 Na₂CO₃","酸性塩 Na₂CO₃、正塩 NaHCO₃","酸性塩 NaCl、正塩 NaHSO₄","酸性塩 MgCl(OH)、正塩 NaHSO₄"],"a":0,"tg":{"1":"分類名と性質の混同","2":"分類名と性質の混同"},"hint":"H が残っているかどうかで判断します。","exp":"NaHCO₃ は H が残る酸性塩、Na₂CO₃ は正塩です。"},{"kc":"K3","lv":1,"q":"強酸と強塩基からなる正塩の水溶液は何性を示すか。","c":["中性","酸性","塩基性","強酸性"],"a":0,"hint":"どちらも強いので打ち消しあいます。","exp":"中性です（例：NaCl）。"},{"kc":"K3","lv":1,"q":"強酸と弱塩基からなる正塩の水溶液は何性を示すか。","c":["酸性","中性","塩基性","判定できない"],"a":0,"tg":{"1":"塩はすべて中性","2":"強弱の取り違え"},"hint":"強いほうの性質が出ます。","exp":"酸性です（例：NH₄Cl）。"},{"kc":"K3","lv":1,"q":"弱酸と強塩基からなる正塩の水溶液は何性を示すか。","c":["塩基性","中性","酸性","判定できない"],"a":0,"tg":{"1":"塩はすべて中性","2":"強弱の取り違え"},"hint":"強いほうの性質が出ます。","exp":"塩基性です（例：CH₃COONa）。"},{"kc":"K3","lv":1,"q":"塩化ナトリウム NaCl の水溶液は何性か。","c":["中性","酸性","塩基性","強塩基性"],"a":0,"hint":"HCl と NaOH からできた塩です。","exp":"強酸＋強塩基の正塩なので中性です。"},{"kc":"K3","lv":2,"q":"塩化アンモニウム NH₄Cl の水溶液は何性か。","c":["酸性","中性","塩基性","判定できない"],"a":0,"tg":{"1":"塩はすべて中性","2":"強弱の取り違え"},"hint":"もとの酸は HCl、もとの塩基は NH₃ です。","exp":"強酸＋弱塩基の正塩なので酸性です。"},{"kc":"K3","lv":2,"q":"酢酸ナトリウム CH₃COONa の水溶液は何性か。","c":["塩基性","中性","酸性","判定できない"],"a":0,"tg":{"1":"塩はすべて中性","2":"強弱の取り違え"},"hint":"もとの酸は CH₃COOH、もとの塩基は NaOH です。","exp":"弱酸＋強塩基の正塩なので塩基性です。"},{"kc":"K3","lv":2,"q":"炭酸ナトリウム Na₂CO₃ の水溶液は何性か。","c":["塩基性","中性","酸性","判定できない"],"a":0,"tg":{"1":"塩はすべて中性","2":"強弱の取り違え"},"hint":"もとの酸は H₂CO₃（CO₂ ＋ H₂O）です。","exp":"弱酸＋強塩基の正塩なので塩基性です。"},{"kc":"K3","lv":2,"q":"硫酸ナトリウム Na₂SO₄ の水溶液は何性か。","c":["中性","酸性","塩基性","判定できない"],"a":0,"tg":{"1":"強弱の取り違え"},"hint":"もとの酸・塩基はどちらも強いです。","exp":"H₂SO₄ と NaOH からなる正塩なので中性です。"},{"kc":"K3","lv":2,"q":"硝酸カリウム KNO₃ のもとの酸と塩基の組合せとして正しいものはどれか。","c":["HNO₃ と KOH","HNO₂ と KOH","HNO₃ と K₂O","H₂SO₄ と KOH"],"a":0,"tg":{"1":"もとの酸・塩基の取り違え","3":"もとの酸・塩基の取り違え"},"hint":"陰イオン NO₃⁻ に H⁺、陽イオン K⁺ に OH⁻ をつけます。","exp":"HNO₃（強酸）と KOH（強塩基）。水溶液は中性です。"},{"kc":"K3","lv":2,"q":"硫酸銅（Ⅱ）CuSO₄ の水溶液は何性か。","c":["酸性","中性","塩基性","判定できない"],"a":0,"tg":{"1":"塩はすべて中性","2":"強弱の取り違え"},"hint":"Cu(OH)₂ は弱塩基です。","exp":"H₂SO₄（強酸）＋ Cu(OH)₂（弱塩基）なので酸性です。"},{"kc":"K3","lv":2,"q":"硫酸水素ナトリウム NaHSO₄ の水溶液は何性か。","c":["酸性","中性","塩基性","判定できない"],"a":0,"tg":{"2":"分類名と性質の混同"},"hint":"HSO₄⁻ はさらに電離して H⁺ を出します。","exp":"HSO₄⁻ ⇄ H⁺ ＋ SO₄²⁻ により酸性です。"},{"kc":"K3","lv":2,"q":"炭酸水素ナトリウム NaHCO₃ の水溶液は何性か。","c":["塩基性","酸性","中性","判定できない"],"a":0,"tg":{"1":"分類名と性質の混同"},"hint":"酸性塩という名前にまどわされないように。","exp":"弱酸の陰イオン HCO₃⁻ のため、水溶液は塩基性です。"},{"kc":"K3","lv":3,"q":"(CH₃COO)₂Ca の水溶液の性質と、もとの酸・塩基の組合せとして正しいものはどれか。","c":["塩基性、CH₃COOH と Ca(OH)₂","酸性、CH₃COOH と Ca(OH)₂","中性、CH₃COOH と CaO","塩基性、HCOOH と Ca(OH)₂"],"a":0,"tg":{"1":"強弱の取り違え","2":"もとの酸・塩基の取り違え","3":"もとの酸・塩基の取り違え"},"hint":"弱酸と強塩基の組合せです。","exp":"弱酸 CH₃COOH ＋ 強塩基 Ca(OH)₂ → 塩基性"},{"kc":"K3","lv":3,"q":"硝酸アンモニウム NH₄NO₃ の水溶液の性質として正しいものはどれか。","c":["酸性","中性","塩基性","判定できない"],"a":0,"tg":{"1":"塩はすべて中性","2":"強弱の取り違え"},"hint":"HNO₃ と NH₃ の強弱を考えます。","exp":"強酸 HNO₃ ＋ 弱塩基 NH₃ なので酸性です。"},{"kc":"K3","lv":3,"q":"硝酸銅（Ⅱ）Cu(NO₃)₂ の水溶液の性質として正しいものはどれか。","c":["酸性","中性","塩基性","判定できない"],"a":0,"tg":{"1":"塩はすべて中性","2":"強弱の取り違え"},"hint":"もとの塩基は Cu(OH)₂ です。","exp":"強酸 HNO₃ ＋ 弱塩基 Cu(OH)₂ なので酸性です。"},{"kc":"K3","lv":3,"q":"次の塩のうち、水溶液が塩基性を示すものはどれか。","c":["CH₃COOK","KCl","NH₄Cl","Na₂SO₄"],"a":0,"tg":{"1":"強弱の取り違え","2":"強弱の取り違え","3":"強弱の取り違え"},"hint":"弱酸と強塩基からできた塩を探します。","exp":"CH₃COOK は弱酸＋強塩基の塩で塩基性。KCl・Na₂SO₄ は中性、NH₄Cl は酸性。"},{"kc":"K3","lv":3,"q":"次の塩のうち、水溶液が酸性を示すものはどれか。","c":["(NH₄)₂SO₄","Na₂CO₃","KNO₃","CH₃COONa"],"a":0,"tg":{"1":"強弱の取り違え","2":"塩はすべて中性","3":"強弱の取り違え"},"hint":"強酸と弱塩基からできた塩を探します。","exp":"(NH₄)₂SO₄ は H₂SO₄ ＋ NH₃ の塩で酸性です。"},{"kc":"K3","lv":3,"q":"0.1 mol/L の NaCl、NH₄Cl、CH₃COONa 水溶液を pH の小さい順に並べたものはどれか。","c":["NH₄Cl ＜ NaCl ＜ CH₃COONa","NaCl ＜ NH₄Cl ＜ CH₃COONa","CH₃COONa ＜ NaCl ＜ NH₄Cl","NH₄Cl ＜ CH₃COONa ＜ NaCl"],"a":0,"tg":{"1":"塩はすべて中性","2":"強弱の取り違え"},"hint":"酸性 → 中性 → 塩基性の順です。","exp":"NH₄Cl（酸性）＜ NaCl（中性）＜ CH₃COONa（塩基性）"},{"kc":"K4","lv":1,"q":"弱酸の塩に強酸を加えると何が生じるか。","c":["弱酸","強酸","弱塩基","強塩基"],"a":0,"tg":{"1":"遊離の向きの逆転"},"hint":"強い酸が弱い酸を追い出します。","exp":"弱酸の塩＋強酸 → 強酸の塩＋弱酸（弱酸の遊離）"},{"kc":"K4","lv":1,"q":"弱塩基の塩に強塩基を加えると何が生じるか。","c":["弱塩基","強塩基","弱酸","強酸"],"a":0,"tg":{"1":"遊離の向きの逆転"},"hint":"酸の場合と同じ考え方です。","exp":"弱塩基の塩＋強塩基 → 強塩基の塩＋弱塩基（弱塩基の遊離）"},{"kc":"K4","lv":2,"q":"酢酸ナトリウム水溶液に塩酸を加えると、酢酸の刺激臭がした。この反応の化学反応式はどれか。","c":["CH₃COONa ＋ HCl → NaCl ＋ CH₃COOH","NaCl ＋ CH₃COOH → CH₃COONa ＋ HCl","CH₃COONa ＋ HCl → NaOH ＋ CH₃COCl","CH₃COONa ＋ HCl → CH₃COOH ＋ Na ＋ Cl"],"a":0,"tg":{"1":"遊離の向きの逆転"},"hint":"弱酸の遊離です。","exp":"CH₃COONa ＋ HCl → NaCl ＋ CH₃COOH"},{"kc":"K4","lv":2,"q":"炭酸水素ナトリウムに塩酸を加えたとき発生する気体はどれか。","c":["二酸化炭素","水素","塩素","酸素"],"a":0,"hint":"遊離した H₂CO₃ は水溶液中にとどまれません。","exp":"NaHCO₃ ＋ HCl → NaCl ＋ CO₂↑ ＋ H₂O"},{"kc":"K4","lv":2,"q":"塩化アンモニウムに水酸化ナトリウムを加えたとき遊離する物質はどれか。","c":["アンモニア","塩化水素","水素","塩素"],"a":0,"tg":{"2":"遊離の向きの逆転"},"hint":"弱塩基の遊離です。","exp":"NH₄Cl ＋ NaOH → NaCl ＋ NH₃ ＋ H₂O"},{"kc":"K4","lv":2,"q":"亜硫酸ナトリウム Na₂SO₃ に希硫酸を加えたとき発生する気体はどれか。","c":["二酸化硫黄 SO₂","硫化水素 H₂S","水素 H₂","三酸化硫黄 SO₃"],"a":0,"hint":"弱酸の H₂SO₃ が遊離して分解します。","exp":"Na₂SO₃ ＋ H₂SO₄ → Na₂SO₄ ＋ SO₂↑ ＋ H₂O"},{"kc":"K4","lv":2,"q":"塩化ナトリウムに濃硫酸を加えて加熱すると発生する気体はどれか。","c":["塩化水素","塩素","水素","二酸化硫黄"],"a":0,"hint":"揮発性の酸の遊離です。","exp":"NaCl ＋ H₂SO₄ → NaHSO₄ ＋ HCl↑"},{"kc":"K4","lv":2,"q":"揮発性の酸と不揮発性の酸の組合せとして正しいものはどれか。","c":["揮発性 HCl、不揮発性 H₂SO₄","揮発性 H₂SO₄、不揮発性 HCl","揮発性 H₂SO₄、不揮発性 HNO₃","揮発性 H₂SO₄、不揮発性 CH₃COOH"],"a":0,"tg":{"1":"遊離の向きの逆転","2":"遊離の向きの逆転","3":"遊離の向きの逆転"},"hint":"硫酸は蒸発しにくい酸です。","exp":"HCl・HNO₃・CH₃COOH は揮発性、H₂SO₄ は不揮発性です。"},{"kc":"K4","lv":3,"q":"NaHCO₃ ＋ HCl → NaCl ＋ CO₂ ＋ H₂O が起こる理由として正しいものはどれか。","c":["弱酸の塩に強酸を加えたので、弱酸の H₂CO₃ が遊離したから","強酸の塩に弱酸を加えたから","中和で水だけができたから","NaHCO₃ が強酸だから"],"a":0,"tg":{"1":"遊離の向きの逆転"},"hint":"H₂CO₃ は CO₂ と H₂O に分かれます。","exp":"弱酸の遊離で H₂CO₃ ができ、CO₂ と H₂O になります。"},{"kc":"K4","lv":3,"q":"次の反応のうち、起こらないものはどれか。","c":["NaCl ＋ CH₃COOH → CH₃COONa ＋ HCl","CH₃COONa ＋ HCl → NaCl ＋ CH₃COOH","NH₄Cl ＋ NaOH → NaCl ＋ NH₃ ＋ H₂O","NaHCO₃ ＋ HCl → NaCl ＋ CO₂ ＋ H₂O"],"a":0,"tg":{"1":"遊離の向きの逆転"},"hint":"弱い酸が強い酸を追い出すことはできません。","exp":"強酸の塩に弱酸を加えても、強酸は遊離しません。"},{"kc":"K4","lv":3,"q":"発泡入浴剤をお湯に入れると CO₂ が発生する。このとき起こっている反応として最も適当なものはどれか。","c":["弱酸の遊離","弱塩基の遊離","揮発性の酸の遊離","中和で水が分解する反応"],"a":0,"tg":{"1":"遊離の向きの逆転"},"hint":"NaHCO₃ とコハク酸などの酸が含まれています。","exp":"炭酸より強い酸によって、弱酸（炭酸）が遊離して CO₂ になります。"},{"kc":"K4","lv":3,"q":"アンモニアを発生させる方法として正しいものはどれか。","c":["塩化アンモニウムと水酸化カルシウムを混ぜて加熱する","塩化アンモニウムと塩酸を混ぜる","塩化ナトリウムと水酸化ナトリウムを混ぜる","硫酸アンモニウムと硫酸を混ぜる"],"a":0,"tg":{"1":"遊離の向きの逆転","3":"遊離の向きの逆転"},"hint":"弱塩基の塩＋強塩基です。","exp":"2NH₄Cl ＋ Ca(OH)₂ → CaCl₂ ＋ 2NH₃ ＋ 2H₂O"},{"kc":"K4","lv":3,"q":"Na₂CO₃ に塩酸を十分に加えたときの化学反応式として正しいものはどれか。","c":["Na₂CO₃ ＋ 2HCl → 2NaCl ＋ CO₂ ＋ H₂O","Na₂CO₃ ＋ HCl → NaCl ＋ CO₂ ＋ H₂O","Na₂CO₃ ＋ 2HCl → 2NaCl ＋ H₂CO₃ ＋ H₂O","2Na₂CO₃ ＋ HCl → NaCl ＋ CO₂"],"a":0,"tg":{"1":"中和の係数ミス","2":"中和の係数ミス","3":"中和の係数ミス"},"hint":"CO₃²⁻ は H⁺ を2個受け取ります。","exp":"Na₂CO₃ ＋ 2HCl → 2NaCl ＋ CO₂ ＋ H₂O"}];
+const STEPS=[{"id":"F1","mode":"fill","given":2,"kc":"K3","tag":"もとの酸・塩基の取り違え","title":"硫酸アンモニウム (NH₄)₂SO₄ の水溶液が何性を示すか判定しよう。","exp":"もとは H₂SO₄（強酸）と NH₃（弱塩基）→ 酸性。","steps":[{"q":"S1　(NH₄)₂SO₄ を構成するイオンはどれか。","c":["NH₄⁺ と SO₄²⁻","NH₃ と H₂SO₄","N³⁻ と H⁺ と SO₄²⁻","NH₄²⁺ と SO₄⁻"],"a":0,"exp":"NH₄⁺ と SO₄²⁻"},{"q":"S2　もとの酸・塩基の組合せはどれか。","c":["H₂SO₄ と NH₃","H₂SO₃ と NH₃","H₂SO₄ と NaOH","HNO₃ と NH₃"],"a":0,"tg":{"1":"もとの酸・塩基の取り違え","3":"もとの酸・塩基の取り違え"},"hint":"陰イオンに H⁺ をつけると酸、NH₄⁺ から H⁺ をとると塩基です。","exp":"H₂SO₄ と NH₃"},{"q":"S3　それぞれの強弱の組合せはどれか。","c":["H₂SO₄ 強酸、NH₃ 弱塩基","H₂SO₄ 弱酸、NH₃ 強塩基","どちらも強い","どちらも弱い"],"a":0,"tg":{"1":"強弱の取り違え"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"H₂SO₄ は強酸、NH₃ は弱塩基"},{"q":"S4　水溶液は何性か。","c":["酸性","中性","塩基性","判定できない"],"a":0,"tg":{"1":"塩はすべて中性","2":"強弱の取り違え"},"hint":"強いほうの性質が出ます。","exp":"強酸＋弱塩基なので酸性です。"}]},{"id":"F2","mode":"fill","given":2,"kc":"K3","tag":"分類名と性質の混同","title":"炭酸水素ナトリウム NaHCO₃ の分類（組成）と水溶液の性質を答えよう。","exp":"H が残る酸性塩。水溶液は HCO₃⁻（弱酸の陰イオン）のため塩基性。","steps":[{"q":"S1　NaHCO₃ には酸に由来する H が残っているか。","c":["残っている","残っていない","OH が残っている","H も OH も残っている"],"a":0,"exp":"HCO₃⁻ の H は炭酸の H です。"},{"q":"S2　NaHCO₃ の組成による分類はどれか。","c":["酸性塩","正塩","塩基性塩","中性塩"],"a":0,"tg":{"3":"分類名と性質の混同"},"exp":"酸性塩"},{"q":"S3　HCO₃⁻ はどの酸に由来するか。","c":["弱酸 H₂CO₃","強酸 HCl","強酸 H₂SO₄","弱酸 CH₃COOH"],"a":0,"tg":{"1":"もとの酸・塩基の取り違え","2":"もとの酸・塩基の取り違え"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"炭酸 H₂CO₃（弱酸）"},{"q":"S4　NaHCO₃ の水溶液は何性か。","c":["塩基性","酸性","中性","判定できない"],"a":0,"tg":{"1":"分類名と性質の混同","2":"塩はすべて中性"},"hint":"分類名と水溶液の性質は関係ありません。","exp":"塩基性です。"}]},{"id":"F3","mode":"fill","given":2,"kc":"K1","tag":"中和の係数ミス","title":"硫酸と水酸化カリウムが完全に中和するときの化学反応式をつくろう。","exp":"H₂SO₄ ＋ 2KOH → K₂SO₄ ＋ 2H₂O","steps":[{"q":"S1　生じる塩の組成式はどれか。","c":["K₂SO₄","KSO₄","K(SO₄)₂","K₂SO₃"],"a":0,"tg":{"1":"中和の係数ミス"},"exp":"K⁺ と SO₄²⁻ なので K₂SO₄"},{"q":"S2　H₂SO₄ 1個から出る H⁺ はいくつか。","c":["2個","1個","4個","6個"],"a":0,"exp":"2価なので2個"},{"q":"S3　H₂SO₄ 1個と中和する KOH はいくつか。","c":["2個","1個","3個","4個"],"a":0,"tg":{"1":"中和の係数ミス"},"hint":"H⁺ と OH⁻ の数をそろえます。","exp":"2個"},{"q":"S4　完成した化学反応式はどれか。","c":["H₂SO₄ ＋ 2KOH → K₂SO₄ ＋ 2H₂O","H₂SO₄ ＋ 2KOH → K₂SO₄ ＋ H₂O","H₂SO₄ ＋ KOH → KSO₄ ＋ H₂O","H₂SO₄ ＋ 2KOH → 2KSO₄ ＋ H₂"],"a":0,"tg":{"1":"中和の係数ミス","2":"中和の係数ミス"},"hint":"H₂O の数は中和した H⁺ の数と同じです。","exp":"H₂SO₄ ＋ 2KOH → K₂SO₄ ＋ 2H₂O"}]},{"id":"F4","mode":"fill","given":2,"kc":"K4","tag":"遊離の向きの逆転","title":"炭酸カルシウムに塩酸を加えたときの反応を考えよう。","exp":"弱酸の塩＋強酸 → 弱酸の遊離。CaCO₃ ＋ 2HCl → CaCl₂ ＋ CO₂ ＋ H₂O","steps":[{"q":"S1　CaCO₃ はどんな塩か。","c":["弱酸の塩","強酸の塩","弱塩基の塩","揮発性の酸の塩"],"a":0,"exp":"炭酸（弱酸）の塩です。"},{"q":"S2　加える HCl は何か。","c":["強酸","弱酸","強塩基","弱塩基"],"a":0,"exp":"強酸です。"},{"q":"S3　遊離するのは何か。","c":["弱酸の H₂CO₃","強酸の HCl","弱塩基","水素"],"a":0,"tg":{"1":"遊離の向きの逆転"},"hint":"強いほうが弱いほうを追い出します。","exp":"H₂CO₃ が遊離します。"},{"q":"S4　発生する気体はどれか。","c":["CO₂","H₂","Cl₂","O₂"],"a":0,"hint":"H₂CO₃ は水溶液中にとどまれません。","exp":"CO₂ が発生します。"}]},{"id":"F5","mode":"fill","given":2,"kc":"K3","tag":"強弱の取り違え","title":"酢酸カルシウム (CH₃COO)₂Ca の水溶液が何性を示すか判定しよう。","exp":"もとは CH₃COOH（弱酸）と Ca(OH)₂（強塩基）→ 塩基性。","steps":[{"q":"S1　もとの酸はどれか。","c":["CH₃COOH","HCl","H₂CO₃","HCOOH"],"a":0,"tg":{"1":"もとの酸・塩基の取り違え"},"exp":"CH₃COO⁻ に H⁺ をつけます。"},{"q":"S2　もとの塩基はどれか。","c":["Ca(OH)₂","CaO","CaCO₃","NaOH"],"a":0,"tg":{"1":"もとの酸・塩基の取り違え"},"exp":"Ca²⁺ に OH⁻ をつけます。"},{"q":"S3　強弱の組合せはどれか。","c":["弱酸と強塩基","強酸と弱塩基","強酸と強塩基","弱酸と弱塩基"],"a":0,"tg":{"1":"強弱の取り違え"},"hint":"Ca(OH)₂ は表2の強塩基です。","exp":"弱酸と強塩基"},{"q":"S4　水溶液は何性か。","c":["塩基性","酸性","中性","判定できない"],"a":0,"tg":{"1":"強弱の取り違え","2":"塩はすべて中性"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"塩基性です。"}]},{"id":"S6","mode":"self","given":0,"kc":"K3","tag":"もとの酸・塩基の取り違え","title":"硝酸銅（Ⅱ）Cu(NO₃)₂ の水溶液が何性を示すか判定しよう。","exp":"HNO₃（強酸）＋ Cu(OH)₂（弱塩基）→ 酸性。","steps":[{"q":"S1　もとの酸はどれか。","c":["HNO₃","HNO₂","H₂SO₄","HCl"],"a":0,"tg":{"1":"もとの酸・塩基の取り違え"},"hint":"NO₃⁻ に H⁺ をつけます。","exp":"HNO₃"},{"q":"S2　もとの塩基はどれか。","c":["Cu(OH)₂","CuOH","CuO","NaOH"],"a":0,"tg":{"1":"もとの酸・塩基の取り違え"},"hint":"Cu²⁺ です。","exp":"Cu(OH)₂"},{"q":"S3　もとの塩基の強弱はどれか。","c":["弱塩基","強塩基","どちらともいえない","塩基ではない"],"a":0,"tg":{"1":"強弱の取り違え"},"hint":"水にほとんど溶けません。","exp":"弱塩基です。"},{"q":"S4　水溶液は何性か。","c":["酸性","中性","塩基性","判定できない"],"a":0,"tg":{"1":"塩はすべて中性"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"強酸＋弱塩基なので酸性です。"}]},{"id":"S7","mode":"self","given":0,"kc":"K1","tag":"中和の係数ミス","title":"リン酸と水酸化カルシウムが完全に中和するときの化学反応式をつくろう。","exp":"2H₃PO₄ ＋ 3Ca(OH)₂ → Ca₃(PO₄)₂ ＋ 6H₂O","steps":[{"q":"S1　生じる塩の組成式はどれか。","c":["Ca₃(PO₄)₂","CaPO₄","Ca₂(PO₄)₃","Ca(PO₄)₂"],"a":0,"tg":{"1":"中和の係数ミス","2":"中和の係数ミス"},"hint":"Ca²⁺ と PO₄³⁻ の電荷をそろえます。","exp":"Ca₃(PO₄)₂"},{"q":"S2　Ca₃(PO₄)₂ 1つをつくるのに必要な H₃PO₄ と Ca(OH)₂ の数はどれか。","c":["H₃PO₄ 2、Ca(OH)₂ 3","H₃PO₄ 3、Ca(OH)₂ 2","H₃PO₄ 1、Ca(OH)₂ 1","H₃PO₄ 2、Ca(OH)₂ 2"],"a":0,"tg":{"1":"中和の係数ミス"},"hint":"P と Ca の数をそろえます。","exp":"H₃PO₄ 2、Ca(OH)₂ 3"},{"q":"S3　生じる H₂O はいくつか。","c":["6","3","2","12"],"a":0,"tg":{"1":"中和の係数ミス","2":"中和の係数ミス"},"hint":"中和した H⁺（OH⁻）の数と同じです。","exp":"H⁺ は 2×3＝6 個なので H₂O は6"},{"q":"S4　完成した化学反応式はどれか。","c":["2H₃PO₄ ＋ 3Ca(OH)₂ → Ca₃(PO₄)₂ ＋ 6H₂O","2H₃PO₄ ＋ 3Ca(OH)₂ → Ca₃(PO₄)₂ ＋ 3H₂O","H₃PO₄ ＋ Ca(OH)₂ → CaPO₄ ＋ H₂O","3H₃PO₄ ＋ 2Ca(OH)₂ → Ca₃(PO₄)₂ ＋ 6H₂O"],"a":0,"tg":{"1":"中和の係数ミス","2":"中和の係数ミス","3":"中和の係数ミス"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"2H₃PO₄ ＋ 3Ca(OH)₂ → Ca₃(PO₄)₂ ＋ 6H₂O"}]},{"id":"S8","mode":"self","given":0,"kc":"K4","tag":"遊離の向きの逆転","title":"塩化アンモニウムと水酸化カルシウムを混ぜて加熱し、アンモニアを発生させる反応を考えよう。","exp":"弱塩基の遊離。2NH₄Cl ＋ Ca(OH)₂ → CaCl₂ ＋ 2NH₃ ＋ 2H₂O","steps":[{"q":"S1　NH₄Cl はどんな塩か。","c":["弱塩基の塩","強塩基の塩","弱酸の塩","酸性塩"],"a":0,"hint":"NH₄⁺ は NH₃ からできています。","exp":"弱塩基 NH₃ の塩です。"},{"q":"S2　Ca(OH)₂ は何か。","c":["強塩基","弱塩基","強酸","弱酸"],"a":0,"hint":"ここまでの段の答えを使って考えましょう。","exp":"強塩基です。"},{"q":"S3　遊離するのは何か。","c":["NH₃","HCl","Ca","Cl₂"],"a":0,"tg":{"1":"遊離の向きの逆転"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"弱塩基の NH₃ が遊離します。"},{"q":"S4　正しい化学反応式はどれか。","c":["2NH₄Cl ＋ Ca(OH)₂ → CaCl₂ ＋ 2NH₃ ＋ 2H₂O","NH₄Cl ＋ Ca(OH)₂ → CaCl ＋ NH₃ ＋ H₂O","2NH₄Cl ＋ Ca(OH)₂ → CaCl₂ ＋ 2NH₃ ＋ H₂O","NH₄Cl ＋ Ca(OH)₂ → CaCl₂ ＋ NH₃ ＋ 2H₂O"],"a":0,"tg":{"1":"中和の係数ミス","2":"中和の係数ミス","3":"中和の係数ミス"},"hint":"Cl の数と H₂O の数を確かめます。","exp":"2NH₄Cl ＋ Ca(OH)₂ → CaCl₂ ＋ 2NH₃ ＋ 2H₂O"}]},{"id":"S9","mode":"self","given":0,"kc":"K2","tag":"分類名と性質の混同","title":"硫酸水素ナトリウム NaHSO₄ の分類（組成）と水溶液の性質を答えよう。","exp":"酸性塩。HSO₄⁻ ⇄ H⁺ ＋ SO₄²⁻ により水溶液は酸性。","steps":[{"q":"S1　NaHSO₄ の組成による分類はどれか。","c":["酸性塩","正塩","塩基性塩","中性塩"],"a":0,"tg":{"1":"分類名と性質の混同"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"H が残っているので酸性塩です。"},{"q":"S2　NaHSO₄ が水に溶けたときの電離で生じるのはどれか。","c":["Na⁺ と HSO₄⁻","Na⁺ と OH⁻","NaH と SO₄","Na⁻ と HSO₄⁺"],"a":0,"hint":"ここまでの段の答えを使って考えましょう。","exp":"NaHSO₄ → Na⁺ ＋ HSO₄⁻"},{"q":"S3　HSO₄⁻ はさらにどう変化するか。","c":["H⁺ を出して SO₄²⁻ になる","OH⁻ を出す","H⁺ を受け取って H₂SO₄ になる","変化しない"],"a":0,"hint":"ここまでの段の答えを使って考えましょう。","exp":"HSO₄⁻ ⇄ H⁺ ＋ SO₄²⁻"},{"q":"S4　NaHSO₄ の水溶液は何性か。","c":["酸性","中性","塩基性","判定できない"],"a":0,"tg":{"2":"分類名と性質の混同"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"H⁺ を生じるので酸性です。"}]},{"id":"S10","mode":"self","given":0,"kc":"K3","tag":"塩はすべて中性","title":"KCl、K₂CO₃、NH₄NO₃ の水溶液を pH の大きい順に並べよう。","exp":"K₂CO₃（塩基性）＞ KCl（中性）＞ NH₄NO₃（酸性）","steps":[{"q":"S1　KCl の水溶液は何性か。","c":["中性","酸性","塩基性","判定できない"],"a":0,"tg":{"1":"強弱の取り違え"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"HCl＋KOH なので中性"},{"q":"S2　K₂CO₃ の水溶液は何性か。","c":["塩基性","中性","酸性","判定できない"],"a":0,"tg":{"1":"塩はすべて中性"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"弱酸＋強塩基なので塩基性"},{"q":"S3　NH₄NO₃ の水溶液は何性か。","c":["酸性","中性","塩基性","判定できない"],"a":0,"tg":{"1":"塩はすべて中性","2":"強弱の取り違え"},"hint":"ここまでの段の答えを使って考えましょう。","exp":"強酸＋弱塩基なので酸性"},{"q":"S4　pH の大きい順はどれか。","c":["K₂CO₃ ＞ KCl ＞ NH₄NO₃","NH₄NO₃ ＞ KCl ＞ K₂CO₃","KCl ＞ K₂CO₃ ＞ NH₄NO₃","K₂CO₃ ＞ NH₄NO₃ ＞ KCl"],"a":0,"tg":{"1":"強弱の取り違え"},"hint":"塩基性ほど pH が大きくなります。","exp":"K₂CO₃ ＞ KCl ＞ NH₄NO₃"}]}];
+const FIX={"分類名と性質の混同":"K2 塩の分類は組成によるもの","塩はすべて中性":"K3 正塩の水溶液の性質","もとの酸・塩基の取り違え":"K3 塩を酸と塩基に分ける","中和の係数ミス":"K1 中和の反応式","遊離の向きの逆転":"K4 強いほうが弱いほうを追い出す","強弱の取り違え":"K3 強酸・強塩基の確認"};              // つまずきタグ → 戻す先KC
+const GAS_URL="https://script.google.com/macros/s/AKfycbzpQloDrnluceZVUFyLruPKE8PVOENnG-u_yfrsGx90bqVSfDtxNdxViJ1JhfQA7Bv3Dw/exec";               // 結果送信をする場合のみ Apps Script の URL を入れる
+
+/* 出題の段取り：やさしい問題から順に、最後に自力の段階問題まで上げていく */
+const PLAN=[
+  {kind:"q", lv:1, n:3, label:"基本",     cls:"s1"},
+  {kind:"q", lv:2, n:4, label:"標準",     cls:"s2"},
+  {kind:"s", mode:"fill", label:"段階問題（穴埋め）", cls:"sx"},
+  {kind:"q", lv:3, n:3, label:"発展",     cls:"s3"},
+  {kind:"s", mode:"self", label:"段階問題（自力）",   cls:"sx"}
+];
+
+/* ====== 状態 ====== */
+let queue=[], idx=0, score=0, log=[], kcStat={}, tagCnt={};
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+$("go").onclick=start;
+
+function pick(){
+  const out=[], used=new Set(), usedKc=new Set();
+  const byLv={1:[],2:[],3:[]};
+  ITEMS.forEach(x=>{ (byLv[x.lv]=byLv[x.lv]||[]).push(x); });
+  const F=shuffle(STEPS.filter(s=>s.mode==="fill")), S=shuffle(STEPS.filter(s=>s.mode==="self"));
+  let fi=0, si=0;
+
+  PLAN.forEach(p=>{
+    if(p.kind==="s"){
+      const d = p.mode==="fill" ? (F[fi++]||S[si++]) : (S[si++]||F[fi++]);
+      if(d) out.push({t:"s", d, label:p.label, cls:p.cls});
+      return;
+    }
+    // そのレベルから、まだ出ていない力（KC）を優先して選ぶ
+    let pool=shuffle((byLv[p.lv]||[]).filter(x=>!used.has(x)));
+    if(!pool.length) pool=shuffle(ITEMS.filter(x=>!used.has(x)));
+    const fresh=pool.filter(x=>!usedKc.has(x.kc)), rest=pool.filter(x=>usedKc.has(x.kc));
+    const order=fresh.concat(rest);
+    for(let i=0;i<p.n && order.length;i++){
+      const d=order.shift();
+      used.add(d); usedKc.add(d.kc);
+      out.push({t:"q", d, label:p.label, cls:p.cls});
+    }
+  });
+  return out;
+}
+
+function toHalfWidthDigits(s){
+  return s.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+}
+
+function start(){
+  const sid=toHalfWidthDigits($("sid").value.trim());
+  if(!/^(20(0[0-9]|10)|1[1-6](0[1-9]|[1-3][0-9]|40))$/.test(sid)){
+    alert("学籍番号が正しくありません。\n1桁目は学年「1」、2桁目は組「1〜6」、3・4桁目は出席番号「01〜40」です（例：1年1組4番→1104）。");
+    $("sid").focus();
+    return;
+  }
+  $("sid").value=sid;
+  try{localStorage.setItem('quizStudentId',sid);}catch(e){}
+  queue=pick(); idx=0; score=0; log=[]; kcStat={}; tagCnt={};
+  $("start").classList.add("hide"); $("quiz").classList.remove("hide");
+  render();
+}
+
+/* ====== 出題 ====== */
+function render(){
+  const it=queue[idx];
+  $("pg").textContent=(idx+1)+" / "+queue.length;
+  $("md").innerHTML='<span class="stage '+it.cls+'">'+it.label+'</span>';
+  $("pbar").style.width=(idx/queue.length*100)+"%";
+  $("fb").className="fb"; $("fb").innerHTML=""; $("next").classList.add("hide");
+  if(it.t==="q") renderQ(it.d); else renderS(it.d);
+  window.scrollTo(0,0);
+}
+
+function renderQ(d){
+  $("qt").textContent=d.q;
+  const order=shuffle(d.c.map((c,i)=>i));
+  let tries=0;
+  const box=document.createElement("div"); box.className="choices";
+  order.forEach(oi=>{
+    const b=document.createElement("button");
+    b.className="ch"; b.type="button"; b.textContent=d.c[oi];
+    b.onclick=()=>{
+      if(oi===d.a){
+        b.classList.add("correct"); lock();
+        const pt=tries===0?1:0.5; score+=pt;
+        mark(d.kc, tries===0?"o":"t");
+        say("ok","正解", d.exp);
+        log.push({q:d.q, ans:d.c[d.a], exp:d.exp, res:tries===0?"o":"t"});
+        done();
+      }else{
+        tries++;
+        b.classList.add("wrong"); b.disabled=true;
+        const tg=(d.tg&&d.tg[oi])||d.tag;
+        if(tg) tagCnt[tg]=(tagCnt[tg]||0)+1;
+        if(tries===1){
+          say("hint","ヒント", d.hint);
+        }else{
+          lock(); mark(d.kc,"x");
+          say("ng","正解は「"+d.c[d.a]+"」", d.exp);
+          log.push({q:d.q, ans:d.c[d.a], exp:d.exp, res:"x"});
+          done();
+        }
+      }
+    };
+    box.appendChild(b);
+  });
+  $("body").innerHTML=""; $("body").appendChild(box);
+  function lock(){ box.querySelectorAll(".ch").forEach(e=>{e.disabled=true;
+    if(e.textContent===d.c[d.a]) e.classList.add("correct");}); }
+}
+
+function renderS(d){
+  $("qt").textContent=d.title;
+  const wrap=document.createElement("div"); wrap.className="steps";
+  $("body").innerHTML=""; $("body").appendChild(wrap);
+  const given=d.mode==="fill"?d.given:0;
+  let cur=0, got=0, total=d.steps.length-given, rec=[];
+
+  d.steps.forEach((s,i)=>{
+    const el=document.createElement("div");
+    el.className="step"+(i<given?" given":"");
+    el.innerHTML='<div class="lb">S'+(i+1)+'</div><div class="sq">'+s.q.replace(/^S\d+[\s　]*/,'')+'</div>';
+    if(i<given){ el.innerHTML+='<div class="ans">'+s.c[s.a]+'</div>'; }
+    wrap.appendChild(el);
+  });
+  cur=given; ask();
+
+  function ask(){
+    if(cur>=d.steps.length){ finish(); return; }
+    const s=d.steps[cur], el=wrap.children[cur];
+    const box=document.createElement("div"); box.className="choices";
+    let tries=0;
+    shuffle(s.c.map((c,i)=>i)).forEach(oi=>{
+      const b=document.createElement("button");
+      b.className="ch"; b.type="button"; b.textContent=s.c[oi];
+      b.onclick=()=>{
+        if(oi===s.a){
+          box.remove(); el.classList.add("done");
+          el.innerHTML+='<div class="ans">'+s.c[s.a]+'</div>';
+          got+= tries===0?1:0.5;
+          rec.push({s:"S"+(cur+1), a:s.c[s.a], ok:tries===0});
+          cur++; ask();
+        }else{
+          tries++;
+          b.classList.add("wrong"); b.disabled=true;
+          const tg=(s.tg&&s.tg[oi])||d.tag;
+          if(tg) tagCnt[tg]=(tagCnt[tg]||0)+1;
+          if(tries===1){ say("hint","ヒント", s.hint||d.hint||""); }
+          else{
+            box.querySelectorAll(".ch").forEach(e=>e.disabled=true);
+            box.remove(); el.classList.add("done");
+            el.innerHTML+='<div class="ans">'+s.c[s.a]+'</div>';
+            rec.push({s:"S"+(cur+1), a:s.c[s.a], ok:false});
+            say("ng","S"+(cur+1)+"の正解は「"+s.c[s.a]+"」", s.exp||"");
+            cur++; setTimeout(ask,10);
+          }
+        }
+      };
+      box.appendChild(b);
+    });
+    el.appendChild(box);
+  }
+  function finish(){
+    const r= total? got/total : 1;
+    score+=r;
+    mark(d.kc, r>=1?"o": r>=0.5?"t":"x");
+    say(r>=0.8?"ok":"ng", "この問題の得点　"+r.toFixed(1)+" 点", d.exp);
+    log.push({q:d.title, ans:rec.map(x=>x.s+"："+x.a).join("　／　"), exp:d.exp, res:r>=1?"o":r>=0.5?"t":"x"});
+    done();
+  }
+}
+
+function say(kind,title,text){
+  $("fb").className="fb show "+kind;
+  $("fb").innerHTML="<b>"+title+"</b>"+(text||"");
+}
+function mark(kc,r){
+  const s=kcStat[kc]=kcStat[kc]||{o:0,t:0,x:0}; s[r]++;
+}
+function done(){
+  $("next").classList.remove("hide");
+  $("next").textContent = idx===queue.length-1 ? "結果を見る →" : "次へ →";
+  $("next").onclick=()=>{ idx++; idx<queue.length? render() : result(); };
+}
+
+/* ====== 結果 ====== */
+function result(){
+  $("quiz").classList.add("hide"); $("result").classList.remove("hide");
+  const full=queue.length, pt=Math.round(score*10)/10, rate=pt/full;
+  $("sc").innerHTML=pt+' <small>/ '+full+' 点</small>';
+  const pass=rate>=0.8;
+  $("jd").className="judge "+(pass?"pass":"fail");
+  $("jd").textContent=pass?"合格ライン（80％）に到達":"あと少し。下の「次にやること」へ";
+
+  // KC別
+  let h="<tr><th>この単元で使う力</th><th class='c'>判定</th></tr>";
+  Object.keys(KC).forEach(k=>{
+    const s=kcStat[k]; if(!s) return;
+    const m = s.x>0 ? "<span class='x'>×</span>" : s.t>0 ? "<span class='t'>△</span>" : "<span class='o'>◯</span>";
+    h+="<tr><td>"+KC[k]+"</td><td class='c'>"+m+"</td></tr>";
+  });
+  $("kct").innerHTML=h;
+
+  // つまずきタグ
+  const tg=Object.entries(tagCnt).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  $("tags").innerHTML = tg.length
+    ? tg.map(([t,n])=>'<div class="tag"><span>'+t+'</span><em>'+n+' 回　→ '+(FIX[t]||"")+'</em></div>').join("")
+    : '<p class="sub" style="margin:0">目立ったつまずきの型はありませんでした。</p>';
+
+  // 次にやること
+  const weak=Object.keys(kcStat).filter(k=>kcStat[k].x>0);
+  const soso=Object.keys(kcStat).filter(k=>kcStat[k].x===0&&kcStat[k].t>0);
+  let n2="";
+  if(weak.length) n2+="<p style='margin:0 0 8px'><b>まず確認する</b><br>"+weak.map(k=>"・"+KC[k]).join("<br>")+"</p>";
+  if(soso.length) n2+="<p style='margin:0 0 8px'><b>もう一度なぞる</b><br>"+soso.map(k=>"・"+KC[k]).join("<br>")+"</p>";
+  n2+="<p style='margin:0'>"+(pass
+    ? "今日はここまでで大丈夫です。<b>3日後</b>にもう一度、同じモードで解いてみましょう。"
+    : "教科書の該当ページを読み直してから、<b>今日中にもう一度</b>解いてみましょう。")+"</p>";
+  $("next2").innerHTML=n2;
+
+  // 全問の確認
+  $("rev").innerHTML=log.map((l,i)=>{
+    const m=l.res==="o"?"<span class='mark o'>◯</span>":l.res==="t"?"<span class='mark t'>△</span>":"<span class='mark x'>×</span>";
+    return '<div class="rev"><div class="hd">'+m+'第'+(i+1)+'問</div><div class="q">'+l.q+
+      '</div><div class="a">答　<b>'+l.ans+'</b></div><div class="e">'+(l.exp||"")+'</div></div>';
+  }).join("");
+
+  send(pt, full);
+  window.scrollTo(0,0);
+}
+
+function stripTags(html){
+  const d=document.createElement("div");
+  d.innerHTML=html;
+  return (d.textContent||"").replace(/\s+/g," ").trim();
+}
+
+function send(pt,full){
+  const statusEl=$("submitStatus");
+  if(!GAS_URL){
+    if(statusEl) statusEl.textContent="※送信先が未設定のため、この結果は記録されていません";
+    return;
+  }
+  const sid=$("sid").value.trim();
+  const payload={
+    studentId:sid,
+    quizName:CODE+" "+UNIT,
+    score:pt,
+    total:full,
+    passed:(full && pt/full>=0.8)?"合格":"不合格",
+    timestamp:new Date().toISOString(),
+    missed:log.filter(l=>l.res!=="o").map(l=>stripTags(l.q))
+  };
+  try{
+    fetch(GAS_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(payload)});
+    if(statusEl) statusEl.textContent="学籍番号: "+sid+"｜記録しました";
+  }catch(err){
+    if(statusEl) statusEl.textContent="※通信エラーのため記録できませんでした";
+  }
+}
+
+/* 学籍番号の引き継ぎ：前回このブラウザで入力した番号を初期表示する */
+(function(){
+  try{
+    var saved=localStorage.getItem('quizStudentId');
+    if(saved) $("sid").value=saved;
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
