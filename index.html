@@ -161,6 +161,13 @@
     text-decoration: none;
   }
   .nav-link:hover { text-decoration: underline; }
+  /* 章の折り畳み */
+  .chapter.fold { cursor: pointer; user-select: none; display: flex; align-items: center; gap: 8px; }
+  .chapter.fold::after { content: "▾"; margin-left: auto; color: var(--muted); transition: transform .15s; }
+  .chapter.fold.closed::after { transform: rotate(-90deg); }
+  .chapter.fold .cnt { font-size: .75rem; font-weight: 400; color: var(--muted); }
+  .chapter.fold:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  ul.quiz-list.hidden { display: none; }
 </style>
 </head>
 <body>
@@ -290,6 +297,50 @@
     var until = new Date(el.dataset.until + 'T23:59:59');
     if (isNaN(until.getTime()) || Date.now() > until.getTime()) el.remove();
   });
+
+  // 章の折り畳み：見出しを押すと開閉する。開閉の状態は端末ごとに記憶する。
+  // 初めて開いたときは、NEW のある章（なければ最後の章）だけを開いておく。
+  (function () {
+    var KEY = 'quizFold';
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+    var heads = Array.prototype.slice.call(document.querySelectorAll('.chapter'));
+    var items = heads.map(function (h) {
+      var list = h.nextElementSibling;
+      while (list && !(list.tagName === 'UL' && list.classList.contains('quiz-list'))) list = list.nextElementSibling;
+      var hen = h.previousElementSibling;
+      while (hen && !hen.classList.contains('hen')) hen = hen.previousElementSibling;
+      return { h: h, list: list, id: (hen ? hen.textContent.trim() : '') + '/' + h.textContent.trim() };
+    }).filter(function (x) { return x.list; });
+    var anyNew = items.some(function (x) { return x.list.querySelector('.new-badge'); });
+    function save() {
+      var st = {};
+      items.forEach(function (x) { st[x.id] = !x.h.classList.contains('closed'); });
+      try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+    }
+    function set(x, open) {
+      x.h.classList.toggle('closed', !open);
+      x.list.classList.toggle('hidden', !open);
+      x.h.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    items.forEach(function (x, i) {
+      var n = x.list.querySelectorAll('li').length;
+      x.h.classList.add('fold');
+      x.h.setAttribute('role', 'button');
+      x.h.setAttribute('tabindex', '0');
+      x.h.insertAdjacentHTML('beforeend', '<span class="cnt">（' + n + '）</span>');
+      var open;
+      if (saved && x.id in saved) open = saved[x.id];
+      else if (anyNew) open = !!x.list.querySelector('.new-badge');
+      else open = (i === items.length - 1);
+      set(x, open);
+      function toggle() { set(x, x.h.classList.contains('closed')); save(); }
+      x.h.addEventListener('click', toggle);
+      x.h.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+      });
+    });
+  })();
 </script>
 </body>
 </html>
