@@ -112,8 +112,8 @@ ol.log{margin:0;padding-left:1.4em}ol.log li{margin:4px 0}
 {
 const PRE=[
 {lv:1,eq:'N2 + H2 -> NH3'},{lv:1,eq:'CH4 + O2 -> CO2 + H2O'},{lv:1,eq:'Mg + HCl -> MgCl2 + H2'},{lv:1,eq:'C3H8 + O2 -> CO2 + H2O'},{lv:1,eq:'C2H5OH + O2 -> CO2 + H2O'},{lv:1,eq:'Ca(OH)2 + HCl -> CaCl2 + H2O'},{lv:1,eq:'CaCO3 + HCl -> CaCl2 + H2O + CO2'},
-{lv:2,eq:'H2 + O2 -> H2O'},{lv:2,eq:'Cu + O2 -> CuO'},{lv:2,eq:'H2O2 -> H2O + O2'},{lv:2,eq:'C2H6 + O2 -> CO2 + H2O'},{lv:2,eq:'Al + O2 -> Al2O3'},{lv:2,eq:'Na + H2O -> NaOH + H2'},{lv:2,eq:'KClO3 -> KCl + O2'},
-{lv:3,eq:'Fe + O2 -> Fe2O3'},{lv:3,eq:'C4H10 + O2 -> CO2 + H2O'},{lv:3,eq:'Al + HCl -> AlCl3 + H2'},{lv:3,eq:'NH3 + O2 -> NO + H2O'},{lv:3,eq:'Fe2O3 + CO -> Fe + CO2',note:'この式は、始める物質によっては途中で決まらなくなる。どこから始めるとよいか考えよう。'},
+{lv:2,eq:'H2 + O2 -> H2O'},{lv:2,eq:'CH3OH + O2 -> CO2 + H2O'},{lv:2,eq:'Cu + O2 -> CuO'},{lv:2,eq:'H2O2 -> H2O + O2'},{lv:2,eq:'C2H6 + O2 -> CO2 + H2O'},{lv:2,eq:'Al + O2 -> Al2O3'},{lv:2,eq:'Na + H2O -> NaOH + H2'},{lv:2,eq:'KClO3 -> KCl + O2'},
+{lv:3,eq:'Fe + O2 -> Fe2O3'},{lv:3,eq:'C4H10 + O2 -> CO2 + H2O'},{lv:3,eq:'C6H12O6 + O2 -> CO2 + H2O'},{lv:3,eq:'Al + HCl -> AlCl3 + H2'},{lv:3,eq:'NH3 + O2 -> NO + H2O'},{lv:3,eq:'Fe2O3 + CO -> Fe + CO2',note:'この式は、始める物質によっては途中で決まらなくなる。どこから始めるとよいか考えよう。'},
 {lv:4,eq:'Ag^+ + Cl^- -> AgCl'},{lv:4,eq:'Ba^2+ + SO4^2- -> BaSO4'},{lv:4,eq:'Ag^+ + S^2- -> Ag2S'},{lv:4,eq:'Pb^2+ + Cl^- -> PbCl2'},{lv:4,eq:'Al^3+ + OH^- -> Al(OH)3'},{lv:4,eq:'Cu + Ag^+ -> Cu^2+ + Ag'},{lv:4,eq:'Zn + H^+ -> Zn^2+ + H2'},{lv:4,eq:'Zn + Ag^+ -> Zn^2+ + Ag'},{lv:4,eq:'Al + H^+ -> Al^3+ + H2'},{lv:4,eq:'Al + Cu^2+ -> Al^3+ + Cu'},{lv:4,eq:'Zn + Fe^3+ -> Zn^2+ + Fe'}];
 const LV={1:'基本',2:'分数が出る',3:'チャレンジ',4:'イオン反応式'};
 const NUM='①②③④⑤⑥⑦⑧⑨⑩⑪⑫';
@@ -166,9 +166,12 @@ const mk=eq=>CL[eq]===2?'<span class="mk" title="ノーミスでクリア">★</
 function load(str,note,idx){const subs=parseEq(str);const els=elsOf(subs);const good=subs.map((_,i)=>sim(subs,els,i));
   if(!good.some(Boolean))throw new Error('この反応式は、係数を1つずつ決める方法では決められません（または化学式に誤りがあります）。');
   const atoms=x=>Object.entries(x.cnt).reduce((a,[e,b])=>e==='q'?a:a+b,0);let rec=-1;good.forEach((g,i)=>{if(g&&(rec<0||atoms(subs[i])>atoms(subs[rec])))rec=i});
-  S={str,note:note||'',subs,els,good,rec,coef:subs.map(()=>null),phase:'start',pick:null,el:null,t:null,wrong:0,miss:0,log:[],msg:'',ok:false,inp:'',fin:null,hint:false,ion:els.includes('q'),qi:0};
+  S={str,note:note||'',subs,els,good,rec,coef:subs.map(()=>null),phase:'start',pick:null,el:null,t:null,wrong:0,miss:0,log:[],msg:'',ok:false,inp:'',fin:null,hint:false,ion:els.includes('q'),qi:0,steps:[],sub:0,got:[],comb:subs.some(x=>!x.side&&x.f==='O2')&&subs.some(x=>x.side&&x.f==='CO2')&&subs.some(x=>x.side&&x.f==='H2O')&&subs.some(x=>!x.side&&x.cnt.C&&x.cnt.H)};
   cur=idx;render()}
 
+function combSteps(e,t){if(!S.comb||e!=='O'||S.subs[t].f!=='O2')return[];const x=S.subs[t],o=sideSum(S.subs,S.coef,'O',1-x.side),sm=sideSum(S.subs,S.coef,'O',x.side);
+  const st=[{lab:'右辺の O の数の合計',ans:o}];if(sm.n)st.push({lab:'O₂ が受けもつ O の数',ans:sub(o,sm),sm});return st}
+const inSub=()=>S.phase==='enter'&&S.sub<S.steps.length;
 function renderPre(){const n=PRE.filter(p=>CL[p.eq]).length,m=PRE.filter(p=>CL[p.eq]===2).length;$('pre').innerHTML=`<p class="prog">クリア <b>${n}</b> / ${PRE.length}　（★ ノーミス ${m}）　<span style="opacity:.75">✓＝クリア　★＝まちがいなしでクリア</span></p>`+[1,2,3,4].map(l=>`<div class="lv"><b>${LV[l]}</b>${PRE.map((p,i)=>p.lv===l?`<button class="chip ${CL[p.eq]?'cl':''}" data-act="pre" data-i="${i}" aria-pressed="${i===cur}">${fm(p.eq.replace('->','→'))}${mk(p.eq)}</button>`:'').join('')}</div>`).join('')}
 function renderEq(){const c=S.fin||S.coef;let h='';
   S.subs.forEach((x,i)=>{if(i)h+=`<span class="op">${x.side!==S.subs[i-1].side?'→':'+'}</span>`;
@@ -179,12 +182,12 @@ function renderEq(){const c=S.fin||S.coef;let h='';
   $('note').textContent=S.note}
 function term(i,e){const x=S.subs[i],k=S.coef[i],n=e==='q'?`(${qs(x.cnt.q)})`:x.cnt[e];return i===S.t?`<span class="q">□</span>×${n}`:k?`${fH(k)}×${n}`:`?×${n}`}
 function sideLine(e,side){const ids=S.subs.map((_,i)=>i).filter(i=>S.subs[i].side===side&&S.subs[i].cnt[e]);const k=sideSum(S.subs,S.coef,e,side);
-  const Q=e==='q',v=Q?sg(k):fT(k)+' 個';if(!ids.length)return `${side?'右辺':'左辺'}の ${L(e)}：<small>電荷をもつ物質なし ＝ 0</small>`;
-  return `${side?'右辺':'左辺'}の ${L(e)}：${ids.map(i=>term(i,e)).join(' + ')}${ids.includes(S.t)?(ids.length>1?`<small>（□以外で ${v}）</small>`:''):`<small>＝ ${v}</small>`}`}
+  const Q=e==='q',v=Q?sg(k):fT(k)+' 個',hideO=inSub()&&S.sub<1&&!ids.includes(S.t),hideS=inSub()&&ids.includes(S.t);if(!ids.length)return `${side?'右辺':'左辺'}の ${L(e)}：<small>電荷をもつ物質なし ＝ 0</small>`;
+  return `${side?'右辺':'左辺'}の ${L(e)}：${ids.map(i=>term(i,e)).join(' + ')}${ids.includes(S.t)?(ids.length>1&&!hideS?`<small>（□以外で ${v}）</small>`:''):hideO?'<small>＝ ？ 個</small>':`<small>＝ ${v}</small>`}`}
 function renderTbl(){const c=S.fin||S.coef;
   $('tbl').innerHTML=`<table><thead><tr><th>${S.ion?'原子・電荷':'原子'}</th><th>左辺</th><th>右辺</th><th></th></tr></thead><tbody>${S.els.map(e=>{
     const cell=side=>{const ids=S.subs.map((_,i)=>i).filter(i=>S.subs[i].side===side&&S.subs[i].cnt[e]);
-      const ft=e==='q'?sg:fT;if(ids.every(i=>c[i]))return ft(ids.reduce((a,i)=>add(a,mul(c[i],F(S.subs[i].cnt[e]))),F(0)));return ids.map(i=>c[i]?ft(mul(c[i],F(S.subs[i].cnt[e]))):'?').join(' + ')};
+      const ft=e==='q'?sg:fT;if(inSub()&&e===S.el)return '？';if(ids.every(i=>c[i]))return ft(ids.reduce((a,i)=>add(a,mul(c[i],F(S.subs[i].cnt[e]))),F(0)));return ids.map(i=>c[i]?ft(mul(c[i],F(S.subs[i].cnt[e]))):'?').join(' + ')};
     const ok=S.subs.every((x,i)=>!x.cnt[e]||c[i])&&balanced(S.subs,c,e);
     return `<tr class="${S.el===e?'cur':''}"><td>${L(e)}</td><td>${cell(0)}</td><td>${cell(1)}</td><td>${ok?'<span class="okc">✓ そろった</span>':''}</td></tr>`}).join('')}</tbody></table>`}
 function renderLog(){$('log').innerHTML=S.log.length?`<ol class="log">${S.log.map(l=>`<li>${l}</li>`).join('')}</ol>`:'<p class="empty">ここに、決めた順番が記録されます。</p>'}
@@ -200,8 +203,13 @@ function renderPanel(){let h='';const nm=i=>`<b>${fm(S.subs[i].f)}</b>`;
     ${S.ion?'<p>イオン反応式では、<b>まず原子の数</b>をそろえる。原子の数だけでは決められなくなったら「<b>電荷</b>」を選んで、<b>電荷の総和</b>を左辺と右辺でそろえる。</p>':''}
     <div class="btns">${S.els.map(e=>`<button class="el ${e==='q'?'qe':''} ${balanced(S.subs,S.coef,e)?'done':''}" data-act="el" data-e="${e}">${L(e)}</button>`).join('')}</div>${msg()}`;
   }else if(S.phase==='enter'){const e=S.el,t=S.t,x=S.subs[t];
-    const Q=e==='q';h=`<h2><span class="step">手順②</span>${Q?'電荷の総和':e+' の数'}をそろえる</h2><p>${Q?'電荷をもつ物質':e+' を含む物質'}のうち、係数が決まっていないのは ${nm(t)} だけ。${Q?'左辺と右辺の電荷の総和が等しくなるように、':''}その係数 <span class="q"><b>□</b></span> を決めよう。分数になってもよい。</p>
-    <div class="lines"><div>${sideLine(e,0)}</div><div>${sideLine(e,1)}</div></div>${S.wrong>=2?(Q?`<div class="msg">□の部分の電荷が ${sg(solve(S.subs,S.coef,e,t).r)} になればそろう。<br><b>□ × (${qs(x.cnt.q)}) ＝ ${sg(solve(S.subs,S.coef,e,t).r)}</b>　だから　□ ＝ ${fT(solve(S.subs,S.coef,e,t).v)}</div>`:`<div class="msg">${x.side?'右辺':'左辺'}の□の部分に、足りない ${e} が ${fT(solve(S.subs,S.coef,e,t).r)} 個必要。<br><b>□ × ${x.cnt[e]} ＝ ${fT(solve(S.subs,S.coef,e,t).r)}</b>　だから　□ ＝ ${fT(solve(S.subs,S.coef,e,t).r)} ÷ ${x.cnt[e]}</div>`):msg()}${pad()}`;
+    const Q=e==='q';if(S.sub<S.steps.length){const stp=S.steps[S.sub],o=S.subs.map((_,i)=>i).filter(i=>S.subs[i].side!==x.side&&S.subs[i].cnt.O);
+    h=`<h2><span class="step">手順②</span>O の数をそろえる（燃焼）</h2><p>O₂ の係数を決める前に、まず <b>O の数</b>を数えよう。</p>
+    <div class="lines"><div>${sideLine(e,0)}</div><div>${sideLine(e,1)}</div></div>${S.got.map((g,j)=>`<div class="msg ok">${S.steps[j].lab}：<b>${fT(g)} 個</b></div>`).join('')}
+    <p style="font-size:19px;margin:14px 0 4px"><b>${stp.lab}</b>は何個？</p>${S.wrong>=2?`<div class="msg">${S.sub===0?o.map(i=>`${txt(S.subs[i].f)}：${fT(S.coef[i])} × ${S.subs[i].cnt.O} ＝ ${fT(mul(S.coef[i],F(S.subs[i].cnt.O)))} 個`).join('<br>')+'<br>これを合わせる。':`右辺の O ${fT(S.got[0])} 個のうち、有機物がもってくる O が ${fT(stp.sm)} 個。残りを O₂ が受けもつ。<br><b>${fT(S.got[0])} − ${fT(stp.sm)}</b>`}</div>`:msg()}${pad()}`;
+  }else{
+    h=`<h2><span class="step">手順②</span>${Q?'電荷の総和':e+' の数'}をそろえる</h2><p>${Q?'電荷をもつ物質':e+' を含む物質'}のうち、係数が決まっていないのは ${nm(t)} だけ。${Q?'左辺と右辺の電荷の総和が等しくなるように、':''}その係数 <span class="q"><b>□</b></span> を決めよう。分数になってもよい。</p>
+    <div class="lines"><div>${sideLine(e,0)}</div><div>${sideLine(e,1)}</div></div>${S.wrong>=2?(Q?`<div class="msg">□の部分の電荷が ${sg(solve(S.subs,S.coef,e,t).r)} になればそろう。<br><b>□ × (${qs(x.cnt.q)}) ＝ ${sg(solve(S.subs,S.coef,e,t).r)}</b>　だから　□ ＝ ${fT(solve(S.subs,S.coef,e,t).v)}</div>`:`<div class="msg">${x.side?'右辺':'左辺'}の□の部分に、足りない ${e} が ${fT(solve(S.subs,S.coef,e,t).r)} 個必要。<br><b>□ × ${x.cnt[e]} ＝ ${fT(solve(S.subs,S.coef,e,t).r)}</b>　だから　□ ＝ ${fT(solve(S.subs,S.coef,e,t).r)} ÷ ${x.cnt[e]}</div>`):msg()}${S.steps.length?`<div class="msg ok">O₂ が受けもつ O は <b>${fT(S.got[S.got.length-1])} 個</b>。O₂ 1個には O が 2 個。</div>`:''}${pad()}`;}
   }else if(S.phase==='stuck'){
     h=`<h2>ここから先が決められない</h2><div class="msg">どの${S.ion?'原子や電荷':'原子'}を選んでも、係数が決まっていない物質が2つ以上残っている。この順番では1つに決められない。<br>手順①で<b>最初に決める物質を変えて</b>やり直そう。</div>
     <p class="hint">たとえば ${S.subs.map((_,i)=>i).filter(i=>S.good[i]).map(nm).join('、')} から始めると最後まで決められる。</p><div class="btns"><button class="btn pri" data-act="reset">最初からやり直す</button></div>`;
@@ -232,8 +240,12 @@ function submit(){
     S.inp='';render();return}
   const v=parseIn(S.inp);
   if(!v){S.msg='数を入れよう（分数は 7／2 のように）。';S.ok=false;render();return}
+  if(S.phase==='enter'&&S.sub<S.steps.length){const stp=S.steps[S.sub];
+    if(eqF(v,stp.ans)){S.got.push(stp.ans);S.sub++;S.wrong=0;S.ok=true;S.msg=`正解！ ${stp.lab}は ${fT(stp.ans)} 個。`}
+    else{S.wrong++;S.miss++;S.ok=false;if(S.wrong>=3){S.got.push(stp.ans);S.sub++;S.wrong=0;S.msg=`${stp.lab}は ${fT(stp.ans)} 個。数え直して確かめておこう。`}else S.msg=`${fT(v)} 個ではない。係数 × 1個に含まれる O の数 を足し合わせよう。`}
+    S.inp='';render();return}
   if(S.phase==='enter'){const{v:ans}=solve(S.subs,S.coef,S.el,S.t);const x=S.subs[S.t];
-    if(eqF(v,ans)){S.coef[S.t]=ans;S.log.push(`${L(S.el)} に注目 → ${txt(x.f)} の係数を ${fT(ans)} にする`);S.msg=`正解！ ${txt(x.f)} の係数は ${fT(ans)}。`;S.ok=true;S.el=null;S.t=null;S.phase='pickEl';after()}
+    if(eqF(v,ans)){S.coef[S.t]=ans;S.log.push(`${L(S.el)} に注目 → ${S.steps.length?`右辺の O は ${fT(S.got[0])} 個${S.got.length>1?`、O₂ が受けもつ O は ${fT(S.got[1])} 個`:''} → `:''}${txt(x.f)} の係数を ${fT(ans)} にする`);S.msg=`正解！ ${txt(x.f)} の係数は ${fT(ans)}。`;S.ok=true;S.el=null;S.t=null;S.phase='pickEl';after()}
     else{S.wrong++;S.miss++;S.ok=false;
       if(S.wrong>=3){S.coef[S.t]=ans;S.log.push(`${L(S.el)} に注目 → ${txt(x.f)} の係数を ${fT(ans)} にする（答えを見た）`);S.msg=`答えは ${fT(ans)}。左右の ${S.el==='q'?'電荷の総和':S.el+' の数'}を数え直して確かめておこう。`;S.el=null;S.t=null;S.phase='pickEl';after()}
       else S.msg=S.el==='q'?`${fT(v)} では、左辺と右辺の電荷の総和がそろわない。上の式で、□×(${qs(x.cnt.q)}) がいくつになればよいか考えよう。`:`${fT(v)} では、左辺と右辺の ${S.el} の数がそろわない。上の式で、□×${x.cnt[S.el]} が何個になればよいか考えよう。`}
@@ -259,7 +271,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
     else if(!known.length){S.msg=`${e} は、まだ係数が決まった物質に含まれていない。係数が決まった物質の原子から選ぼう。${S.ion&&!atomGo()?'原子の数で決められないときは「電荷」を選ぼう。':''}`;S.el=null}
     else if(!unk.length)S.msg=`${e} は、もう左辺と右辺の数がそろっている。`;
     else if(unk.length>1)S.msg=`${e} を含む物質のうち、係数が決まっていないものが ${unk.length} つ（${unk.map(i=>txt(S.subs[i].f)).join('、')}）ある。□が2つ以上あると1つに決められないので、別の原子を選ぼう。${S.ion&&!atomGo()?'原子の数で決められないときは「電荷」を選ぼう。':''}`;
-    else{S.t=unk[0];S.phase='enter';S.inp='';S.wrong=0;S.msg=''}
+    else{S.t=unk[0];S.phase='enter';S.inp='';S.wrong=0;S.msg='';S.steps=combSteps(e,S.t);S.sub=0;S.got=[]}
     render()}
   else if(a==='key')key(b.dataset.k);
   else if(a==='go')submit();
