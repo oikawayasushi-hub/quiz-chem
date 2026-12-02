@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>化学反応の量的関係 ステップ練習</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1f2933;--sub:#5f6b7a;--line:#dde2e8;--acc:#2f6fdf;--ok:#1d8a4e;--ng:#c8372d;--rv:#b26b00;--soft:#eef3fd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;font-size:16px;line-height:1.6}
+header{background:#fff;border-bottom:1px solid var(--line);padding:10px 14px;position:sticky;top:0;z-index:5}
+h1{font-size:17px;margin:0 0 6px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.bar button{border:1px solid var(--line);background:#fff;border-radius:18px;padding:5px 12px;font-size:14px;cursor:pointer;color:var(--ink)}
+.bar button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar button:disabled{opacity:.45;cursor:not-allowed}
+.bar .lab{font-size:12px;color:var(--sub);align-self:center;margin-right:2px}
+main{max-width:760px;margin:0 auto;padding:12px 12px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.card h2{font-size:15px;margin:0 0 8px;color:var(--acc)}
+.prob{font-size:16.5px}
+.prob .am{display:block;font-size:13.5px;color:var(--sub);margin-top:6px}
+.flow{display:flex;gap:4px;margin:8px 0 0;font-size:12.5px;flex-wrap:wrap}
+.flow span{padding:3px 9px;border-radius:12px;background:#eef0f3;color:var(--sub)}
+.flow span.on{background:var(--acc);color:#fff}
+.flow span.fin{background:#dcefe3;color:var(--ok)}
+.eq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:20px;margin:6px 0 10px}
+.eq .f{margin-right:2px}
+input.coef,input.num{font-size:18px;padding:4px 6px;border:2px solid #b9c3cf;border-radius:6px;text-align:center}
+input.coef{width:2.6em}
+input.num{width:5.5em}
+input.num.e{width:3em;font-size:15px}
+input:disabled{background:#f1f3f5;color:#333}
+table.tally{border-collapse:collapse;font-size:14.5px;margin:4px 0 8px}
+table.tally td,table.tally th{border:1px solid var(--line);padding:3px 10px;text-align:center}
+table.tally th{background:#f3f5f8;font-weight:600}
+td.okc{color:var(--ok);font-weight:700}td.ngc{color:var(--ng);font-weight:700}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:17px}
+button.go{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:7px 16px;font-size:15px;cursor:pointer;margin-left:4px}
+button.go:disabled{background:#9fb3d6}
+.choices{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.choices button{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;font-size:16px;cursor:pointer;color:var(--ink)}
+.choices button.o{border-color:var(--ok);background:#e9f6ee}
+.choices button.x{border-color:var(--ng);background:#fbecea}
+.choices button:disabled{cursor:default}
+.q{font-weight:600;margin:4px 0}
+.part{margin:10px 0 4px;padding-top:6px;border-top:1px dashed var(--line)}
+.part:first-of-type{border-top:0;padding-top:0}
+.msg{font-size:14.5px;margin:4px 0}
+.msg.ok{color:var(--ok);font-weight:600}
+.msg.ng{color:var(--ng)}
+.msg.rv{color:var(--rv)}
+.hint{color:#555;background:#fff7e0;border-radius:6px;padding:5px 9px;margin:5px 0}
+.reveal{color:var(--ink);background:#fff3e0;border-radius:6px;padding:5px 9px;margin:5px 0}
+.pre{background:var(--soft);border-radius:6px;padding:6px 10px;font-size:15.5px}
+.note{font-size:14px;color:var(--sub)}
+.sum{font-size:15px}
+.sum li{margin:2px 0}
+button.next{background:var(--ok);color:#fff;border:0;border-radius:8px;padding:9px 20px;font-size:16px;cursor:pointer;margin-top:8px}
+button.sub{background:#fff;border:1px solid var(--acc);color:var(--acc);border-radius:8px;padding:7px 14px;font-size:15px;cursor:pointer;margin-top:6px}
+footer{max-width:760px;margin:0 auto;padding:0 12px 30px;font-size:14px;color:var(--sub)}
+footer .tg{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:2px 9px;margin:2px}
+.lock{font-size:13px;color:var(--sub);margin-top:4px}
+sub,sup{line-height:0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.3}
+.fr>span{padding:0 4px}
+.fr>span:first-child{border-bottom:1.5px solid currentColor}
+.choices button{padding:10px 12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>化学反応の量的関係 ステップ練習</h1>
+  <div class="bar" id="stages"></div>
+  <div class="bar" id="modes"></div>
+  <div class="lock" id="lockinfo"></div>
+</header>
+<main id="app"></main>
+<footer id="tags"></footer>
+<script>
+"use strict";
+/* ===== 基本データ ===== */
+const AM={H:1.0,C:12,N:14,O:16,Na:23,Mg:24,Al:27,S:32,Cl:35.5,Ca:40,Zn:65,Ag:108};
+const EL_ORDER=["H","C","N","O","Na","Mg","Al","S","Cl","Ca","Zn","Ag"];
+const NA_HTML="6.0×10<sup>23</sup>";
+function SP(f,name,atoms,kind,solName){return{f,name,atoms,kind,solName}}
+// kind: gas / solid / liquid / acid(水溶液で与える) / salt(水溶液で与える) / diss(溶けている生成物：問わない)
+const S={
+ CH4:SP("CH<sub>4</sub>","メタン",{C:1,H:4},"gas"),
+ O2:SP("O<sub>2</sub>","酸素",{O:2},"gas"),
+ CO2:SP("CO<sub>2</sub>","二酸化炭素",{C:1,O:2},"gas"),
+ H2O:SP("H<sub>2</sub>O","水",{H:2,O:1},"liquid"),
+ C3H8:SP("C<sub>3</sub>H<sub>8</sub>","プロパン",{C:3,H:8},"gas"),
+ H2:SP("H<sub>2</sub>","水素",{H:2},"gas"),
+ Mg:SP("Mg","マグネシウム",{Mg:1},"solid"),
+ MgO:SP("MgO","酸化マグネシウム",{Mg:1,O:1},"solid"),
+ CO:SP("CO","一酸化炭素",{C:1,O:1},"gas"),
+ N2:SP("N<sub>2</sub>","窒素",{N:2},"gas"),
+ NH3:SP("NH<sub>3</sub>","アンモニア",{N:1,H:3},"gas"),
+ NaHCO3:SP("NaHCO<sub>3</sub>","炭酸水素ナトリウム",{Na:1,H:1,C:1,O:3},"solid"),
+ Na2CO3:SP("Na<sub>2</sub>CO<sub>3</sub>","炭酸ナトリウム",{Na:2,C:1,O:3},"solid"),
+ C2H5OH:SP("C<sub>2</sub>H<sub>5</sub>OH","エタノール",{C:2,H:6,O:1},"liquid"),
+ Zn:SP("Zn","亜鉛",{Zn:1},"solid"),
+ HCl:SP("HCl","塩化水素",{H:1,Cl:1},"acid","塩酸"),
+ ZnCl2:SP("ZnCl<sub>2</sub>","塩化亜鉛",{Zn:1,Cl:2},"diss"),
+ MgCl2:SP("MgCl<sub>2</sub>","塩化マグネシウム",{Mg:1,Cl:2},"diss"),
+ Al:SP("Al","アルミニウム",{Al:1},"solid"),
+ AlCl3:SP("AlCl<sub>3</sub>","塩化アルミニウム",{Al:1,Cl:3},"diss"),
+ CaCO3:SP("CaCO<sub>3</sub>","炭酸カルシウム",{Ca:1,C:1,O:3},"solid"),
+ CaCl2:SP("CaCl<sub>2</sub>","塩化カルシウム",{Ca:1,Cl:2},"diss"),
+ H2SO4:SP("H<sub>2</sub>SO<sub>4</sub>","硫酸",{H:2,S:1,O:4},"acid","希硫酸"),
+ ZnSO4:SP("ZnSO<sub>4</sub>","硫酸亜鉛",{Zn:1,S:1,O:4},"diss"),
+ AgNO3:SP("AgNO<sub>3</sub>","硝酸銀",{Ag:1,N:1,O:3},"salt","硝酸銀水溶液"),
+ NaCl:SP("NaCl","塩化ナトリウム",{Na:1,Cl:1},"salt","塩化ナトリウム水溶液"),
+ AgCl:SP("AgCl","塩化銀",{Ag:1,Cl:1},"solid"),
+ NaNO3:SP("NaNO<sub>3</sub>","硝酸ナトリウム",{Na:1,N:1,O:3},"diss")
+};
+for(const k in S){let m=0;for(const e in S[k].atoms)m+=AM[e]*S[k].atoms[e];S[k].M=Math.round(m*10)/10;S[k].Md=(S[k].M<10&&Number.isInteger(S[k].M))?S[k].M.toFixed(1):String(S[k].M)}
+
+const RX=[
+ {id:"ch4",intro:"メタンを完全燃焼させた。",L:[[1,"CH4"],[2,"O2"]],R:[[1,"CO2"],[2,"H2O"]],ex:1},
+ {id:"c3h8",intro:"プロパンを完全燃焼させた。",L:[[1,"C3H8"],[5,"O2"]],R:[[3,"CO2"],[4,"H2O"]],ex:1},
+ {id:"h2o",intro:"水素を燃焼させて水をつくった。",L:[[2,"H2"],[1,"O2"]],R:[[2,"H2O"]],ex:1},
+ {id:"mgo",intro:"マグネシウムを燃焼させた。",L:[[2,"Mg"],[1,"O2"]],R:[[2,"MgO"]],ex:1},
+ {id:"co",intro:"一酸化炭素を燃焼させた。",L:[[2,"CO"],[1,"O2"]],R:[[2,"CO2"]],ex:1},
+ {id:"nh3",intro:"窒素と水素からアンモニアを合成した。",L:[[1,"N2"],[3,"H2"]],R:[[2,"NH3"]],ex:1},
+ {id:"nahco3",intro:"炭酸水素ナトリウムを加熱して分解した。",L:[[2,"NaHCO3"]],R:[[1,"Na2CO3"],[1,"H2O"],[1,"CO2"]]},
+ {id:"etoh",intro:"エタノールを完全燃焼させた。",L:[[1,"C2H5OH"],[3,"O2"]],R:[[2,"CO2"],[3,"H2O"]]},
+ {id:"znhcl",intro:"亜鉛に塩酸を加えた。",L:[[1,"Zn"],[2,"HCl"]],R:[[1,"ZnCl2"],[1,"H2"]],ex:1},
+ {id:"mghcl",intro:"マグネシウムに塩酸を加えた。",L:[[1,"Mg"],[2,"HCl"]],R:[[1,"MgCl2"],[1,"H2"]],ex:1},
+ {id:"alhcl",intro:"アルミニウムに塩酸を加えた。",L:[[2,"Al"],[6,"HCl"]],R:[[2,"AlCl3"],[3,"H2"]]},
+ {id:"caco3",intro:"炭酸カルシウムに塩酸を加えた。",L:[[1,"CaCO3"],[2,"HCl"]],R:[[1,"CaCl2"],[1,"H2O"],[1,"CO2"]],skip:["H2O"],ex:1},
+ {id:"znh2so4",intro:"亜鉛に希硫酸を加えた。",L:[[1,"Zn"],[1,"H2SO4"]],R:[[1,"ZnSO4"],[1,"H2"]],ex:1},
+ {id:"agcl",intro:"硝酸銀水溶液に塩化ナトリウム水溶液を加えると、塩化銀が沈殿した。",L:[[1,"AgNO3"],[1,"NaCl"]],R:[[1,"AgCl"],[1,"NaNO3"]],ex:1}
+];
+
+/* ===== 数値設計 ===== */
+const NPREF=[0.25,0.4,0.5,1.5,2,5];              // 生徒が計算しやすい物質量
+const NOTH=[0.1,0.2,0.3,0.6,0.75,0.8,1,1.2,2.5,3,4];
+const CLIST=[0.1,0.2,0.25,0.5,1,2];
+const UNLOCK={s1:5,s2:3};                         // 過不足を開く条件（自力で1回目正解の数）
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const pickW=()=>Math.random()<0.65?rnd(NPREF):rnd(NOTH);
+const isInt=(x)=>Math.abs(x-Math.round(x))<1e-7;
+const clean=(n)=>n>=0.05&&n<=10&&isInt(n*100);
+const approx=(a,b)=>Math.abs(a-b)<=Math.abs(b)*0.011+1e-12;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function fmtNum(v){const r=Math.round(v*100)/100;let s=String(r);if(r<10&&!s.includes("."))s+=".0";if(r<1&&(s.split(".")[1]||"").length<2)s=r.toFixed(2);return s}
+const fmtMol=n=>String(Math.round(n*1000)/1000);
+const fmtC=c=>c<1?c.toFixed(2):c.toFixed(1);
+const fmtL=v=>Number(v).toPrecision(3);
+function part(n){let m=n*6.0,e=23;while(m>=10-1e-9){m/=10;e++}while(m<1-1e-9){m*=10;e--}m=Math.round(m*100)/100;return{m,e,html:(isInt(m*10)?m.toFixed(1):String(m))+"×10<sup>"+e+"</sup>"}}
+
+function typesFor(k,stage,rx,role){
+ if(rx.skip&&rx.skip.includes(k))return[];
+ const kd=S[k].kind;
+ if(stage===3){
+  if(role==="R")return kd==="gas"?["g","L"]:kd==="solid"?["g"]:kd==="acid"||kd==="salt"?["sol"]:[];
+  return kd==="gas"?["g","L"]:kd==="solid"||kd==="liquid"?["g"]:[];
+ }
+ if(kd==="gas")return["g","L","n"];
+ if(kd==="solid"||kd==="liquid")return["g"];
+ if((kd==="acid"||kd==="salt")&&stage===2)return["sol"];
+ return[];
+}
+function makeQty(k,type,n){
+ const sp=S[k];
+ if(type==="g"){const v=n*sp.M;if(!isInt(v*100)||v>200)return null;return{v,disp:fmtNum(v)}}
+ if(type==="L"){const v=n*22.4;return{v,disp:fmtL(v)}}
+ if(type==="n"){const p=part(n);return{v:p.m*Math.pow(10,p.e),disp:p.html,p}}
+ if(type==="sol"){for(const c of shuffle(CLIST)){const V=n/c*1000;if(isInt(V)&&V>=10&&V<=500)return{c,V:Math.round(V),v:n}}return null}
+ if(type==="mol")return{v:n,disp:fmtMol(n)};
+ return null;
+}
+function makeTarget(k,type,n){
+ const sp=S[k];
+ if(type==="g"){const v=n*sp.M;if(!isInt(v*100)||v>200)return null;return{ans:v,ansDisp:fmtNum(v),unit:"g"}}
+ if(type==="L"){const v=n*22.4;return{ans:v,ansDisp:fmtL(v),unit:"L"}}
+ if(type==="n"){const p=part(n);return{ans:p.m*Math.pow(10,p.e),ansDisp:p.html,unit:"個"}}
+ if(type==="mol")return{ans:n,ansDisp:fmtMol(n),unit:"mol"};
+ if(type==="sol"){for(const c of shuffle(CLIST)){const V=n/c*1000;if(isInt(V)&&V>=10&&V<=500)return{c,ans:Math.round(V),ansDisp:String(Math.round(V)),unit:"mL"}}return null}
+}
+function allOf(rx){return[...rx.L.map(x=>({c:x[0],k:x[1],side:"L"})),...rx.R.map(x=>({c:x[0],k:x[1],side:"R"}))]}
+
+function genNormal(stage){
+ for(let t=0;t<2000;t++){
+  const rx=rnd(RX),all=allOf(rx);
+  const opts=all.map(s=>({...s,ty:typesFor(s.k,stage,rx)})).filter(s=>s.ty.length);
+  if(opts.length<2)continue;
+  const g=rnd(opts),tg=rnd(opts.filter(o=>o.k!==g.k));
+  let gt=rnd(g.ty),tt=rnd(tg.ty);
+  if(stage===1&&Math.random()<0.1)tt="mol";
+  if(stage===2&&gt!=="sol"&&tt!=="sol")continue;
+  if(stage===1&&gt==="n"&&tt==="n")continue;
+  const nG=pickW(),nT=nG*tg.c/g.c;
+  if(!clean(nT))continue;
+  const gq=makeQty(g.k,gt,nG);if(!gq)continue;
+  const tq=makeTarget(tg.k,tt,nT);if(!tq)continue;
+  const given={...g,type:gt,n:nG,q:gq},target={...tg,type:tt,n:nT,q:tq};
+  return{stage,rx,all,given,target,limItem:given};
+ }
+}
+function genExcess(){
+ for(let t=0;t<3000;t++){
+  const rx=rnd(RX.filter(r=>r.ex)),all=allOf(rx);
+  const re=all.filter(s=>s.side==="L");
+  const prods=all.filter(s=>s.side==="R"&&typesFor(s.k,3,rx,"P").length);
+  if(re.length!==2||!prods.length)continue;
+  if(!typesFor(re[0].k,3,rx,"R").length||!typesFor(re[1].k,3,rx,"R").length)continue;
+  const T=rnd(prods),tt=rnd(typesFor(T.k,3,rx,"P"));
+  const li=Math.random()<0.5?0:1,lim=re[li],oth=re[1-li];
+  const nL=pickW(),nT=nL*T.c/lim.c;if(!clean(nT))continue;
+  const need=nL*oth.c/lim.c,nO=need*rnd([1.5,2,2.5,3]);if(!clean(nO))continue;
+  const lt=rnd(typesFor(lim.k,3,rx,"R")),ot=rnd(typesFor(oth.k,3,rx,"R"));
+  const lq=makeQty(lim.k,lt,nL),oq=makeQty(oth.k,ot,nO);if(!lq||!oq)continue;
+  const tq=makeTarget(T.k,tt,nT);if(!tq)continue;
+  const L={...lim,type:lt,n:nL,q:lq},O={...oth,type:ot,n:nO,q:oq};
+  const A=li===0?L:O,B=li===0?O:L;
+  return{stage:3,rx,all,A,B,limItem:L,othItem:O,target:{...T,type:tt,n:nT,q:tq}};
+ }
+}
+
+/* ===== 文章 ===== */
+const mw=k=>["gas","liquid","acid"].includes(S[k].kind)?"分子量":"式量";
+const nm=k=>`${S[k].name} ${S[k].f}`;
+function phraseQty(it){
+ const q=it.q,k=it.k;
+ if(it.type==="g")return`${nm(k)} ${q.disp} g`;
+ if(it.type==="L")return`標準状態で ${q.disp} L の${nm(k)}`;
+ if(it.type==="n")return`${nm(k)}の分子 ${q.disp} 個`;
+ if(it.type==="sol")return`${fmtC(q.c)} mol/L の${S[k].solName} ${q.V} mL`;
+}
+function askText(T,role){
+ const q=T.q,k=T.k;
+ if(T.type==="g")return`${role}${nm(k)}は何 g か。`;
+ if(T.type==="L")return`${role}${nm(k)}の体積は、標準状態で何 L か。`;
+ if(T.type==="n")return`${role}${nm(k)}の分子は何個か。`;
+ if(T.type==="mol")return`${role}${nm(k)}は何 mol か。`;
+ if(T.type==="sol")return`${role}${fmtC(q.c)} mol/L の${S[k].solName}は何 mL か。`;
+}
+function atomicList(items){
+ const set=new Set();
+ items.forEach(it=>{if(it.type==="g")Object.keys(S[it.k].atoms).forEach(e=>set.add(e))});
+ if(!set.size)return"";
+ return"（原子量："+EL_ORDER.filter(e=>set.has(e)).map(e=>`${e}＝${e==="H"?"1.0":AM[e]}`).join("，")+"）";
+}
+function problemHTML(p){
+ if(p.stage===3){
+  const T=p.target;
+  const t=`${phraseQty(p.A)}と、${phraseQty(p.B)}を反応させた。`+askText(T,"このとき生成する");
+  return t+`<span class="am">${atomicList([p.A,p.B,T])}</span>`;
+ }
+ const G=p.given,T=p.target;
+ let gp;
+ const verb=G.side==="L"?"反応した":"生成した";
+ if(G.type==="sol")gp=`${phraseQty(G)}が反応したとき、`;
+ else gp=`${phraseQty(G)}が${verb}とき、`;
+ const role=T.side==="R"?"生成した":(G.side==="L"?"これと過不足なく反応する":"反応した");
+ return p.rx.intro+gp+askText(T,role)+`<span class="am">${atomicList([G,T])}</span>`;
+}
+function eqHTML(rx){
+ const side=a=>a.map(([c,k])=>(c===1?"":c)+S[k].f).join(" ＋ ");
+ return side(rx.L)+" → "+side(rx.R);
+}
+function unitOf(t){return{g:"g",L:"L",n:"個",mol:"mol",sol:"mL"}[t]}
+function valueOf(T,n){
+ if(T.type==="g")return n*S[T.k].M;
+ if(T.type==="L")return n*22.4;
+ if(T.type==="n")return n*6.0e23;
+ if(T.type==="mol")return n;
+ if(T.type==="sol")return n/T.q.c*1000;
+}
+function xCorrect(T){
+ const M=S[T.k].Md;
+ if(T.type==="g")return fr("X",M);
+ if(T.type==="L")return fr("X","22.4");
+ if(T.type==="n")return fr("X",NA_HTML);
+ if(T.type==="sol")return`${fmtC(T.q.c)} × `+fr("X","1000");
+ return"X";
+}
+
+/* ===== 記録 ===== */
+const KEY="ryoteki_step_v1";
+let store={s1:0,s2:0,s3:0,tags:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)store=Object.assign(store,s)}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+function addTag(t){if(!t)return;store.tags[t]=(store.tags[t]||0)+1;save();renderTags()}
+const TEACHER=/[?&]unlock=1/.test(location.search);
+const unlocked=()=>TEACHER||(store.s1>=UNLOCK.s1&&store.s2>=UNLOCK.s2);
+
+/* ===== UI 部品 ===== */
+function el(tag,attrs,html){const e=document.createElement(tag);if(attrs)for(const k in attrs){if(k==="class")e.className=attrs[k];else e.setAttribute(k,attrs[k])}if(html!=null)e.innerHTML=html;return e}
+function lock(scope){scope.querySelectorAll("input,button").forEach(x=>x.disabled=true)}
+function parseNum(s){if(s==null)return null;s=String(s).trim().replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[．。]/g,".").replace(/[－ー−]/g,"-").replace(/,/g,"");if(s===""||!/^-?\d*\.?\d+$/.test(s))return null;return parseFloat(s)}
+function attempt(st,res,scope,msg,hint,reveal,done){
+ if(res.ok){msg.className="msg ok";msg.innerHTML="◯ "+(res.msg||"正解");lock(scope);done(st.n===0?1:0.5);return}
+ st.n++;addTag(res.tag);
+ if(st.n===1){msg.className="msg ng";msg.innerHTML="× "+(res.msg||"")+(hint?`<div class="hint">ヒント：${hint}</div>`:"")+"もう一度やってみよう。"}
+ else{msg.className="msg rv";msg.innerHTML="× "+(res.msg||"")+`<div class="reveal">${reveal()}</div>`;lock(scope);done(0)}
+}
+function choiceBox(scope,opts,o){
+ const st={n:0},wrap=el("div",{class:"choices"}),msg=el("div",{class:"msg"});
+ shuffle(opts).forEach(op=>{const b=el("button",null,op.html);b.onclick=()=>{b.classList.add(op.ok?"o":"x");if(!op.ok)b.disabled=true;attempt(st,op,wrap,msg,o.hint,o.reveal,o.done)};wrap.append(b)});
+ scope.append(wrap,msg);
+}
+function inputBox(scope,html,o){
+ const row=el("div",{class:"row"},html),btn=el("button",{class:"go"},"確認"),msg=el("div",{class:"msg"});
+ row.append(btn);scope.append(row,msg);const st={n:0};
+ const go=()=>{if(btn.disabled)return;const r=o.check(row);if(r.retry){msg.className="msg";msg.textContent=r.msg;return}attempt(st,r,row,msg,o.hint,o.reveal,o.done)};
+ btn.onclick=go;row.addEventListener("keydown",e=>{if(e.key==="Enter")go()});
+ setTimeout(()=>{const i=row.querySelector("input");if(i)i.focus({preventScroll:true})},60);
+ return row;
+}
+function chain(parts,done){let worst=1;const nx=i=>{if(i>=parts.length){done(worst);return}parts[i](s=>{worst=Math.min(worst,s);nx(i+1)})};nx(0)}
+function partBox(card,q){const p=el("div",{class:"part"});if(q)p.append(el("div",{class:"q"},q));card.append(p);return p}
+
+/* ===== 状態 ===== */
+let stage=1,mode="guide",P=null;
+const app=document.getElementById("app");
+const MODES=[["guide","ガイドあり"],["half","後半だけ"],["self","自力"]];
+
+function renderNav(){
+ const sb=document.getElementById("stages");sb.innerHTML='<span class="lab">問題</span>';
+ [[1,"① 基本（g・L・個）"],[2,"② モル濃度・体積"],[3,"③ 過不足"]].forEach(([s,t])=>{
+  const b=el("button",{class:stage===s?"on":""},t);
+  if(s===3&&!unlocked())b.disabled=true;
+  b.onclick=()=>{stage=s;renderNav();newProblem()};sb.append(b);
+ });
+ const mb=document.getElementById("modes");mb.innerHTML='<span class="lab">解き方</span>';
+ MODES.forEach(([m,t])=>{const b=el("button",{class:mode===m?"on":""},t);b.onclick=()=>{mode=m;renderNav();newProblem()};mb.append(b)});
+ const li=document.getElementById("lockinfo");
+ li.innerHTML=unlocked()?`自力で1回目に正解した数　①${store.s1}　②${store.s2}　③${store.s3}`:
+  `③過不足は、「自力」で①を${UNLOCK.s1}問・②を${UNLOCK.s2}問、1回目で正解すると開きます（いま ①${Math.min(store.s1,UNLOCK.s1)}/${UNLOCK.s1}　②${Math.min(store.s2,UNLOCK.s2)}/${UNLOCK.s2}）`;
+}
+function renderTags(){
+ const f=document.getElementById("tags");const arr=Object.entries(store.tags).sort((a,b)=>b[1]-a[1]);
+ if(!arr.length){f.innerHTML="";return}
+ f.innerHTML="これまでのつまずき（多い順）：<br>"+arr.slice(0,6).map(([t,c])=>`<span class="tg">${t} ×${c}</span>`).join("")+' <button class="sub" id="rst" style="font-size:12px;padding:2px 8px">記録を消す</button>';
+ const r=document.getElementById("rst");r.onclick=()=>{if(r.dataset.c){store={s1:0,s2:0,s3:0,tags:{}};save();renderNav();renderTags()}else{r.dataset.c=1;r.textContent="もう一度押すと消えます"}};
+}
+
+/* ===== 各ステップ ===== */
+function stepCoef(card,done){
+ const sp=P.all,nL=P.rx.L.length;
+ card.append(el("p",{class:"note"},"□に係数を入れよう。係数が 1 のときも「1」と入力する。"));
+ const eq=el("div",{class:"eq"});
+ sp.forEach((s,i)=>{if(i===nL)eq.append(el("span",null,"→"));else if(i>0)eq.append(el("span",null,"＋"));eq.append(el("input",{type:"text",inputmode:"numeric",class:"coef",maxlength:"2"}),el("span",{class:"f"},S[s.k].f))});
+ card.append(eq);
+ const elems=EL_ORDER.filter(e=>sp.some(s=>S[s.k].atoms[e]));
+ const tbl=el("table",{class:"tally"});card.append(tbl);
+ const vals=()=>[...eq.querySelectorAll("input")].map(x=>{const v=parseNum(x.value);return v==null?null:v});
+ const sums=v=>elems.map(e=>{let l=0,r=0,ok=true;sp.forEach((s,i)=>{const a=S[s.k].atoms[e]||0;if(!a)return;if(v[i]==null){ok=false;return}if(i<nL)l+=a*v[i];else r+=a*v[i]});return{e,l,r,ok}});
+ const upd=()=>{const v=vals();tbl.innerHTML="<tr><th>元素</th><th>左辺の原子の数</th><th>右辺の原子の数</th><th></th></tr>"+sums(v).map(x=>`<tr><td>${x.e}</td><td>${x.ok?x.l:"?"}</td><td>${x.ok?x.r:"?"}</td><td class="${x.ok?(x.l===x.r?"okc":"ngc"):""}">${x.ok?(x.l===x.r?"◯":"×"):""}</td></tr>`).join("")};
+ eq.addEventListener("input",upd);upd();
+ const gcd=(a,b)=>b?gcd(b,a%b):a;
+ inputBox(card,"",{
+  check:()=>{const v=vals();if(v.some(x=>x==null||x<1||!isInt(x)))return{retry:true,msg:"すべての□に 1 以上の整数を入れよう。"};
+   const bad=sums(v).filter(x=>x.l!==x.r);
+   if(bad.length)return{ok:false,tag:"原子の数が合っていない",msg:`${bad.map(x=>x.e).join("・")} の原子の数が左右で合っていません。`};
+   if(v.reduce(gcd)>1)return{ok:false,tag:"最も簡単な整数比にしていない",msg:"原子の数は合っています。係数を最も簡単な整数比にしよう。"};
+   return{ok:true}},
+  hint:"原子の種類が多い物質の係数を 1 とおき、1回しか出てこない元素から合わせよう。分数になったら最後に全体を整数倍する。",
+  reveal:()=>{const ins=eq.querySelectorAll("input");sp.forEach((s,i)=>ins[i].value=s.c);upd();return"正しい反応式：<b>"+eqHTML(P.rx)+"</b>"},
+  done:s=>{lock(eq);done(s)}
+ });
+}
+function preCoef(card){card.append(el("div",{class:"pre"},eqHTML(P.rx)))}
+
+function itemLabel(it){
+ const q=it.q;
+ if(it.type==="g")return`${S[it.k].f} ${q.disp} g`;
+ if(it.type==="L")return`${S[it.k].f} ${q.disp} L（標準状態）`;
+ if(it.type==="n")return`${S[it.k].f} ${q.disp} 個`;
+ if(it.type==="sol")return`${fmtC(q.c)} mol/L の${S[it.k].solName} ${q.V} mL`;
+}
+function convExpr(it){
+ const q=it.q,M=S[it.k].Md;
+ if(it.type==="g")return fr(`${q.disp} g`,`${M} g/mol`);
+ if(it.type==="L")return fr(`${q.disp} L`,"22.4 L/mol");
+ if(it.type==="n")return fr(`${q.disp}`,`${NA_HTML} /mol`);
+ if(it.type==="sol")return`${fmtC(q.c)} mol/L × ${q.V/1000} L`;
+}
+function stepConv(card,it,done){
+ card.append(el("p",null,`<b>${itemLabel(it)}</b> を物質量〔mol〕に直す。`));
+ const RT=[["divM",fr("質量〔g〕","モル質量〔g/mol〕")],["mulM","質量〔g〕× モル質量〔g/mol〕"],["div224",fr("体積〔L〕","22.4 L/mol")],["mul224","体積〔L〕× 22.4 L/mol"],["divNA",fr("粒子の数",`${NA_HTML} /mol`)],["cV","モル濃度〔mol/L〕× 体積〔L〕"]];
+ const corr={g:"divM",L:"div224",n:"divNA",sol:"cV"}[it.type];
+ const inv={g:"mulM",L:"mul224"}[it.type];
+ const uh={g:fr("g","g/mol")+" ＝ mol",L:fr("L","L/mol")+" ＝ mol",n:fr("個","個/mol")+" ＝ mol",sol:"(mol/L) × L ＝ mol"}[it.type];
+ const sp=S[it.k],M=sp.M;
+ const parts=[];
+ parts.push(d=>{const p=partBox(card,"どの換算を使う？");
+  choiceBox(p,RT.map(([k,h])=>({html:h,ok:k===corr,tag:k===corr?null:(k===inv?"掛ける割るの逆":(k==="div224"||k==="mul224")&&it.type!=="L"?"標準状態の気体以外に22.4を使う":"換算の選び間違い"),msg:k===corr?"":"その計算では単位が mol になりません。"})),
+  {hint:`単位に注目：${uh} になる計算を選ぼう。`,reveal:()=>"正しい換算："+RT.find(r=>r[0]===corr)[1],done:d})});
+ if(it.type==="g")parts.push(d=>{const p=partBox(card,`${sp.f} のモル質量（分子量・式量）は？`);p.append(el("div",{class:"note"},"モル質量 ＝ 分子量・式量に単位 g/mol をつけたもの"));
+  inputBox(p,`${sp.f} ＝ <input class="num" inputmode="decimal"> g/mol`,{
+   check:r=>{const v=parseNum(r.querySelector("input").value);if(v==null)return{retry:true,msg:"数値を入れよう。"};return approx(v,M)?{ok:true}:{ok:false,tag:"モル質量の計算ミス",msg:"原子量の合計を見直そう。"}},
+   hint:`まず${mw(it.k)}を求める。化学式にふくまれる原子の原子量をすべて足す（右下の数字の数だけ足す）。`,
+   reveal:()=>`${sp.f} ＝ `+Object.entries(sp.atoms).map(([e,n])=>`${e==="H"?"1.0":AM[e]}×${n}`).join(" ＋ ")+` ＝ ${sp.Md}（${mw(it.k)}）<br>→ モル質量 ＝ <b>${sp.Md} g/mol</b>`,done:d})});
+ if(it.type==="sol")parts.push(d=>{const p=partBox(card,`体積 ${it.q.V} mL を L に直すと？`);
+  inputBox(p,`${it.q.V} mL ＝ <input class="num" inputmode="decimal"> L`,{
+   check:r=>{const v=parseNum(r.querySelector("input").value);if(v==null)return{retry:true,msg:"数値を入れよう。"};return approx(v,it.q.V/1000)?{ok:true}:{ok:false,tag:"mLとLの換算もれ",msg:"1 L ＝ 1000 mL です。"}},
+   hint:"mL の値を 1000 で割る。",reveal:()=>`${it.q.V} mL ＝ <b>${it.q.V/1000}</b> L`,done:d})});
+ parts.push(d=>{const p=partBox(card,"物質量を求めよう。");
+  inputBox(p,`${convExpr(it)} ＝ <input class="num" inputmode="decimal"> mol`,{
+   check:r=>{const v=parseNum(r.querySelector("input").value);if(v==null)return{retry:true,msg:"数値を入れよう。"};
+    if(approx(v,it.n))return{ok:true};
+    if(it.type==="g"&&approx(v,it.q.v*M))return{ok:false,tag:"掛ける割るの逆",msg:"掛けてしまっていませんか。"};
+    if(it.type==="L"&&approx(v,it.q.v*22.4))return{ok:false,tag:"掛ける割るの逆",msg:"掛けてしまっていませんか。"};
+    if(it.type==="sol"&&approx(v,it.q.c*it.q.V))return{ok:false,tag:"mLとLの換算もれ",msg:"体積を mL のまま使っていませんか。"};
+    if(it.type==="n"){const r2=v/it.n;if(r2>0&&isInt(Math.log10(r2)))return{ok:false,tag:"指数計算のミス",msg:"10 の何乗かを見直そう。"}}
+    return{ok:false,tag:"計算ミス",msg:""}},
+   hint:"割り算は、まず割り切れるかを確かめよう。指数は "+fr("10<sup>a</sup>","10<sup>b</sup>")+" ＝ 10<sup>a−b</sup>。",
+   reveal:()=>`${convExpr(it)} ＝ <b>${fmtMol(it.n)}</b> mol`,done:d})});
+ chain(parts,done);
+}
+function preConv(card,it){card.append(el("div",{class:"pre"},`${itemLabel(it)} → ${convExpr(it)} ＝ <b>${fmtMol(it.n)} mol</b>`))}
+
+function stepX(card,done){
+ const T=P.target,sp=S[T.k],M=sp.Md,u=unitOf(T.type);
+ if(T.type==="mol"){card.append(el("p",null,`求める ${sp.f} を X mol とおく。はじめから物質量なので、換算はいらない。`));done(1);return}
+ card.append(el("p",null,`求める ${sp.f} を <b>X ${u}</b> とおく。X を物質量〔mol〕で表すと？`));
+ let opts;
+ if(T.type==="g")opts=[[fr("X",M),1],[`X × ${M}`,"掛ける割るの逆"],[fr(M,"X"),"掛ける割るの逆"],[fr("X","22.4"),"標準状態の気体以外に22.4を使う"]];
+ if(T.type==="L")opts=[[fr("X","22.4"),1],["X × 22.4","掛ける割るの逆"],[fr("22.4","X"),"掛ける割るの逆"],[fr("X",M),"換算の選び間違い"]];
+ if(T.type==="n")opts=[[fr("X",NA_HTML),1],[`X × ${NA_HTML}`,"掛ける割るの逆"],[fr("X","22.4"),"換算の選び間違い"],[fr("X",M),"換算の選び間違い"]];
+ if(T.type==="sol"){const c=fmtC(T.q.c);opts=[[`${c} × `+fr("X","1000"),1],[`${c} × X`,"mLとLの換算もれ"],[fr("X",c),"掛ける割るの逆"],[fr("X",`1000 × ${c}`),"掛ける割るの逆"]]}
+ choiceBox(card,opts.map(([h,t])=>({html:h+" 〔mol〕",ok:t===1,tag:t===1?null:t,msg:t===1?"":"単位を追ってみよう。mol になりません。"})),
+  {hint:T.type==="sol"?"mol/L × L ＝ mol。X は mL なので L に直す。":`${u} を mol に直す計算は、②で与えられた量にしたのと同じ考え方。`,
+   reveal:()=>"正しい式："+xCorrect(T)+" 〔mol〕",done});
+}
+function preX(card){const T=P.target;card.append(el("div",{class:"pre"},`求める ${S[T.k].f} を X ${unitOf(T.type)} とおく → <b>${xCorrect(T)} 〔mol〕</b>`))}
+
+function stepJudge(card,done){
+ const A=P.A,B=P.B,need=A.n*B.c/A.c,lim=P.limItem;
+ const parts=[];
+ parts.push(d=>{const p=partBox(card,`${S[A.k].f}（${fmtMol(A.n)} mol）がすべて反応するのに必要な ${S[B.k].f} は何 mol？`);
+  inputBox(p,`必要な ${S[B.k].f} ＝ <input class="num" inputmode="decimal"> mol`,{
+   check:r=>{const v=parseNum(r.querySelector("input").value);if(v==null)return{retry:true,msg:"数値を入れよう。"};
+    if(approx(v,need))return{ok:true};
+    if(A.c!==B.c&&approx(v,A.n*A.c/B.c))return{ok:false,tag:"比例式の対応が逆",msg:"係数の比の向きを確かめよう。"};
+    if(A.c!==B.c&&approx(v,A.n))return{ok:false,tag:"係数無視",msg:"係数の比を使おう。"};
+    return{ok:false,tag:"計算ミス",msg:""}},
+   hint:`係数の比 ${A.c} : ${B.c} ＝ ${fmtMol(A.n)} : (必要な mol)`,
+   reveal:()=>`${A.c} : ${B.c} ＝ ${fmtMol(A.n)} : x より x ＝ <b>${fmtMol(need)}</b> mol`,done:d})});
+ parts.push(d=>{const p=partBox(card,`実際にある ${S[B.k].f} は ${fmtMol(B.n)} mol。不足するのはどちら？`);
+  choiceBox(p,[A,B].map(it=>({html:`${nm(it.k)}（${fmtMol(it.n)} mol）`,ok:it===lim,tag:it===lim?null:"過剰なほうで計算する",msg:it===lim?"":"そちらは反応しきれずに余ります。"})),
+   {hint:"必要な量と実際にある量をくらべよう。足りないほうが先になくなる＝不足する。",
+    reveal:()=>`不足するのは <b>${nm(lim.k)}</b>。生成量は不足するほうで決まる。`,done:d})});
+ chain(parts,s=>{card.append(el("p",{class:"note"},`→ 不足する ${S[lim.k].f}（${fmtMol(lim.n)} mol）を使って比例式を立てる。`));done(s)});
+}
+
+function answerHTML(T){
+ const u=unitOf(T.type);
+ if(T.type==="n")return`X ＝ <input class="num m" inputmode="decimal"> ×10<sup><input class="num e" inputmode="numeric"></sup> 個`;
+ return`X ＝ <input class="num" inputmode="decimal"> ${u}`;
+}
+function readAnswer(row,T){
+ if(T.type==="n"){const m=parseNum(row.querySelector(".m").value),e=parseNum(row.querySelector(".e").value);if(m==null||e==null)return null;return m*Math.pow(10,e)}
+ return parseNum(row.querySelector("input").value);
+}
+function checkAnswer(row){
+ const T=P.target,L=P.limItem,v=readAnswer(row,T);
+ if(v==null)return{retry:true,msg:"答えを入れよう。"};
+ if(approx(v,T.q.ans))return{ok:true};
+ const alts=[];
+ if(P.stage===3){const O=P.othItem;alts.push([valueOf(T,O.n*T.c/O.c),"過剰なほうで計算する","余るほうの物質量で計算していませんか。"])}
+ if(L.c!==T.c){alts.push([valueOf(T,L.n*L.c/T.c),"比例式の対応が逆","比例式の対応が逆になっていませんか。"]);alts.push([valueOf(T,L.n),"係数無視","係数の比を使いましたか。"])}
+ if(T.type==="sol"){alts.push([T.q.ans/1000,"mLとLの換算もれ","単位は mL です。"]);alts.push([T.q.ans*1000,"mLとLの換算もれ","mL と L を確かめよう。"])}
+ if(T.type==="g")alts.push([T.n/S[T.k].M,"掛ける割るの逆","mol から g へは、モル質量を掛ける。"]);
+ if(T.type==="L")alts.push([T.n/22.4,"掛ける割るの逆","mol から L へは、22.4 を掛ける。"]);
+ for(const[a,t,m]of alts)if(approx(v,a))return{ok:false,tag:t,msg:m};
+ return{ok:false,tag:"計算ミス",msg:""};
+}
+function stepProp(card,done){
+ const L=P.limItem,T=P.target,fl=S[L.k].f,ft=S[T.k].f;
+ card.append(el("p",{class:"note"},"係数の比 ＝ 物質量の比"));
+ const parts=[];
+ parts.push(d=>{const p=partBox(card,"□に係数を入れて、比例式を完成させよう。");
+  inputBox(p,`<input class="num pa" inputmode="numeric" style="width:3em"> : <input class="num pb" inputmode="numeric" style="width:3em"> ＝ ${fmtMol(L.n)} mol : ${xCorrect(T)} mol<span class="note">　（${fl} : ${ft}）</span>`,{
+   check:r=>{const a=parseNum(r.querySelector(".pa").value),b=parseNum(r.querySelector(".pb").value);
+    if(a==null||b==null)return{retry:true,msg:"2つとも入れよう。"};
+    if(approx(a*T.c,b*L.c))return{ok:true};
+    if(approx(a*L.c,b*T.c))return{ok:false,tag:"比例式の対応が逆",msg:`左右の対応が逆です。右辺は ${fl} : ${ft} の順に並んでいます。`};
+    if(a===b)return{ok:false,tag:"係数無視",msg:"化学反応式の係数を見よう。"};
+    return{ok:false,tag:"係数の読み取りミス",msg:"化学反応式の係数を見直そう。"}},
+   hint:`化学反応式の ${fl} と ${ft} の係数を、右辺と同じ順に並べる。`,
+   reveal:()=>`<b>${L.c} : ${T.c}</b> ＝ ${fmtMol(L.n)} : ${xCorrect(T)}`,done:d})});
+ parts.push(d=>{const p=partBox(card,"X を求めよう。");
+  inputBox(p,answerHTML(T),{check:checkAnswer,
+   hint:"比例式は「外側どうしの積 ＝ 内側どうしの積」。"+(T.type==="L"?"体積は 3 けたで答える。":""),
+   reveal:()=>`X ＝ <b>${T.q.ansDisp} ${unitOf(T.type)}</b>`,done:d})});
+ chain(parts,done);
+}
+
+/* ===== 進行 ===== */
+let flowEl,stepsBox;
+function flowNames(){return P.stage===3?["反応式","molに直す","不足の判断","比例式","答え"]:["反応式","molに直す","比例式","答え"]}
+function setFlow(i){[...flowEl.children].forEach((s,j)=>s.className=j<i?"fin":j===i?"on":"")}
+function stepList(){
+ if(P.stage===3)return[
+  {t:"① 化学反応式の係数を決める",f:0,run:stepCoef,pre:preCoef},
+  {t:`② ${S[P.A.k].f} を mol に直す`,f:1,run:(c,d)=>stepConv(c,P.A,d),pre:c=>preConv(c,P.A)},
+  {t:`② ${S[P.B.k].f} を mol に直す`,f:1,run:(c,d)=>stepConv(c,P.B,d),pre:c=>preConv(c,P.B)},
+  {t:"③ 不足するほうを判断する",f:2,run:stepJudge},
+  {t:"④ 求める量 X を mol で表す",f:3,run:stepX},
+  {t:"④ 係数の比から比例式を立てて解く",f:3,run:stepProp}];
+ return[
+  {t:"① 化学反応式の係数を決める",f:0,run:stepCoef,pre:preCoef},
+  {t:"② 与えられた量を mol に直す",f:1,run:(c,d)=>stepConv(c,P.given,d),pre:c=>preConv(c,P.given)},
+  {t:"② 求める量 X を mol で表す",f:1,run:stepX,pre:preX},
+  {t:"③ 係数の比から比例式を立てて解く",f:2,run:stepProp}];
+}
+function runSteps(half){
+ const list=stepList();
+ const nx=i=>{
+  if(i>=list.length){setFlow(99);finish();return}
+  const s=list[i],card=el("div",{class:"card"});card.append(el("h2",null,s.t));stepsBox.append(card);setFlow(s.f);
+  if(half&&s.pre){s.pre(card);P.res.push([s.t,null]);nx(i+1);return}
+  s.run(card,sc=>{P.res.push([s.t,sc]);lock(card);setTimeout(()=>nx(i+1),250)});
+  setTimeout(()=>card.scrollIntoView({behavior:"smooth",block:"start"}),80);
+ };
+ nx(0);
+}
+function selfFlow(){
+ const card=el("div",{class:"card"});card.append(el("h2",null,"答えを出そう（自力）"));stepsBox.append(card);
+ card.append(el("p",{class:"note"},"ノートに「反応式 → mol に直す → "+(P.stage===3?"不足の判断 → ":"")+"係数の比で比例式」の順に書いて、答えだけ入力しよう。"));
+ setFlow(0);
+ inputBox(card,answerHTML(P.target),{check:checkAnswer,
+  hint:"反応式の係数・mol への換算・比例式の向きを、順に見直そう。",
+  reveal:()=>`答え：X ＝ <b>${P.target.q.ansDisp} ${unitOf(P.target.type)}</b>`,
+  done:sc=>{
+   setFlow(99);
+   if(sc===1){store["s"+P.stage]++;save();renderNav();P.res.push(["自力で答えを出す",1]);finish();return}
+   P.res.push(["自力で答えを出す",sc]);
+   const b=el("button",{class:"sub"},"ステップに分けて確かめる");
+   b.onclick=()=>{b.remove();runSteps(false)};card.append(b);
+   const nb=el("button",{class:"next",style:"margin-left:8px"},"次の問題へ");nb.onclick=newProblem;card.append(nb);
+  }});
+}
+function finish(){
+ const card=el("div",{class:"card"});card.append(el("h2",null,"結果"));
+ const mk=s=>s==null?"（表示のみ）":s===1?"◯":s===0.5?"△（2回目で正解）":"×";
+ card.append(el("ul",{class:"sum"},P.res.map(([t,s])=>`<li>${t}：${mk(s)}</li>`).join("")));
+ const sc=P.res.filter(r=>r[1]!=null);
+ if(mode==="self"&&sc.length===1&&sc[0][1]===1)card.append(el("p",{class:"msg ok"},"自力で1回目に正解！"));
+ else if(sc.length&&sc.every(r=>r[1]===1))card.append(el("p",{class:"msg ok"},"すべて1回目で正解。慣れてきたら「後半だけ」「自力」に進もう。"));
+ const b=el("button",{class:"next"},"次の問題へ");b.onclick=newProblem;card.append(b);
+ stepsBox.append(card);setTimeout(()=>card.scrollIntoView({behavior:"smooth",block:"start"}),80);
+}
+function newProblem(){
+ if(stage===3&&!unlocked())stage=1;
+ P=stage===3?genExcess():genNormal(stage);P.res=[];
+ app.innerHTML="";
+ const pc=el("div",{class:"card"});pc.append(el("h2",null,"問題"));pc.append(el("div",{class:"prob"},problemHTML(P)));
+ flowEl=el("div",{class:"flow"},flowNames().map(n=>`<span>${n}</span>`).join(""));pc.append(flowEl);
+ app.append(pc);
+ stepsBox=el("div");app.append(stepsBox);
+ window.scrollTo(0,0);
+ if(mode==="self")selfFlow();else runSteps(mode==="half");
+}
+renderNav();renderTags();newProblem();
+</script>
+</body>
+</html>
