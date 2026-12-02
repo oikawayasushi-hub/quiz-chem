@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>化学反応式の係数</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+/* VOICE: 授業で使う、やさしく落ち着いた練習ツール
+   IDEA: 黒板に書いた反応式に、チョークで係数を1つずつ書き込んでいく
+   PICTURE: 大きな反応式と係数の□。左右の原子数の「つり合い表」
+   COLOUR/TYPE: 黒板の緑＋チョークの白、未知の□だけ朱色。Zen Maru Gothic / Noto Sans JP
+   LAYOUT: 上に黒板帯（問題選択＋反応式）、下に操作パネルとつり合い表・記録 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5ef,#121b18);--ink:light-dark(#17231e,#e6ede8);--mut:light-dark(#5b6a63,#9fb0a8);--card:light-dark(#fff,#1a2722);--line:light-dark(#dcd9cc,#2c3c35);--board:light-dark(#21513f,#0f2c22);--chalk:#f3f0e4;--acc:#e4572e;--ok:light-dark(#1f7a4d,#5cc28c);--okbg:light-dark(#e6f4ec,#173a2a);--warnbg:light-dark(#fdeee8,#3a2019)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif;margin:0;line-height:1.2}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.board{background:var(--board);color:var(--chalk);padding:clamp(18px,3vw,36px) max(4vw,16px) clamp(22px,3vw,40px)}
+.wrap{max-width:1180px;margin:0 auto}
+.back{color:var(--chalk);opacity:.8;font-size:14px;text-decoration:none;display:inline-block;margin-bottom:8px}.back:hover{opacity:1;text-decoration:underline}
+.board h1{font-size:clamp(24px,3.4vw,36px)}
+.sub{opacity:.8;margin:.3em 0 1em;font-size:15px}
+.lv{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.lv b{font-size:13px;font-weight:700;opacity:.75;width:6.5em}
+.chip{border:1px solid #f3f0e466;background:transparent;color:var(--chalk);border-radius:999px;padding:6px 12px;min-height:38px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--chalk);color:var(--board);border-color:var(--chalk)}
+details.own{margin-top:8px;font-size:15px}details.own summary{cursor:pointer;opacity:.85;min-height:32px}
+.own form{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.own input{flex:1 1 260px;font-size:16px;padding:9px 12px;border-radius:10px;border:0;background:#f3f0e4;color:#17231e}
+.own .err{color:#ffc2b0;width:100%}
+.eqbox{margin-top:clamp(16px,2.5vw,28px);border-top:2px dashed #f3f0e440;padding-top:clamp(16px,2.5vw,28px)}
+.eq{display:flex;flex-wrap:wrap;align-items:center;gap:.35em .3em;font-family:"Zen Maru Gothic",sans-serif;font-size:clamp(24px,4.4vw,40px);font-weight:700}
+.sp{display:inline-flex;align-items:center;gap:.12em}
+.op{opacity:.75;padding:0 .12em}
+.co{min-width:1.55em;height:1.55em;border:2px dashed #f3f0e4aa;border-radius:.25em;background:transparent;color:var(--chalk);font-size:.8em;font-weight:700;display:inline-grid;place-items:center;padding:0 .15em;font-family:inherit}
+.co.k{border-style:solid;border-color:#f3f0e4;background:#f3f0e41a}
+.co.t{border:2px solid var(--acc);background:var(--acc);color:#fff;animation:p 1.2s ease-in-out infinite}
+.co.pk{border-color:var(--acc);border-style:solid}
+.co.one{opacity:.4}
+.co:disabled{cursor:default}
+.start .co:not(.k){cursor:pointer}.start .co:not(.k):hover{background:#f3f0e42a}
+@keyframes p{50%{box-shadow:0 0 0 6px #e4572e55}}
+@media(prefers-reduced-motion:reduce){.co.t{animation:none}}
+sub{font-size:.6em}
+.fr{display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-size:.72em}
+.fr i{font-style:normal;padding:0 .1em}.fr i:first-child{border-bottom:2px solid currentColor}
+.final{margin-top:12px;font-size:clamp(18px,2.6vw,24px);font-family:"Zen Maru Gothic",sans-serif}
+.note{margin-top:10px;font-size:15px;opacity:.85}
+main{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,26px)}
+.card+.card{margin-top:20px}
+.card h2{font-size:20px;margin-bottom:10px}
+.step{display:inline-block;background:var(--board);color:var(--chalk);border-radius:8px;padding:1px 10px;font-size:14px;margin-right:6px;vertical-align:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{min-height:44px;padding:8px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.btn.pri{background:var(--board);color:var(--chalk);border-color:var(--board)}
+.btn.big{font-size:22px;min-width:64px}
+.el{min-width:56px;min-height:48px;border-radius:12px;border:2px solid var(--board);background:var(--card);font-size:20px;font-weight:700;font-family:"Zen Maru Gothic",sans-serif}
+.el.done{border-color:var(--line);color:var(--mut)}
+.msg{margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--warnbg);font-size:15.5px}
+.msg.ok{background:var(--okbg)}
+.lines{margin:10px 0;display:grid;gap:6px}
+.lines div{font-size:19px;font-family:"Zen Maru Gothic",sans-serif;font-weight:700}
+.lines small{font-family:"Noto Sans JP",sans-serif;font-weight:400;color:var(--mut);font-size:14px;margin-left:6px}
+.q{color:var(--acc)}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:360px;margin-top:10px}
+.pad button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:22px;font-weight:700}
+.pad .go{grid-column:span 4;background:var(--acc);color:#fff;border-color:var(--acc);font-size:18px}
+.disp{max-width:360px;min-height:56px;border:2px solid var(--acc);border-radius:12px;display:flex;align-items:center;justify-content:flex-end;padding:0 16px;font-size:28px;font-weight:700;font-family:"Zen Maru Gothic",sans-serif;margin-top:8px}
+.disp:empty::before{content:"□";color:var(--mut)}
+.hint{font-size:15px;color:var(--mut);margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center}
+th{font-size:14px;color:var(--mut);font-weight:400}
+td:first-child{font-weight:700;font-size:18px;font-family:"Zen Maru Gothic",sans-serif}
+tr.cur td{background:var(--warnbg)}
+.okc{color:var(--ok);font-weight:700;white-space:nowrap}
+ol.log{margin:0;padding-left:1.4em}ol.log li{margin:4px 0}
+.empty{color:var(--mut);font-size:15px}
+.tips{font-size:15px;color:var(--mut);margin:0;padding-left:1.2em}
+</style>
+</head>
+<body>
+<header class="board"><div class="wrap">
+  <a class="back" href="index.html">← クイズ一覧に戻る</a>
+  <h1>化学反応式の係数を決めよう</h1>
+  <p class="sub">① どこか1か所の係数を決める → ② 原子を1つ選んで左右の数をそろえる → ③ くり返して、最後に最も簡単な整数比にする</p>
+  <div id="pre"></div>
+  <details class="own"><summary>自分で反応式を入れる</summary>
+    <form id="ownf"><input id="owni" placeholder="例：C3H8 + O2 -> CO2 + H2O" autocomplete="off" spellcheck="false"><button class="chip" type="submit">この式で練習</button><div class="err" id="ownerr"></div></form>
+  </details>
+  <div class="eqbox"><div id="eq"></div><div id="final"></div><div class="note" id="note"></div></div>
+</div></header>
+<main><div class="wrap grid">
+  <div><section class="card" id="panel"></section></div>
+  <div>
+    <section class="card"><h2>原子のつり合い表</h2><div id="tbl"></div></section>
+    <section class="card"><h2>手順の記録</h2><div id="log"></div></section>
+  </div>
+</div></main>
+<script>
+{
+const PRE=[
+{lv:1,eq:'N2 + H2 -> NH3'},{lv:1,eq:'CH4 + O2 -> CO2 + H2O'},{lv:1,eq:'Mg + HCl -> MgCl2 + H2'},{lv:1,eq:'C3H8 + O2 -> CO2 + H2O'},{lv:1,eq:'C2H5OH + O2 -> CO2 + H2O'},{lv:1,eq:'Ca(OH)2 + HCl -> CaCl2 + H2O'},{lv:1,eq:'CaCO3 + HCl -> CaCl2 + H2O + CO2'},
+{lv:2,eq:'H2 + O2 -> H2O'},{lv:2,eq:'Cu + O2 -> CuO'},{lv:2,eq:'H2O2 -> H2O + O2'},{lv:2,eq:'C2H6 + O2 -> CO2 + H2O'},{lv:2,eq:'Al + O2 -> Al2O3'},{lv:2,eq:'Na + H2O -> NaOH + H2'},{lv:2,eq:'KClO3 -> KCl + O2'},
+{lv:3,eq:'Fe + O2 -> Fe2O3'},{lv:3,eq:'C4H10 + O2 -> CO2 + H2O'},{lv:3,eq:'Al + HCl -> AlCl3 + H2'},{lv:3,eq:'NH3 + O2 -> NO + H2O'},{lv:3,eq:'Fe2O3 + CO -> Fe + CO2',note:'この式は、始める物質によっては途中で決まらなくなる。どこから始めるとよいか考えよう。'}];
+const LV={1:'基本',2:'分数が出る',3:'チャレンジ'};
+const NUM='①②③④⑤⑥⑦⑧⑨⑩⑪⑫';
+const $=id=>document.getElementById(id);
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a||1};
+const F=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d);return{n:n/g,d:d/g}};
+const add=(a,b)=>F(a.n*b.d+b.n*a.d,a.d*b.d),sub=(a,b)=>F(a.n*b.d-b.n*a.d,a.d*b.d),mul=(a,b)=>F(a.n*b.n,a.d*b.d),div=(a,b)=>F(a.n*b.d,a.d*b.n);
+const eqF=(a,b)=>a.n===b.n&&a.d===b.d;
+const fT=a=>a.d===1?String(a.n):a.n+'/'+a.d;
+const fH=a=>a.d===1?String(a.n):`<span class="fr"><i>${a.n}</i><i>${a.d}</i></span>`;
+const txt=f=>f.replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]);
+const fm=f=>f.replace(/(\d+)/g,'<sub>$1</sub>');
+
+function parseFormula(s){let i=0;
+  function group(){const m={};while(i<s.length&&s[i]!==')'){let part;
+    if(s[i]==='('){i++;part=group();if(s[i]!==')')throw new Error('かっこが閉じていません：'+s);i++}
+    else{const r=/^[A-Z][a-z]?/.exec(s.slice(i));if(!r)throw new Error('化学式が読めません：'+s);part={[r[0]]:1};i+=r[0].length}
+    const d=/^\d+/.exec(s.slice(i));const k=d?+d[0]:1;if(d)i+=d[0].length;
+    for(const e in part)m[e]=(m[e]||0)+part[e]*k}
+  return m}
+  const m=group();if(i<s.length)throw new Error('化学式が読めません：'+s);return m}
+function parseEq(str){
+  const s=str.replace(/[→⟶＝=]/g,'->').replace(/＋/g,'+').replace(/\s+/g,'');
+  const sides=s.split('->');if(sides.length!==2||!sides[0]||!sides[1])throw new Error('左辺と右辺を「->」か「→」で区切ってください。');
+  const subs=[];sides.forEach((side,k)=>side.split('+').forEach(f=>{f=f.replace(/^\d+/,'');if(!f)throw new Error('「+」の前後に化学式がありません。');subs.push({f,side:k,cnt:parseFormula(f)})}));
+  const L=new Set(),R=new Set();subs.forEach(x=>Object.keys(x.cnt).forEach(e=>(x.side?R:L).add(e)));
+  const miss=[...L].filter(e=>!R.has(e)).concat([...R].filter(e=>!L.has(e)));
+  if(miss.length)throw new Error(`${miss.join('、')} が片方の辺にしかありません。化学式を確かめてください。`);
+  return subs}
+const elsOf=subs=>{const o=[];subs.forEach(x=>Object.keys(x.cnt).forEach(e=>{if(!o.includes(e))o.push(e)}));return o};
+function info(subs,coef,e){const has=subs.map((_,i)=>i).filter(i=>subs[i].cnt[e]);return{has,known:has.filter(i=>coef[i]),unk:has.filter(i=>!coef[i])}}
+function sideSum(subs,coef,e,side){let s=F(0);subs.forEach((x,i)=>{if(x.side===side&&x.cnt[e]&&coef[i])s=add(s,mul(coef[i],F(x.cnt[e])))});return s}
+function solve(subs,coef,e,t){const x=subs[t];const other=sideSum(subs,coef,e,1-x.side),same=sideSum(subs,coef,e,x.side);const r=sub(other,same);return{r,v:div(r,F(x.cnt[e]))}}
+function balanced(subs,coef,e){const{unk}=info(subs,coef,e);return!unk.length&&eqF(sideSum(subs,coef,e,0),sideSum(subs,coef,e,1))}
+function canGo(subs,coef,els){return els.some(e=>{const{known,unk}=info(subs,coef,e);return known.length&&unk.length===1})}
+function sim(subs,els,start){const c=subs.map(()=>null);c[start]=F(1);let prog=true;
+  while(prog){prog=false;for(const e of els){const{known,unk}=info(subs,c,e);if(known.length&&unk.length===1){const v=solve(subs,c,e,unk[0]).v;if(v.n<=0)return false;c[unk[0]]=v;prog=true}}}
+  return c.every(Boolean)&&els.every(e=>balanced(subs,c,e))}
+function mult(c){const L=c.reduce((a,x)=>a*x.d/gcd(a,x.d),1);const g=c.reduce((a,x)=>gcd(a,x.n*L/x.d),0);return F(L,g)}
+
+let S=null,cur=-1;
+function load(str,note,idx){const subs=parseEq(str);const els=elsOf(subs);const good=subs.map((_,i)=>sim(subs,els,i));
+  if(!good.some(Boolean))throw new Error('この反応式は、係数を1つずつ決める方法では決められません（または化学式に誤りがあります）。');
+  const atoms=x=>Object.values(x.cnt).reduce((a,b)=>a+b,0);let rec=-1;good.forEach((g,i)=>{if(g&&(rec<0||atoms(subs[i])>atoms(subs[rec])))rec=i});
+  S={str,note:note||'',subs,els,good,rec,coef:subs.map(()=>null),phase:'start',pick:null,el:null,t:null,wrong:0,miss:0,log:[],msg:'',ok:false,inp:'',fin:null,hint:false};
+  cur=idx;render()}
+
+function renderPre(){$('pre').innerHTML=[1,2,3].map(l=>`<div class="lv"><b>${LV[l]}</b>${PRE.map((p,i)=>p.lv===l?`<button class="chip" data-act="pre" data-i="${i}" aria-pressed="${i===cur}">${fm(p.eq.replace('->','→'))}</button>`:'').join('')}</div>`).join('')}
+function renderEq(){const c=S.fin||S.coef;let h='';
+  S.subs.forEach((x,i)=>{if(i)h+=`<span class="op">${x.side!==S.subs[i-1].side?'→':'+'}</span>`;
+    const k=c[i];let cls=k?'k':'';if(S.phase==='enter'&&i===S.t)cls='t';if(S.phase==='start'&&S.pick===i)cls+=' pk';if(S.fin&&k.n===1)cls+=' one';
+    h+=`<span class="sp"><button class="co ${cls}" data-act="box" data-i="${i}" ${S.phase==='start'&&!k?'':'disabled'} aria-label="${txt(x.f)}の係数">${k?fH(k):'?'}</button><span>${fm(x.f)}</span></span>`});
+  $('eq').className='eq'+(S.phase==='start'?' start':'');$('eq').innerHTML=h;
+  $('final').innerHTML=S.fin?`<div class="final">完成：${S.subs.map((x,i)=>(i?(x.side!==S.subs[i-1].side?' → ':' + '):'')+(S.fin[i].n===1?'':S.fin[i].n)+fm(x.f)).join('')}　<small style="opacity:.75;font-size:15px">（係数の 1 は書かない）</small></div>`:'';
+  $('note').textContent=S.note}
+function term(i,e){const x=S.subs[i],k=S.coef[i];return i===S.t?`<span class="q">□</span>×${x.cnt[e]}`:k?`${fH(k)}×${x.cnt[e]}`:`?×${x.cnt[e]}`}
+function sideLine(e,side){const ids=S.subs.map((_,i)=>i).filter(i=>S.subs[i].side===side&&S.subs[i].cnt[e]);const k=sideSum(S.subs,S.coef,e,side);
+  return `${side?'右辺':'左辺'}の ${e}：${ids.map(i=>term(i,e)).join(' + ')}${ids.includes(S.t)?(ids.length>1?`<small>（□以外で ${fT(k)} 個）</small>`:''):`<small>＝ ${fT(k)} 個</small>`}`}
+function renderTbl(){const c=S.fin||S.coef;
+  $('tbl').innerHTML=`<table><thead><tr><th>原子</th><th>左辺</th><th>右辺</th><th></th></tr></thead><tbody>${S.els.map(e=>{
+    const cell=side=>{const ids=S.subs.map((_,i)=>i).filter(i=>S.subs[i].side===side&&S.subs[i].cnt[e]);
+      if(ids.every(i=>c[i]))return fT(ids.reduce((a,i)=>add(a,mul(c[i],F(S.subs[i].cnt[e]))),F(0)));return ids.map(i=>c[i]?fT(mul(c[i],F(S.subs[i].cnt[e]))):'?').join(' + ')};
+    const ok=S.subs.every((x,i)=>!x.cnt[e]||c[i])&&balanced(S.subs,c,e);
+    return `<tr class="${S.el===e?'cur':''}"><td>${e}</td><td>${cell(0)}</td><td>${cell(1)}</td><td>${ok?'<span class="okc">✓ そろった</span>':''}</td></tr>`}).join('')}</tbody></table>`}
+function renderLog(){$('log').innerHTML=S.log.length?`<ol class="log">${S.log.map(l=>`<li>${l}</li>`).join('')}</ol>`:'<p class="empty">ここに、決めた順番が記録されます。</p>'}
+const pad=()=>`<div class="disp" id="disp">${S.inp}</div><div class="pad">${['7','8','9','/','4','5','6','⌫','1','2','3','0'].map(k=>`<button data-act="key" data-k="${k}">${k==='/'?'／':k}</button>`).join('')}<button class="go" data-act="go">決定</button></div><p class="hint">分数は 7／2 のように入力（7 → ／ → 2）。</p>`;
+const msg=()=>S.msg?`<div class="msg ${S.ok?'ok':''}" role="status">${S.msg}</div>`:'';
+function renderPanel(){let h='';const nm=i=>`<b>${fm(S.subs[i].f)}</b>`;
+  if(S.phase==='start'){
+    h=`<h2><span class="step">手順①</span>どこか1か所の係数を決める</h2>`;
+    if(S.pick===null)h+=`<p>反応式の中の <b>?</b> を1つタップして、その物質の係数を決めよう。</p><div class="btns"><button class="btn" data-act="hint">ヒント</button></div>${S.hint?`<div class="msg ok">原子の数が多い（複雑な）物質の係数を 1 とおくと進めやすい。この式なら ${nm(S.rec)} がおすすめ。</div>`:''}`;
+    else h+=`<p>${nm(S.pick)} の係数をいくつにする？</p><div class="btns"><button class="btn pri big" data-act="first" data-v="1">1</button><button class="btn pri big" data-act="first" data-v="2">2</button><button class="btn" data-act="unpick">選び直す</button></div>`;
+  }else if(S.phase==='pickEl'){
+    h=`<h2><span class="step">手順②</span>注目する原子を1つ選ぶ</h2><p>係数が決まった物質に含まれる原子を選ぼう。その原子の数が<b>左辺と右辺で等しく</b>なるように、まだ決まっていない物質の係数を決める。</p>
+    <div class="btns">${S.els.map(e=>`<button class="el ${balanced(S.subs,S.coef,e)?'done':''}" data-act="el" data-e="${e}">${e}</button>`).join('')}</div>${msg()}`;
+  }else if(S.phase==='enter'){const e=S.el,t=S.t,x=S.subs[t];
+    h=`<h2><span class="step">手順②</span>${e} の数をそろえる</h2><p>${e} に注目すると、係数が決まっていないのは ${nm(t)} だけ。その係数 <span class="q"><b>□</b></span> を決めよう。分数になってもよい。</p>
+    <div class="lines"><div>${sideLine(e,0)}</div><div>${sideLine(e,1)}</div></div>${S.wrong>=2?`<div class="msg">${x.side?'右辺':'左辺'}の□の部分に、足りない ${e} が ${fT(solve(S.subs,S.coef,e,t).r)} 個必要。<br><b>□ × ${x.cnt[e]} ＝ ${fT(solve(S.subs,S.coef,e,t).r)}</b>　だから　□ ＝ ${fT(solve(S.subs,S.coef,e,t).r)} ÷ ${x.cnt[e]}</div>`:msg()}${pad()}`;
+  }else if(S.phase==='stuck'){
+    h=`<h2>ここから先が決められない</h2><div class="msg">どの原子を選んでも、係数が決まっていない物質が2つ以上残っている。この順番では1つに決められない。<br>手順①で<b>最初に決める物質を変えて</b>やり直そう。</div>
+    <p class="hint">たとえば ${S.subs.map((_,i)=>i).filter(i=>S.good[i]).map(nm).join('、')} から始めると最後まで決められる。</p><div class="btns"><button class="btn pri" data-act="reset">最初からやり直す</button></div>`;
+  }else if(S.phase==='scale'){const allInt=S.coef.every(c=>c.d===1);
+    h=`<h2><span class="step">手順③</span>最も簡単な整数比にする</h2><p>すべての係数が決まった：　<b>${S.coef.map(fT).join(' ： ')}</b></p>
+    <p>${allInt?'すべて整数だけど、まだ同じ数で割れる。':'分数が残っているので、分母をはらう。'}<b>すべての係数を何倍</b>すれば、最も簡単な整数比になる？${allInt?'（1/2 倍のように分数でも入力できる）':''}</p>${msg()}${pad()}`;
+  }else{
+    h=`<h2>完成！</h2><div class="msg ok">係数は <b>${S.fin.map(fT).join(' ： ')}</b>。${S.miss?`入力のまちがい ${S.miss} 回。`:'まちがいなし！'}</div>
+    <ul class="tips"><li>係数の比は、反応する物質の<b>物質量（mol）の比</b>を表している。</li><li>係数の 1 は書かない。</li></ul>
+    <div class="btns"><button class="btn pri" data-act="next">次の問題</button><button class="btn" data-act="reset">別の物質から始めてみる</button></div>`;
+  }
+  $('panel').innerHTML=h}
+function render(){renderPre();renderEq();renderTbl();renderLog();renderPanel()}
+function after(){
+  if(S.coef.every(Boolean)){const k=mult(S.coef);if(eqF(k,F(1)))finish(S.coef,'すべて整数で、最も簡単な整数比になっている');else{S.phase='scale';S.inp=''}}
+  else if(!canGo(S.subs,S.coef,S.els))S.phase='stuck'}
+function finish(c,line){S.fin=c.map(x=>F(x.n));S.log.push(line);S.phase='done';S.msg=''}
+function parseIn(s){const m=/^(\d+)(?:\/(\d+))?$/.exec(s);if(!m||+m[1]===0||m[2]==='0'||(m[2]!==undefined&&!+m[2]))return null;return F(+m[1],m[2]?+m[2]:1)}
+function submit(){const v=parseIn(S.inp);
+  if(!v){S.msg='数を入れよう（分数は 7／2 のように）。';S.ok=false;render();return}
+  if(S.phase==='enter'){const{v:ans}=solve(S.subs,S.coef,S.el,S.t);const x=S.subs[S.t];
+    if(eqF(v,ans)){S.coef[S.t]=ans;S.log.push(`${S.el} に注目 → ${txt(x.f)} の係数を ${fT(ans)} にする`);S.msg=`正解！ ${txt(x.f)} の係数は ${fT(ans)}。`;S.ok=true;S.el=null;S.t=null;S.phase='pickEl';after()}
+    else{S.wrong++;S.miss++;S.ok=false;
+      if(S.wrong>=3){S.coef[S.t]=ans;S.log.push(`${S.el} に注目 → ${txt(x.f)} の係数を ${fT(ans)} にする（答えを見た）`);S.msg=`答えは ${fT(ans)}。左右の ${S.el} の数を数え直して確かめておこう。`;S.el=null;S.t=null;S.phase='pickEl';after()}
+      else S.msg=`${fT(v)} では、左辺と右辺の ${S.el} の数がそろわない。上の式で、□×${x.cnt[S.el]} が何個になればよいか考えよう。`}
+  }else if(S.phase==='scale'){const nc=S.coef.map(c=>mul(c,v));S.ok=false;
+    if(nc.some(c=>c.d!==1)){S.miss++;S.msg=`${fT(v)} 倍すると ${nc.map(fT).join(' ： ')} で、まだ分数が残る。分母に注目しよう。`}
+    else{const g=nc.reduce((a,c)=>gcd(a,c.n),0);
+      if(g>1){S.miss++;S.msg=`${fT(v)} 倍すると ${nc.map(fT).join(' ： ')}。整数にはなったけど、すべて ${g} で割れる。最も簡単な整数比にしよう。`}
+      else finish(nc,`全体を ${fT(v)} 倍して、最も簡単な整数比 ${nc.map(fT).join(' ： ')} にする`)}}
+  S.inp='';render()}
+function key(k){if(k==='⌫')S.inp=S.inp.slice(0,-1);else if(S.inp.length<7&&!(k==='/'&&(S.inp.includes('/')||!S.inp)))S.inp+=k;const d=$('disp');if(d)d.textContent=S.inp}
+
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='pre'){const p=PRE[+b.dataset.i];$('ownerr').textContent='';load(p.eq,p.note,+b.dataset.i)}
+  else if(a==='box'&&S.phase==='start'){S.pick=+b.dataset.i;render()}
+  else if(a==='unpick'){S.pick=null;render()}
+  else if(a==='hint'){S.hint=true;render()}
+  else if(a==='first'){const v=+b.dataset.v;S.coef[S.pick]=F(v);S.log.push(`${txt(S.subs[S.pick].f)} の係数を ${v} とする`);S.phase='pickEl';S.msg='';S.pick=null;after();render()}
+  else if(a==='el'){const e=b.dataset.e,{known,unk}=info(S.subs,S.coef,e);S.ok=false;S.el=e;
+    if(!known.length){S.msg=`${e} は、まだ係数が決まった物質に含まれていない。係数が決まった物質の原子から選ぼう。`;S.el=null}
+    else if(!unk.length)S.msg=`${e} は、もう左辺と右辺の数がそろっている。`;
+    else if(unk.length>1)S.msg=`${e} を含む物質のうち、係数が決まっていないものが ${unk.length} つ（${unk.map(i=>txt(S.subs[i].f)).join('、')}）ある。□が2つ以上あると1つに決められないので、別の原子を選ぼう。`;
+    else{S.t=unk[0];S.phase='enter';S.inp='';S.wrong=0;S.msg=''}
+    render()}
+  else if(a==='key')key(b.dataset.k);
+  else if(a==='go')submit();
+  else if(a==='reset')load(S.str,S.note,cur);
+  else if(a==='next'){const n=(cur+1)%PRE.length;load(PRE[n].eq,PRE[n].note,n)}
+});
+document.addEventListener('keydown',ev=>{if(ev.target.closest('input')||!(S.phase==='enter'||S.phase==='scale'))return;
+  if(/^[0-9]$/.test(ev.key))key(ev.key);else if(ev.key==='/')key('/');else if(ev.key==='Backspace')key('⌫');else if(ev.key==='Enter')submit();else return;ev.preventDefault()});
+$('ownf').addEventListener('submit',ev=>{ev.preventDefault();try{load($('owni').value,'',-1);$('ownerr').textContent=''}catch(err){$('ownerr').textContent=err.message}});
+load(PRE[3].eq,'',3);
+}
+</script>
+</body>
+</html>
