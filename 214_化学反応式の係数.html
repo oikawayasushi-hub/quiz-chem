@@ -27,6 +27,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .lv{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
 .lv b{font-size:13px;font-weight:700;opacity:.75;width:6.5em}
 .chip{border:1px solid #f3f0e466;background:transparent;color:var(--chalk);border-radius:999px;padding:6px 12px;min-height:38px;font-size:15px}
+.mk{margin-left:6px;color:#ffd166;font-weight:700}.chip.cl{border-color:#f3f0e4cc}
+.prog{font-size:15px;margin:0 0 6px;opacity:.9}.prog b{font-size:18px}
+.chip[aria-pressed=true] .mk{color:#b7791f}
 .chip[aria-pressed=true]{background:var(--chalk);color:var(--board);border-color:var(--chalk)}
 details.own{margin-top:8px;font-size:15px}details.own summary{cursor:pointer;opacity:.85;min-height:32px}
 .own form{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
@@ -150,13 +153,16 @@ function sim(subs,els,start){const c=subs.map(()=>null);c[start]=F(1);let prog=t
 function mult(c){const L=c.reduce((a,x)=>a*x.d/gcd(a,x.d),1);const g=c.reduce((a,x)=>gcd(a,x.n*L/x.d),0);return F(L,g)}
 
 let S=null,cur=-1;
+const KEY='keisuClear';let CL={};try{CL=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+function mark(){if(cur<0)return;const k=PRE[cur].eq,v=S.miss?1:2;if((CL[k]||0)<v){CL[k]=v;try{localStorage.setItem(KEY,JSON.stringify(CL))}catch(e){}}}
+const mk=eq=>CL[eq]===2?'<span class="mk" title="ノーミスでクリア">★</span>':CL[eq]===1?'<span class="mk" title="クリア">✓</span>':'';
 function load(str,note,idx){const subs=parseEq(str);const els=elsOf(subs);const good=subs.map((_,i)=>sim(subs,els,i));
   if(!good.some(Boolean))throw new Error('この反応式は、係数を1つずつ決める方法では決められません（または化学式に誤りがあります）。');
   const atoms=x=>Object.values(x.cnt).reduce((a,b)=>a+b,0);let rec=-1;good.forEach((g,i)=>{if(g&&(rec<0||atoms(subs[i])>atoms(subs[rec])))rec=i});
   S={str,note:note||'',subs,els,good,rec,coef:subs.map(()=>null),phase:'start',pick:null,el:null,t:null,wrong:0,miss:0,log:[],msg:'',ok:false,inp:'',fin:null,hint:false};
   cur=idx;render()}
 
-function renderPre(){$('pre').innerHTML=[1,2,3].map(l=>`<div class="lv"><b>${LV[l]}</b>${PRE.map((p,i)=>p.lv===l?`<button class="chip" data-act="pre" data-i="${i}" aria-pressed="${i===cur}">${fm(p.eq.replace('->','→'))}</button>`:'').join('')}</div>`).join('')}
+function renderPre(){const n=PRE.filter(p=>CL[p.eq]).length,m=PRE.filter(p=>CL[p.eq]===2).length;$('pre').innerHTML=`<p class="prog">クリア <b>${n}</b> / ${PRE.length}　（★ ノーミス ${m}）　<span style="opacity:.75">✓＝クリア　★＝まちがいなしでクリア</span></p>`+[1,2,3].map(l=>`<div class="lv"><b>${LV[l]}</b>${PRE.map((p,i)=>p.lv===l?`<button class="chip ${CL[p.eq]?'cl':''}" data-act="pre" data-i="${i}" aria-pressed="${i===cur}">${fm(p.eq.replace('->','→'))}${mk(p.eq)}</button>`:'').join('')}</div>`).join('')}
 function renderEq(){const c=S.fin||S.coef;let h='';
   S.subs.forEach((x,i)=>{if(i)h+=`<span class="op">${x.side!==S.subs[i-1].side?'→':'+'}</span>`;
     const k=c[i];let cls=k?'k':'';if(S.phase==='enter'&&i===S.t)cls='t';if(S.phase==='start'&&S.pick===i)cls+=' pk';if(S.fin&&k.n===1)cls+=' one';
@@ -194,7 +200,7 @@ function renderPanel(){let h='';const nm=i=>`<b>${fm(S.subs[i].f)}</b>`;
     h=`<h2><span class="step">手順③</span>最も簡単な整数比にする</h2><p>すべての係数が決まった：　<b>${S.coef.map(fT).join(' ： ')}</b></p>
     <p>${allInt?'すべて整数だけど、まだ同じ数で割れる。':'分数が残っているので、分母をはらう。'}<b>すべての係数を何倍</b>すれば、最も簡単な整数比になる？${allInt?'（1/2 倍のように分数でも入力できる）':''}</p>${msg()}${pad()}`;
   }else{
-    h=`<h2>完成！</h2><div class="msg ok">係数は <b>${S.fin.map(fT).join(' ： ')}</b>。${S.miss?`入力のまちがい ${S.miss} 回。`:'まちがいなし！'}</div>
+    h=`<h2>完成！</h2><div class="msg ok">係数は <b>${S.fin.map(fT).join(' ： ')}</b>。${S.miss?`入力のまちがい ${S.miss} 回。`:'まちがいなし！'}${cur<0?'':S.miss?'<br>✓ クリアの印がついた。まちがいなしで解くと ★ になる。':'<br>★ まちがいなしでクリア！'}</div>
     <ul class="tips"><li>係数の比は、反応する物質の<b>物質量（mol）の比</b>を表している。</li><li>係数の 1 は書かない。</li></ul>
     <div class="btns"><button class="btn pri" data-act="next">次の問題</button><button class="btn" data-act="reset">別の物質から始めてみる</button></div>`;
   }
@@ -203,7 +209,7 @@ function render(){renderPre();renderEq();renderTbl();renderLog();renderPanel()}
 function after(){
   if(S.coef.every(Boolean)){const k=mult(S.coef);if(eqF(k,F(1)))finish(S.coef,'すべて整数で、最も簡単な整数比になっている');else{S.phase='scale';S.inp=''}}
   else if(!canGo(S.subs,S.coef,S.els))S.phase='stuck'}
-function finish(c,line){S.fin=c.map(x=>F(x.n));S.log.push(line);S.phase='done';S.msg=''}
+function finish(c,line){S.fin=c.map(x=>F(x.n));S.log.push(line);S.phase='done';S.msg='';mark()}
 function parseIn(s){const m=/^(\d+)(?:\/(\d+))?$/.exec(s);if(!m||+m[1]===0||m[2]==='0'||(m[2]!==undefined&&!+m[2]))return null;return F(+m[1],m[2]?+m[2]:1)}
 function submit(){const v=parseIn(S.inp);
   if(!v){S.msg='数を入れよう（分数は 7／2 のように）。';S.ok=false;render();return}
