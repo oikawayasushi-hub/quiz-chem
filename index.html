@@ -161,6 +161,22 @@
     text-decoration: none;
   }
   .nav-link:hover { text-decoration: underline; }
+  /* 解説動画（Try IT）へのリンク：クイズ名の右に置く */
+  ul.quiz-list li { display: flex; gap: 8px; align-items: stretch; }
+  ul.quiz-list li a:first-child { flex: 1; min-width: 0; }
+  ul.quiz-list li a.video-link {
+    flex: none;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    font-size: .82rem;
+    font-weight: 700;
+    color: #dc2626;
+    white-space: nowrap;
+  }
+  ul.quiz-list li a.video-link::before { content: none; }
+  ul.quiz-list li a.video-link:hover { border-color: #dc2626; background: #fef2f2; }
+  .video-note { font-size: .78rem; color: var(--muted); text-align: center; margin: -20px 0 28px; }
   /* 章の折り畳み */
   .chapter.fold { cursor: pointer; user-select: none; display: flex; align-items: center; gap: 8px; }
   .chapter.fold::after { content: "▾"; margin-left: auto; color: var(--muted); transition: transform .15s; }
@@ -192,53 +208,55 @@
     <div class="id-msg" id="idMsg"></div>
   </div>
 
+  <p class="video-note">「▶ 解説動画」を押すと、その単元の Try IT の授業動画（YouTube）が別のタブで開きます。</p>
+
   <div class="hen">第1編　物質の構成と化学結合</div>
 
   <div class="chapter">第1章　物質の構成</div>
   <ul class="quiz-list">
-    <li><a href="物質の分離.html">111 物質の分離</a></li>
-    <li><a href="物質とその成分.html">112 物質とその成分</a></li>
-    <li><a href="周期表.html">113 元素記号と元素名</a></li>
-    <li><a href="熱運動・状態変化.html">114 熱運動・状態変化A</a></li>
-    <li><a href="熱運動・状態変化B.html">115 熱運動・状態変化B</a></li>
+    <li><a href="物質の分離.html">111 物質の分離</a><a class="video-link" href="https://www.youtube.com/watch?v=GEjtSrSaFjc&amp;list=PLiRy47VSZM60OQfK7InbuYjqw5Hvf89os" target="_blank" rel="noopener" title="Try IT 解説動画：純物質と混合物・混合物の分離">▶ 解説動画</a></li>
+    <li><a href="物質とその成分.html">112 物質とその成分</a><a class="video-link" href="https://www.youtube.com/watch?v=x7kCkTkpah8&amp;list=PLiRy47VSZM60lnNdBz4xMA4HlzUeOnEqj" target="_blank" rel="noopener" title="Try IT 解説動画：同素体・炎色反応と沈殿">▶ 解説動画</a></li>
+    <li><a href="周期表.html">113 元素記号と元素名</a><a class="video-link" href="https://www.youtube.com/watch?v=pSU0SxSUkaE&amp;list=PLiRy47VSZM60lnNdBz4xMA4HlzUeOnEqj" target="_blank" rel="noopener" title="Try IT 解説動画：元素の覚え方">▶ 解説動画</a></li>
+    <li><a href="熱運動・状態変化.html">114 熱運動・状態変化A</a><a class="video-link" href="https://www.youtube.com/watch?v=7BG9XfsTB20&amp;list=PLiRy47VSZM61N_bDpM8ITpcr6UA38MJCj" target="_blank" rel="noopener" title="Try IT 解説動画：拡散と熱運動・絶対温度・状態変化">▶ 解説動画</a></li>
+    <li><a href="熱運動・状態変化B.html">115 熱運動・状態変化B</a><a class="video-link" href="https://www.youtube.com/watch?v=7BG9XfsTB20&amp;list=PLiRy47VSZM61N_bDpM8ITpcr6UA38MJCj" target="_blank" rel="noopener" title="Try IT 解説動画：拡散と熱運動・絶対温度・状態変化">▶ 解説動画</a></li>
   </ul>
 
   <div class="chapter">第2章　物質の構成粒子</div>
   <ul class="quiz-list">
-    <li><a href="原子構造.html">121 原子構造</a></li>
-    <li><a href="電子配置クイズ.html">122 電子配置</a></li>
-    <li><a href="イオンクイズ.html">123 イオン</a></li>
-    <li><a href="周期表・周期律.html">124 周期律と周期表<span class="new-badge" data-until="2026-09-25">NEW</span></a></li>
+    <li><a href="原子構造.html">121 原子構造</a><a class="video-link" href="https://www.youtube.com/watch?v=UiEtqsfC70Y&amp;list=PLiRy47VSZM60utWchTPceosRUOaXLOc9D" target="_blank" rel="noopener" title="Try IT 解説動画：原子の構造・同位体">▶ 解説動画</a></li>
+    <li><a href="電子配置クイズ.html">122 電子配置</a><a class="video-link" href="https://www.youtube.com/watch?v=s1jIXAkYx8w&amp;list=PLiRy47VSZM63nDitSbySXortkL7O7LGIr" target="_blank" rel="noopener" title="Try IT 解説動画：電子殻と電子配置・価電子">▶ 解説動画</a></li>
+    <li><a href="イオンクイズ.html">123 イオン</a><a class="video-link" href="https://www.youtube.com/watch?v=w1lZxWBAsiU&amp;list=PLiRy47VSZM60Yrlg0FxpiSx1TCk5u_C9b" target="_blank" rel="noopener" title="Try IT 解説動画：イオンと電解質・イオン式">▶ 解説動画</a></li>
+    <li><a href="周期表・周期律.html">124 周期律と周期表<span class="new-badge" data-until="2026-09-25">NEW</span></a><a class="video-link" href="https://www.youtube.com/watch?v=48n9x3NYZtE&amp;list=PLiRy47VSZM63nDitSbySXortkL7O7LGIr" target="_blank" rel="noopener" title="Try IT 解説動画：元素の周期表">▶ 解説動画</a></li>
   </ul>
 
   <div class="chapter">第3章　粒子の結合</div>
   <ul class="quiz-list">
-    <li><a href="イオン結合、イオン結晶.html">131 イオン結合とイオン結晶<span class="new-badge" data-until="2026-09-25">NEW</span></a></li>
-    <li><a href="共有結合と分子.html">132 共有結合と分子<span class="new-badge" data-until="2026-09-25">NEW</span></a></li>
-    <li><a href="分子からなる物質と極性.html">133 分子からなる物質と極性<span class="new-badge" data-until="2026-09-25">NEW</span></a></li>
-    <li><a href="共有結合の結晶・金属結合と金属結晶.html">134 共有結合の結晶・金属結合と金属結晶</a></li>
-    <li><a href="結晶格子と単位格子.html">135 結晶格子と単位格子（発展）</a></li>
-    <li><a href="136_化学結合と結晶.html">136 化学結合と結晶</a></li>
+    <li><a href="イオン結合、イオン結晶.html">131 イオン結合とイオン結晶<span class="new-badge" data-until="2026-09-25">NEW</span></a><a class="video-link" href="https://www.youtube.com/watch?v=pw_AHnBk3rw&amp;list=PLiRy47VSZM60Yrlg0FxpiSx1TCk5u_C9b" target="_blank" rel="noopener" title="Try IT 解説動画：イオン結合・組成式の書き方">▶ 解説動画</a></li>
+    <li><a href="共有結合と分子.html">132 共有結合と分子<span class="new-badge" data-until="2026-09-25">NEW</span></a><a class="video-link" href="https://www.youtube.com/watch?v=5nmrMZfdOKI&amp;list=PLiRy47VSZM62-qczAonLyVf1odOMbyCfu" target="_blank" rel="noopener" title="Try IT 解説動画：共有結合と分子・電子式・構造式">▶ 解説動画</a></li>
+    <li><a href="分子からなる物質と極性.html">133 分子からなる物質と極性<span class="new-badge" data-until="2026-09-25">NEW</span></a><a class="video-link" href="https://www.youtube.com/watch?v=gmJYLuzY9YI&amp;list=PLiRy47VSZM60OWO8VufWz98xJQLROg65m" target="_blank" rel="noopener" title="Try IT 解説動画：電気陰性度・分子の極性">▶ 解説動画</a></li>
+    <li><a href="共有結合の結晶・金属結合と金属結晶.html">134 共有結合の結晶・金属結合と金属結晶</a><a class="video-link" href="https://www.youtube.com/watch?v=yH6AEvsfn4k&amp;list=PLiRy47VSZM60OWO8VufWz98xJQLROg65m" target="_blank" rel="noopener" title="Try IT 解説動画：金属の結晶">▶ 解説動画</a></li>
+    <li><a href="結晶格子と単位格子.html">135 結晶格子と単位格子（発展）</a><a class="video-link" href="https://www.youtube.com/watch?v=SHBLsyQvGfk&amp;list=PLiRy47VSZM60OWO8VufWz98xJQLROg65m" target="_blank" rel="noopener" title="Try IT 解説動画：金属結晶の構造">▶ 解説動画</a></li>
+    <li><a href="136_化学結合と結晶.html">136 化学結合と結晶</a><a class="video-link" href="https://www.youtube.com/watch?v=DBpShP2z5cM&amp;list=PLiRy47VSZM60OWO8VufWz98xJQLROg65m" target="_blank" rel="noopener" title="Try IT 解説動画：結合と物質の分類">▶ 解説動画</a></li>
   </ul>
 
   <div class="hen">第2編　物質の変化</div>
 
   <div class="chapter">第1章　物質量と化学反応式</div>
   <ul class="quiz-list">
-    <li><a href="211_原子量・分子量・式量_定着版.html">211 原子量・分子量・式量<span class="new-badge" data-until="2026-09-18">NEW</span></a></li>
-    <li><a href="212_物質量_定着版.html">212 物質量<span class="new-badge" data-until="2026-09-18">NEW</span></a></li>
-    <li><a href="213_溶液の濃度_定着版.html">213 溶液の濃度<span class="new-badge" data-until="2026-09-18">NEW</span></a></li>
-    <li><a href="214_化学反応式と物質量_定着版.html">214 化学反応式と物質量<span class="new-badge" data-until="2026-09-18">NEW</span></a></li>
-    <li><a href="214_化学反応式の係数.html">214 化学反応式の係数の決め方（練習）<span class="new-badge" data-until="2026-12-16">NEW</span></a></li>
-    <li><a href="214_量的関係のステップ練習.html">214 化学反応の量的関係（ステップ練習）<span class="new-badge" data-until="2026-12-16">NEW</span></a></li>
+    <li><a href="211_原子量・分子量・式量_定着版.html">211 原子量・分子量・式量<span class="new-badge" data-until="2026-09-18">NEW</span></a><a class="video-link" href="https://www.youtube.com/watch?v=as9iNHOYTvY&amp;list=PLiRy47VSZM621JYHvic4RXi7CCKEHn1Zf" target="_blank" rel="noopener" title="Try IT 解説動画：原子の相対質量・原子量・分子量と式量">▶ 解説動画</a></li>
+    <li><a href="212_物質量_定着版.html">212 物質量<span class="new-badge" data-until="2026-09-18">NEW</span></a><a class="video-link" href="https://www.youtube.com/watch?v=ZOYzaEuCv8k&amp;list=PLiRy47VSZM62Jwi1vwZ8TSN2y9raul3yv" target="_blank" rel="noopener" title="Try IT 解説動画：物質量の定義・求め方・モル質量">▶ 解説動画</a></li>
+    <li><a href="213_溶液の濃度_定着版.html">213 溶液の濃度<span class="new-badge" data-until="2026-09-18">NEW</span></a><a class="video-link" href="https://www.youtube.com/watch?v=4krTW_IP8wk&amp;list=PLiRy47VSZM62Jwi1vwZ8TSN2y9raul3yv" target="_blank" rel="noopener" title="Try IT 解説動画：モル濃度の求め方・密度とモル濃度">▶ 解説動画</a></li>
+    <li><a href="214_化学反応式と物質量_定着版.html">214 化学反応式と物質量<span class="new-badge" data-until="2026-09-18">NEW</span></a><a class="video-link" href="https://www.youtube.com/watch?v=V8Mjfn733-g&amp;list=PLiRy47VSZM62zdwNYjt5RJCaXZP1-em0Q" target="_blank" rel="noopener" title="Try IT 解説動画：化学反応式の計算">▶ 解説動画</a></li>
+    <li><a href="214_化学反応式の係数.html">214 化学反応式の係数の決め方（練習）<span class="new-badge" data-until="2026-12-16">NEW</span></a><a class="video-link" href="https://www.youtube.com/watch?v=skBSeMTfWr8&amp;list=PLiRy47VSZM62zdwNYjt5RJCaXZP1-em0Q" target="_blank" rel="noopener" title="Try IT 解説動画：化学反応式">▶ 解説動画</a></li>
+    <li><a href="214_量的関係のステップ練習.html">214 化学反応の量的関係（ステップ練習）<span class="new-badge" data-until="2026-12-16">NEW</span></a><a class="video-link" href="https://www.youtube.com/watch?v=V8Mjfn733-g&amp;list=PLiRy47VSZM62zdwNYjt5RJCaXZP1-em0Q" target="_blank" rel="noopener" title="Try IT 解説動画：化学反応式の計算">▶ 解説動画</a></li>
   </ul>
 
   <div class="chapter">第2章　酸と塩基の反応</div>
   <ul class="quiz-list">
-    <li><a href="221_酸・塩基_定着版.html">221 酸・塩基<span class="new-badge" data-until="2026-12-13">NEW</span></a></li>
-    <li><a href="222_水素イオン濃度とpH_定着版.html">222 水素イオン濃度とpH<span class="new-badge" data-until="2026-12-13">NEW</span></a></li>
-    <li><a href="223_中和反応と塩_定着版.html">223 中和反応と塩<span class="new-badge" data-until="2026-12-13">NEW</span></a></li>
-    <li><a href="224_中和滴定_定着版.html">224 中和滴定<span class="new-badge" data-until="2026-12-13">NEW</span></a></li>
+    <li><a href="221_酸・塩基_定着版.html">221 酸・塩基<span class="new-badge" data-until="2026-12-13">NEW</span></a><a class="video-link" href="https://www.youtube.com/watch?v=3VRW94dw6ho&amp;list=PLiRy47VSZM60Z93qLOF1K_9xzMlFcVQz8" target="_blank" rel="noopener" title="Try IT 解説動画：酸と塩基の性質・定義・価数・強弱">▶ 解説動画</a></li>
+    <li><a href="222_水素イオン濃度とpH_定着版.html">222 水素イオン濃度とpH<span class="new-badge" data-until="2026-12-13">NEW</span></a><a class="video-link" href="https://www.youtube.com/watch?v=McJ6JwXsxaY&amp;list=PLiRy47VSZM63lmmB7Uml6CNjE05aQTz-_" target="_blank" rel="noopener" title="Try IT 解説動画：水素イオン濃度・pHの求め方">▶ 解説動画</a></li>
+    <li><a href="223_中和反応と塩_定着版.html">223 中和反応と塩<span class="new-badge" data-until="2026-12-13">NEW</span></a><a class="video-link" href="https://www.youtube.com/watch?v=0hRO0itIWgw&amp;list=PLiRy47VSZM63lmmB7Uml6CNjE05aQTz-_" target="_blank" rel="noopener" title="Try IT 解説動画：中和反応・塩の分類・塩の水溶液">▶ 解説動画</a></li>
+    <li><a href="224_中和滴定_定着版.html">224 中和滴定<span class="new-badge" data-until="2026-12-13">NEW</span></a><a class="video-link" href="https://www.youtube.com/watch?v=lC5pF-yrwMI&amp;list=PLiRy47VSZM63lmmB7Uml6CNjE05aQTz-_" target="_blank" rel="noopener" title="Try IT 解説動画：中和滴定の実験・計算・滴定曲線">▶ 解説動画</a></li>
   </ul>
 
   <a href="取り組み状況.html" class="nav-link">📊 取り組み状況の確認はこちら</a>
