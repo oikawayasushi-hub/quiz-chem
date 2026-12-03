@@ -78,6 +78,7 @@ main{padding:clamp(20px,3vw,40px) max(4vw,16px)}
 .pad .go{grid-column:span 4;background:var(--acc);color:#fff;border-color:var(--acc);font-size:18px}
 .disp{max-width:360px;min-height:56px;border:2px solid var(--acc);border-radius:12px;display:flex;align-items:center;justify-content:flex-end;padding:0 16px;font-size:28px;font-weight:700;font-family:"Zen Maru Gothic",sans-serif;margin-top:8px}
 .disp:empty::before{content:"□";color:var(--mut)}
+.redo{margin-top:20px;padding-top:14px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.redo span{font-size:14px;color:var(--mut)}
 .hint{font-size:15px;color:var(--mut);margin-top:8px}
 table{width:100%;border-collapse:collapse;font-size:16px}
 th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center}
@@ -224,6 +225,7 @@ function renderPanel(){let h='';const nm=i=>`<b>${fm(S.subs[i].f)}</b>`;
     <ul class="tips"><li>係数の比は、反応する物質の<b>物質量（mol）の比</b>を表している。</li><li>係数の 1 は書かない。</li>${S.ion?'<li>イオン反応式では、原子の数だけでなく<b>電荷の総和</b>も左辺と右辺で等しくなる。</li>':''}</ul>
     <div class="btns"><button class="btn pri" data-act="next">次の問題</button><button class="btn" data-act="reset">別の物質から始めてみる</button></div>`;
   }
+  if(['pickEl','enter','scale'].includes(S.phase))h+=`<div class="redo"><button class="btn" data-act="reset">↺ はじめから選びなおす</button><span>最初に係数を決める物質を変えると、計算が楽になることがある。</span></div>`;
   $('panel').innerHTML=h}
 function render(){renderPre();renderEq();renderTbl();renderLog();renderPanel()}
 function after(){
