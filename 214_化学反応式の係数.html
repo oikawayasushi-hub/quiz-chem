@@ -172,7 +172,7 @@ function load(str,note,idx){const subs=parseEq(str);const els=elsOf(subs);const 
   cur=idx;render()}
 
 function combSteps(e,t){if(!S.comb||e!=='O'||S.subs[t].f!=='O2')return[];const x=S.subs[t],o=sideSum(S.subs,S.coef,'O',1-x.side),sm=sideSum(S.subs,S.coef,'O',x.side);
-  const st=[{lab:'右辺の O の数の合計',ans:o}];if(sm.n)st.push({lab:'O₂ が受けもつ O の数',ans:sub(o,sm),sm});return st}
+  return sm.n?[{lab:'O₂ が受けもつ O の数',ans:sub(o,sm),sm,o}]:[]}
 const inSub=()=>S.phase==='enter'&&S.sub<S.steps.length;
 function renderPre(){const n=PRE.filter(p=>CL[p.eq]).length,m=PRE.filter(p=>CL[p.eq]===2).length;$('pre').innerHTML=`<p class="prog">クリア <b>${n}</b> / ${PRE.length}　（★ ノーミス ${m}）　<span style="opacity:.75">✓＝クリア　★＝まちがいなしでクリア</span></p>`+[1,2,3,4].map(l=>`<div class="lv"><b>${LV[l]}</b>${PRE.map((p,i)=>p.lv===l?`<button class="chip ${CL[p.eq]?'cl':''}" data-act="pre" data-i="${i}" aria-pressed="${i===cur}">${fm(p.eq.replace('->','→'))}${mk(p.eq)}</button>`:'').join('')}</div>`).join('')}
 function renderEq(){const c=S.fin||S.coef;let h='';
@@ -184,12 +184,12 @@ function renderEq(){const c=S.fin||S.coef;let h='';
   $('note').textContent=S.note}
 function term(i,e){const x=S.subs[i],k=S.coef[i],n=e==='q'?`(${qs(x.cnt.q)})`:x.cnt[e];return i===S.t?`<span class="q">□</span>×${n}`:k?`${fH(k)}×${n}`:`?×${n}`}
 function sideLine(e,side){const ids=S.subs.map((_,i)=>i).filter(i=>S.subs[i].side===side&&S.subs[i].cnt[e]);const k=sideSum(S.subs,S.coef,e,side);
-  const Q=e==='q',v=Q?sg(k):fT(k)+' 個',hideO=inSub()&&S.sub<1&&!ids.includes(S.t),hideS=inSub()&&ids.includes(S.t);if(!ids.length)return `${side?'右辺':'左辺'}の ${L(e)}：<small>電荷をもつ物質なし ＝ 0</small>`;
-  return `${side?'右辺':'左辺'}の ${L(e)}：${ids.map(i=>term(i,e)).join(' + ')}${ids.includes(S.t)?(ids.length>1&&!hideS?`<small>（□以外で ${v}）</small>`:''):hideO?'<small>＝ ？ 個</small>':`<small>＝ ${v}</small>`}`}
+  const Q=e==='q',v=Q?sg(k):fT(k)+' 個',hideS=inSub()&&ids.includes(S.t);if(!ids.length)return `${side?'右辺':'左辺'}の ${L(e)}：<small>電荷をもつ物質なし ＝ 0</small>`;
+  return `${side?'右辺':'左辺'}の ${L(e)}：${ids.map(i=>term(i,e)).join(' + ')}${ids.includes(S.t)?(ids.length>1&&!hideS?`<small>（□以外で ${v}）</small>`:''):`<small>＝ ${v}</small>`}`}
 function renderTbl(){const c=S.fin||S.coef;
   $('tbl').innerHTML=`<table><thead><tr><th>${S.ion?'原子・電荷':'原子'}</th><th>左辺</th><th>右辺</th><th></th></tr></thead><tbody>${S.els.map(e=>{
     const cell=side=>{const ids=S.subs.map((_,i)=>i).filter(i=>S.subs[i].side===side&&S.subs[i].cnt[e]);
-      const ft=e==='q'?sg:fT;if(inSub()&&e===S.el)return '？';if(ids.every(i=>c[i]))return ft(ids.reduce((a,i)=>add(a,mul(c[i],F(S.subs[i].cnt[e]))),F(0)));return ids.map(i=>c[i]?ft(mul(c[i],F(S.subs[i].cnt[e]))):'?').join(' + ')};
+      const ft=e==='q'?sg:fT;if(ids.every(i=>c[i]))return ft(ids.reduce((a,i)=>add(a,mul(c[i],F(S.subs[i].cnt[e]))),F(0)));return ids.map(i=>c[i]?ft(mul(c[i],F(S.subs[i].cnt[e]))):'?').join(' + ')};
     const ok=S.subs.every((x,i)=>!x.cnt[e]||c[i])&&balanced(S.subs,c,e);
     return `<tr class="${S.el===e?'cur':''}"><td>${L(e)}</td><td>${cell(0)}</td><td>${cell(1)}</td><td>${ok?'<span class="okc">✓ そろった</span>':''}</td></tr>`}).join('')}</tbody></table>`}
 function renderLog(){$('log').innerHTML=S.log.length?`<ol class="log">${S.log.map(l=>`<li>${l}</li>`).join('')}</ol>`:'<p class="empty">ここに、決めた順番が記録されます。</p>'}
@@ -206,9 +206,9 @@ function renderPanel(){let h='';const nm=i=>`<b>${fm(S.subs[i].f)}</b>`;
     <div class="btns">${S.els.map(e=>`<button class="el ${e==='q'?'qe':''} ${balanced(S.subs,S.coef,e)?'done':''}" data-act="el" data-e="${e}">${L(e)}</button>`).join('')}</div>${msg()}`;
   }else if(S.phase==='enter'){const e=S.el,t=S.t,x=S.subs[t];
     const Q=e==='q';if(S.sub<S.steps.length){const stp=S.steps[S.sub],o=S.subs.map((_,i)=>i).filter(i=>S.subs[i].side!==x.side&&S.subs[i].cnt.O);
-    h=`<h2><span class="step">手順②</span>O の数をそろえる（燃焼）</h2><p>O₂ の係数を決める前に、まず <b>O の数</b>を数えよう。</p>
+    h=`<h2><span class="step">手順②</span>O の数をそろえる（燃焼）</h2><p>O₂ の係数を決める前に、<b>O₂ が受けもつ O の数</b>を考えよう。右辺の O のうち、有機物がもってくる O の分は O₂ が受けもたなくてよい。</p>
     <div class="lines"><div>${sideLine(e,0)}</div><div>${sideLine(e,1)}</div></div>${S.got.map((g,j)=>`<div class="msg ok">${S.steps[j].lab}：<b>${fT(g)} 個</b></div>`).join('')}
-    <p style="font-size:19px;margin:14px 0 4px"><b>${stp.lab}</b>は何個？</p>${S.wrong>=2?`<div class="msg">${S.sub===0?o.map(i=>`${txt(S.subs[i].f)}：${fT(S.coef[i])} × ${S.subs[i].cnt.O} ＝ ${fT(mul(S.coef[i],F(S.subs[i].cnt.O)))} 個`).join('<br>')+'<br>これを合わせる。':`右辺の O ${fT(S.got[0])} 個のうち、有機物がもってくる O が ${fT(stp.sm)} 個。残りを O₂ が受けもつ。<br><b>${fT(S.got[0])} − ${fT(stp.sm)}</b>`}</div>`:msg()}${pad()}`;
+    <p style="font-size:19px;margin:14px 0 4px"><b>${stp.lab}</b>は何個？</p>${S.wrong>=2?`<div class="msg">右辺の O ${fT(stp.o)} 個のうち、有機物がもってくる O が ${fT(stp.sm)} 個。残りを O₂ が受けもつ。<br><b>${fT(stp.o)} − ${fT(stp.sm)}</b></div>`:msg()}${pad()}`;
   }else{
     h=`<h2><span class="step">手順②</span>${Q?'電荷の総和':e+' の数'}をそろえる</h2><p>${Q?'電荷をもつ物質':e+' を含む物質'}のうち、係数が決まっていないのは ${nm(t)} だけ。${Q?'左辺と右辺の電荷の総和が等しくなるように、':''}その係数 <span class="q"><b>□</b></span> を決めよう。分数になってもよい。</p>
     <div class="lines"><div>${sideLine(e,0)}</div><div>${sideLine(e,1)}</div></div>${S.wrong>=2?(Q?`<div class="msg">□の部分の電荷が ${sg(solve(S.subs,S.coef,e,t).r)} になればそろう。<br><b>□ × (${qs(x.cnt.q)}) ＝ ${sg(solve(S.subs,S.coef,e,t).r)}</b>　だから　□ ＝ ${fT(solve(S.subs,S.coef,e,t).v)}</div>`:`<div class="msg">${x.side?'右辺':'左辺'}の□の部分に、足りない ${e} が ${fT(solve(S.subs,S.coef,e,t).r)} 個必要。<br><b>□ × ${x.cnt[e]} ＝ ${fT(solve(S.subs,S.coef,e,t).r)}</b>　だから　□ ＝ ${fT(solve(S.subs,S.coef,e,t).r)} ÷ ${x.cnt[e]}</div>`):msg()}${S.steps.length?`<div class="msg ok">O₂ が受けもつ O は <b>${fT(S.got[S.got.length-1])} 個</b>。O₂ 1個には O が 2 個。</div>`:''}${pad()}`;}
@@ -251,7 +251,7 @@ function submit(){
     else{S.wrong++;S.miss++;S.ok=false;if(S.wrong>=3){S.got.push(stp.ans);S.sub++;S.wrong=0;S.msg=`${stp.lab}は ${fT(stp.ans)} 個。数え直して確かめておこう。`}else S.msg=`${fT(v)} 個ではない。係数 × 1個に含まれる O の数 を足し合わせよう。`}
     S.inp='';render();return}
   if(S.phase==='enter'){const{v:ans}=solve(S.subs,S.coef,S.el,S.t);const x=S.subs[S.t];
-    if(eqF(v,ans)){S.coef[S.t]=ans;S.log.push(`${L(S.el)} に注目 → ${S.steps.length?`右辺の O は ${fT(S.got[0])} 個${S.got.length>1?`、O₂ が受けもつ O は ${fT(S.got[1])} 個`:''} → `:''}${txt(x.f)} の係数を ${fT(ans)} にする`);S.msg=`正解！ ${txt(x.f)} の係数は ${fT(ans)}。`;S.ok=true;S.el=null;S.t=null;S.phase='pickEl';after()}
+    if(eqF(v,ans)){S.coef[S.t]=ans;S.log.push(`${L(S.el)} に注目 → ${S.steps.length?`O₂ が受けもつ O は ${fT(S.got[0])} 個 → `:''}${txt(x.f)} の係数を ${fT(ans)} にする`);S.msg=`正解！ ${txt(x.f)} の係数は ${fT(ans)}。`;S.ok=true;S.el=null;S.t=null;S.phase='pickEl';after()}
     else{S.wrong++;S.miss++;S.ok=false;
       if(S.wrong>=3){S.coef[S.t]=ans;S.log.push(`${L(S.el)} に注目 → ${txt(x.f)} の係数を ${fT(ans)} にする（答えを見た）`);S.msg=`答えは ${fT(ans)}。左右の ${S.el==='q'?'電荷の総和':S.el+' の数'}を数え直して確かめておこう。`;S.el=null;S.t=null;S.phase='pickEl';after()}
       else S.msg=S.el==='q'?`${fT(v)} では、左辺と右辺の電荷の総和がそろわない。上の式で、□×(${qs(x.cnt.q)}) がいくつになればよいか考えよう。`:`${fT(v)} では、左辺と右辺の ${S.el} の数がそろわない。上の式で、□×${x.cnt[S.el]} が何個になればよいか考えよう。`}
