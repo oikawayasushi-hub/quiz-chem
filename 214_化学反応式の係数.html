@@ -72,6 +72,7 @@ main{padding:clamp(20px,3vw,40px) max(4vw,16px)}
 .lines div{font-size:19px;font-family:"Zen Maru Gothic",sans-serif;font-weight:700}
 .lines small{font-family:"Noto Sans JP",sans-serif;font-weight:400;color:var(--mut);font-size:14px;margin-left:6px}
 .q{color:var(--acc)}
+.inrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}.ans{width:180px;height:56px;font-size:26px;font-weight:700;text-align:center;border:2px solid var(--acc);border-radius:12px;background:var(--card);color:var(--ink);font-family:"Zen Maru Gothic",sans-serif}.ans::placeholder{font-size:16px;font-weight:400;color:var(--mut)}.gobtn{min-height:56px;padding:8px 26px;font-size:18px}
 .pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:360px;margin-top:10px}
 .pad button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:22px;font-weight:700}
 .pad .go.g3{grid-column:span 3}.el.qe{min-width:84px;border-style:dashed;font-size:18px}
@@ -192,7 +193,7 @@ function renderTbl(){const c=S.fin||S.coef;
     const ok=S.subs.every((x,i)=>!x.cnt[e]||c[i])&&balanced(S.subs,c,e);
     return `<tr class="${S.el===e?'cur':''}"><td>${L(e)}</td><td>${cell(0)}</td><td>${cell(1)}</td><td>${ok?'<span class="okc">✓ そろった</span>':''}</td></tr>`}).join('')}</tbody></table>`}
 function renderLog(){$('log').innerHTML=S.log.length?`<ol class="log">${S.log.map(l=>`<li>${l}</li>`).join('')}</ol>`:'<p class="empty">ここに、決めた順番が記録されます。</p>'}
-const pad=(neg)=>`<div class="disp" id="disp">${S.inp}</div><div class="pad">${['7','8','9','/','4','5','6','⌫','1','2','3','0'].concat(neg?['−']:[]).map(k=>`<button data-act="key" data-k="${k}">${k==='/'?'／':k}</button>`).join('')}<button class="go${neg?' g3':''}" data-act="go">決定</button></div><p class="hint">${neg?'マイナスは最初に − を押す。電荷の総和が 0 なら 0 を入力。':'分数は 7／2 のように入力（7 → ／ → 2）。'}</p>`;
+const pad=(neg)=>`<div class="inrow"><input id="ans" class="ans" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="答え" placeholder="${neg?'例：-2、0':'例：3、7/2'}"><button class="btn pri gobtn" data-act="go">決定</button></div><p class="hint">${neg?'マイナスは -2 のように書く。電荷の総和が 0 なら 0。':'分数は 7/2 のように「/」で書く。'}全角（日本語入力のまま）でもよい。Enter でも決定できる。</p>`;
 const msg=()=>S.msg?`<div class="msg ${S.ok?'ok':''}" role="status">${S.msg}</div>`:'';
 function renderPanel(){let h='';const nm=i=>`<b>${fm(S.subs[i].f)}</b>`;
   if(S.phase==='start'){
@@ -227,21 +228,24 @@ function renderPanel(){let h='';const nm=i=>`<b>${fm(S.subs[i].f)}</b>`;
   }
   if(['pickEl','enter','scale'].includes(S.phase))h+=`<div class="redo"><button class="btn" data-act="reset">↺ はじめから選びなおす</button><span>最初に係数を決める物質を変えると、計算が楽になることがある。</span></div>`;
   $('panel').innerHTML=h}
-function render(){renderPre();renderEq();renderTbl();renderLog();renderPanel()}
+function render(){renderPre();renderEq();renderTbl();renderLog();renderPanel();const x=$('ans');if(x)try{x.focus({preventScroll:true})}catch(e){}}
 function after(){
   if(S.coef.every(Boolean)){const k=mult(S.coef);if(eqF(k,F(1)))finish(S.coef,'すべて整数で、最も簡単な整数比になっている');else{S.phase='scale';S.inp=''}}
   else if(!canGo(S.subs,S.coef,S.els))S.phase='stuck'}
 function finish(c,line){S.fin=c.map(x=>F(x.n));S.log.push(line);S.msg='';if(S.ion){S.phase='qcheck';S.qi=0;S.wrong=0;S.inp=''}else{S.phase='done';mark()}}
-function parseIn(s){const m=/^(\d+)(?:\/(\d+))?$/.exec(s);if(!m||+m[1]===0||m[2]==='0'||(m[2]!==undefined&&!+m[2]))return null;return F(+m[1],m[2]?+m[2]:1)}
+function norm(s){return (s||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[／÷⁄]/g,'/').replace(/[－−ー‐―–—﹣]/g,'-').replace(/＋/g,'+').replace(/[．]/g,'.').replace(/[\s　]/g,'')}
+function parseNum(s,neg){const m=/^([+-])?(\d+(?:\.\d+)?)(?:\/(\d+))?$/.exec(norm(s));if(!m)return null;if(m[1]==='-'&&!neg)return null;if(m[3]!==undefined&&(!+m[3]||m[2].includes('.')))return null;
+  let n,d;if(m[2].includes('.')){const [a,b]=m[2].split('.');d=10**b.length;n=+(a+b)}else{n=+m[2];d=m[3]?+m[3]:1}if(m[1]==='-')n=-n;return F(n,d)}
+function parseIn(s){const v=parseNum(s,false);return v&&v.n>0?v:null}
 function submit(){
-  if(S.phase==='qcheck'){const m=/^(−)?(\d+)(?:\/(\d+))?$/.exec(S.inp);if(!m||m[3]==='0'){S.msg='数を入れよう（マイナスは − を先に）。';S.ok=false;S.inp='';render();return}
-    const v=F((m[1]?-1:1)*+m[2],m[3]?+m[3]:1),ans=sideSum(S.subs,S.fin,'q',S.qi);
+  if(S.phase==='qcheck'){const v=parseNum(S.inp,true);if(!v){S.msg='数を入れよう（マイナスは -2 のように）。';S.ok=false;S.inp='';render();return}
+    const ans=sideSum(S.subs,S.fin,'q',S.qi);
     if(eqF(v,ans)){if(!S.qi){S.qi=1;S.wrong=0;S.ok=true;S.msg=`正解！ 左辺の電荷の総和は ${sg(ans)}。次は右辺。`}
       else{const l=sideSum(S.subs,S.fin,'q',0);S.log.push(`電荷の総和を確かめる：左辺 ${sg(l)}、右辺 ${sg(ans)} で等しい`);S.phase='done';S.msg='';mark()}}
     else{S.wrong++;S.miss++;S.ok=false;S.msg=`${sg(v)} ではない。上の式のように、係数 × イオンの電荷 を足し合わせよう。`;if(S.wrong>=3){S.msg+=`（答えは ${sg(ans)}）`}}
     S.inp='';render();return}
   const v=parseIn(S.inp);
-  if(!v){S.msg='数を入れよう（分数は 7／2 のように）。';S.ok=false;render();return}
+  if(!v){S.msg='数を入れよう（分数は 7/2 のように）。';S.ok=false;render();return}
   if(S.phase==='enter'&&S.sub<S.steps.length){const stp=S.steps[S.sub];
     if(eqF(v,stp.ans)){S.got.push(stp.ans);S.sub++;S.wrong=0;S.ok=true;S.msg=`正解！ ${stp.lab}は ${fT(stp.ans)} 個。`}
     else{S.wrong++;S.miss++;S.ok=false;if(S.wrong>=3){S.got.push(stp.ans);S.sub++;S.wrong=0;S.msg=`${stp.lab}は ${fT(stp.ans)} 個。数え直して確かめておこう。`}else S.msg=`${fT(v)} 個ではない。係数 × 1個に含まれる O の数 を足し合わせよう。`}
@@ -276,12 +280,11 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
     else{S.t=unk[0];S.phase='enter';S.inp='';S.wrong=0;S.msg='';S.steps=combSteps(e,S.t);S.sub=0;S.got=[]}
     render()}
   else if(a==='key')key(b.dataset.k);
-  else if(a==='go')submit();
+  else if(a==='go'){const x=$('ans');S.inp=x?x.value:'';submit()}
   else if(a==='reset')load(S.str,S.note,cur);
   else if(a==='next'){const n=(cur+1)%PRE.length;load(PRE[n].eq,PRE[n].note,n)}
 });
-document.addEventListener('keydown',ev=>{if(ev.target.closest('input')||!(S.phase==='enter'||S.phase==='scale'||S.phase==='qcheck'))return;
-  if(/^[0-9]$/.test(ev.key))key(ev.key);else if(ev.key==='/')key('/');else if(ev.key==='-'&&S.phase==='qcheck')key('−');else if(ev.key==='Backspace')key('⌫');else if(ev.key==='Enter')submit();else return;ev.preventDefault()});
+document.addEventListener('keydown',ev=>{if(ev.target.id!=='ans'||ev.key!=='Enter')return;if(ev.isComposing||ev.keyCode===229)return;ev.preventDefault();S.inp=ev.target.value;submit()});
 $('ownf').addEventListener('submit',ev=>{ev.preventDefault();try{load($('owni').value,'',-1);$('ownerr').textContent=''}catch(err){$('ownerr').textContent=err.message}});
 load(PRE[3].eq,'',3);
 }
