@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高校化学タイピング | 元素・化学式・イオン・炎色反応</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">H</span>
+        <div>
+          <h1>高校化学タイピング</h1>
+          <p class="brand-sub">元素記号・化学式・イオン・炎色反応マスター</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-sound" class="icon-btn" type="button" title="効果音 ON/OFF">🔊 効果音 ON</button>
+        <button id="btn-catalog" class="ghost-btn" type="button">📖 収録データ一覧</button>
+      </div>
+    </header>
+
+    <!-- スタート・設定画面 -->
+    <main id="screen-setup" class="screen active">
+      <section class="hero-card">
+        <h2>出題設定を選んでスタート</h2>
+        <p class="hero-desc">元素記号だけでなく、高校化学の重要化学式・イオン・炎色反応をタイピングしながら暗記できます。</p>
+
+        <div class="config-grid">
+          <div class="config-group">
+            <label class="config-label">1. 出題ジャンル</label>
+            <div class="option-cards five-col" data-setting="theme">
+              <button type="button" class="opt-btn active" data-value="elements">
+                <strong>元素記号</strong>
+                <span>記号 → 元素名</span>
+              </button>
+              <button type="button" class="opt-btn" data-value="formula">
+                <strong>化学式</strong>
+                <span>酸・塩基・気体・有機</span>
+              </button>
+              <button type="button" class="opt-btn" data-value="ion">
+                <strong>イオン</strong>
+                <span>陽・陰・多原子イオン</span>
+              </button>
+              <button type="button" class="opt-btn" data-value="flame">
+                <strong>炎色反応</strong>
+                <span>リアカー無きK村…</span>
+              </button>
+              <button type="button" class="opt-btn" data-value="weak" id="opt-weak">
+                <strong>苦手復習</strong>
+                <span id="weak-count-label">ミスした問題（0問）</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="config-group" id="subcourse-group">
+            <label class="config-label" id="subcourse-label">2. 出題範囲・形式</label>
+            <div class="option-cards" id="subcourse-options"></div>
+          </div>
+
+          <div class="config-group">
+            <label class="config-label">3. 学習モード</label>
+            <div class="option-cards two-col" data-setting="studyMode">
+              <button type="button" class="opt-btn active" data-value="practice">
+                <strong>練習モード</strong>
+                <span>答えの表記と読みを見ながらタイプ</span>
+              </button>
+              <button type="button" class="opt-btn" data-value="memory">
+                <strong>暗記テスト</strong>
+                <span>問題だけ見て答えを思い出す</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="config-group" id="lang-group">
+            <label class="config-label">4. 入力言語</label>
+            <div class="option-cards two-col" data-setting="lang">
+              <button type="button" class="opt-btn active" data-value="jp">
+                <strong>日本語（ローマ字）</strong>
+                <span>例: すいそ → suiso</span>
+              </button>
+              <button type="button" class="opt-btn" data-value="en">
+                <strong>英語名（English）</strong>
+                <span>例: Hydrogen</span>
+              </button>
+            </div>
+            <p id="formula-input-note" class="sub-note hidden">※ 化学式・イオン式入力モードでは、半角英数と数字（例: h2so4 / so42-）で直接タイプします。</p>
+          </div>
+
+          <div class="config-group">
+            <label class="config-label">5. 問題数 / 制限時間</label>
+            <div class="option-cards four-col" data-setting="count">
+              <button type="button" class="opt-btn active" data-value="10">
+                <strong>10問</strong>
+                <span>さくっと</span>
+              </button>
+              <button type="button" class="opt-btn" data-value="20">
+                <strong>20問</strong>
+                <span>標準</span>
+              </button>
+              <button type="button" class="opt-btn" data-value="all">
+                <strong>全問</strong>
+                <span>範囲すべて</span>
+              </button>
+              <button type="button" class="opt-btn" data-value="time60">
+                <strong>60秒</strong>
+                <span>タイムアタック</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <label class="switch-item" id="wrap-show-number">
+            <input type="checkbox" id="opt-show-number" checked />
+            <span>原子番号を表示する（元素記号モード）</span>
+          </label>
+          <label class="switch-item">
+            <input type="checkbox" id="opt-shuffle" checked />
+            <span>ランダム順に出題（OFFで登録順）</span>
+          </label>
+        </div>
+
+        <div class="start-actions">
+          <button id="btn-start" class="primary-btn" type="button">ゲームスタート（Enter）</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- プレイ画面 -->
+    <main id="screen-play" class="screen">
+      <div class="hud">
+        <div class="hud-item">
+          <span class="hud-label" id="hud-progress-label">問題</span>
+          <strong class="hud-value" id="hud-progress">1 / 10</strong>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">スコア</span>
+          <strong class="hud-value" id="hud-score">0</strong>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">コンボ</span>
+          <strong class="hud-value combo" id="hud-combo">0</strong>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">正確率</span>
+          <strong class="hud-value" id="hud-accuracy">100%</strong>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">速度</span>
+          <strong class="hud-value" id="hud-speed">0.0 打/秒</strong>
+        </div>
+        <button id="btn-quit" class="ghost-btn small" type="button">中断 (Esc)</button>
+      </div>
+
+      <div class="progress-bar-wrap">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+
+      <section class="stage-card" id="stage-card">
+        <div class="element-tile" id="element-tile">
+          <div class="tile-top">
+            <span class="atomic-num" id="tile-number">1</span>
+            <span class="category-tag" id="tile-category">非金属</span>
+          </div>
+          <div id="flame-swatch" class="flame-swatch hidden" aria-hidden="true"></div>
+          <div class="tile-symbol" id="tile-symbol">H</div>
+          <div class="tile-name" id="tile-name">水素</div>
+        </div>
+
+        <div class="typing-box">
+          <div class="reading-line" id="reading-line">すいそ</div>
+          <div class="romaji-line" id="romaji-line">
+            <span class="typed" id="romaji-typed"></span><span class="remaining" id="romaji-remaining">suiso</span>
+          </div>
+          <p class="input-hint-msg" id="input-hint-msg">
+            キーボードでそのままタイプしてください（半角英数入力）
+          </p>
+          <div class="play-controls">
+            <button id="btn-hint" class="ghost-btn small hidden" type="button">💡 ヒントを見る (Enter)</button>
+            <button id="btn-skip" class="ghost-btn small" type="button">スキップ (Tab)</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="memo-banner" id="memo-banner">
+        <span class="memo-badge">高校化学メモ</span>
+        <span id="memo-text">タイプして正解すると、ここに重要ポイントが表示されます。</span>
+      </section>
+    </main>
+
+    <!-- リザルト画面 -->
+    <main id="screen-result" class="screen">
+      <section class="result-card">
+        <div class="result-header">
+          <div class="rank-badge" id="result-rank">S</div>
+          <div>
+            <h2>お疲れさまでした！</h2>
+            <p id="result-summary-text">10問クリア</p>
+          </div>
+        </div>
+
+        <div class="result-stats">
+          <div class="stat-box">
+            <span>スコア</span>
+            <strong id="res-score">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>速度</span>
+            <strong id="res-speed">0.0 打/秒</strong>
+          </div>
+          <div class="stat-box">
+            <span>正確率</span>
+            <strong id="res-accuracy">100%</strong>
+          </div>
+          <div class="stat-box">
+            <span>最大コンボ</span>
+            <strong id="res-max-combo">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>経過時間</span>
+            <strong id="res-time">0.0秒</strong>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button id="btn-retry-weak" class="accent-btn hidden" type="button">ミスした問題だけ復習</button>
+          <button id="btn-retry" class="primary-btn" type="button">もう一度プレイ</button>
+          <button id="btn-back-setup" class="ghost-btn" type="button">設定画面へ</button>
+        </div>
+
+        <div class="history-section">
+          <h3>今回の出題結果</h3>
+          <div id="result-list" class="result-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 収録データ一覧モーダル -->
+  <div id="catalog-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="catalog-title">
+    <div class="modal-backdrop" id="catalog-backdrop"></div>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="catalog-title">収録データ一覧</h2>
+        <button id="btn-close-catalog" class="ghost-btn small" type="button">閉じる</button>
+      </div>
+      <div class="catalog-tabs" id="catalog-tabs">
+        <button type="button" class="tab-btn active" data-tab="elements">元素記号 (118)</button>
+        <button type="button" class="tab-btn" data-tab="formula">化学式 (45)</button>
+        <button type="button" class="tab-btn" data-tab="ion">イオン (30)</button>
+        <button type="button" class="tab-btn" data-tab="flame">炎色反応 (8)</button>
+      </div>
+      <div class="catalog-filters">
+        <input type="text" id="catalog-search" placeholder="記号・物質名・イオン名・メモで検索" />
+        <label class="switch-item" id="catalog-important-wrap">
+          <input type="checkbox" id="catalog-only-important" />
+          <span>高校化学 重要元素のみ</span>
+        </label>
+      </div>
+      <div id="catalog-grid" class="catalog-grid"></div>
+    </div>
+  </div>
+
+  <script src="elements.js"></script>
+  <script src="chemistry_data.js"></script>
+  <script src="romaji.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
