@@ -66,6 +66,10 @@ sub,sup{line-height:0}
 .fr>span{padding:0 4px}
 .fr>span:first-child{border-bottom:1.5px solid currentColor}
 .choices button{padding:10px 12px}
+.rec{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-top:6px;font-size:14px}
+.rec b{font-size:16px;color:var(--acc)}.rec button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:2px 10px;font-size:13px;cursor:pointer;color:var(--ink)}
+.rec input{width:6em;font-size:16px;padding:3px 8px;border:1px solid var(--line);border-radius:6px}
+.rec .rec-warn{color:#c0392b}.rec .rec-msg{color:var(--sub)}
 </style>
 </head>
 <body>
@@ -74,6 +78,7 @@ sub,sup{line-height:0}
   <div class="bar" id="stages"></div>
   <div class="bar" id="modes"></div>
   <div class="lock" id="lockinfo"></div>
+  <div class="rec" id="rec"></div>
 </header>
 <main id="app"></main>
 <footer id="tags"></footer>
@@ -284,7 +289,7 @@ function xCorrect(T){
 const KEY="ryoteki_step_v1";
 let store={s1:0,s2:0,s3:0,tags:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)store=Object.assign(store,s)}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}recSync()}
 function addTag(t){if(!t)return;store.tags[t]=(store.tags[t]||0)+1;save();renderTags()}
 const TEACHER=/[?&]unlock=1/.test(location.search);
 const unlocked=()=>TEACHER||(store.s1>=UNLOCK.s1&&store.s2>=UNLOCK.s2);
@@ -559,7 +564,49 @@ function newProblem(){
  window.scrollTo(0,0);
  if(mode==="self")selfFlow();else runSteps(mode==="half");
 }
-renderNav();renderTags();newProblem();
+/* ===== 冬休み課題の記録（「取り組み状況」と先生の集計表に反映） =====
+   進み具合が変わったときだけ、最新の状態を1行送る。送れなかったときは
+   「送信済み」にならないので、次に開いたときにもう一度送る。 */
+const REC={url:"https://script.google.com/macros/s/AKfycbzpQloDrnluceZVUFyLruPKE8PVOENnG-u_yfrsGx90bqVSfDtxNdxViJ1JhfQA7Bv3Dw/exec",quiz:"214 化学反応の量的関係（ステップ練習）",off:TEACHER};
+const REC_SID=/^(20(0[0-9]|10)|1[1-6](0[1-9]|[1-3][0-9]|40))$/;
+function recGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function recSet(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+function recSid(){const s=recGet('quizStudentId')||'';return REC_SID.test(s)?s:''}
+function recPost(p){
+  return fetch(REC.url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)})
+    .then(()=>{recSet('recSent:'+REC.quiz+':'+p.studentId,p.key);return true})
+    .catch(()=>false);
+}
+function recSync(){
+  const st=recState(),sid=recSid();recBar(st);
+  if(REC.off||!sid)return;
+  const key=st.score+'|'+st.note;
+  if(recGet('recSent:'+REC.quiz+':'+sid)===key)return;
+  if(st.score===0&&!st.any)return;
+  recPost({studentId:sid,quizName:REC.quiz,score:st.score,total:st.total,passed:st.score>=st.total?"合格":"不合格",
+    timestamp:new Date().toISOString(),missed:[],note:st.note,key}).then(ok=>recBar(st,ok?'記録しました':'通信できなかったので、次に開いたときに送ります'));
+}
+function recBar(st,msg){
+  const b=document.getElementById('rec');if(!b)return;const sid=recSid();
+  const done=st.score>=st.total;
+  b.innerHTML=REC.off?'<span>先生用モード：記録は送信しません</span>':
+    `<span class="rec-goal">冬休み課題：<b>${st.score}</b> / ${st.total}　${done?'✅ 達成':'（'+st.goal+'）'}</span>`+
+    (sid?`<span class="rec-id">学籍番号 ${sid} で記録中 <button type="button" id="recChg">変更</button></span>`:
+      `<span class="rec-id rec-warn">学籍番号を登録すると記録されます <input id="recIn" inputmode="numeric" maxlength="4" placeholder="例 1104" aria-label="学籍番号"><button type="button" id="recOk">登録</button></span>`)+
+    (msg?`<span class="rec-msg">${msg}</span>`:'');
+  const chg=document.getElementById('recChg');
+  if(chg)chg.onclick=()=>{recSet('quizStudentId',null);recBar(st)};
+  const ok=document.getElementById('recOk'),inp=document.getElementById('recIn');
+  if(ok){const go=()=>{const v=inp.value.trim().replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+      if(!REC_SID.test(v)){recBar(st,'学籍番号は半角4桁（例：1年1組4番→1104）');return}
+      recSet('quizStudentId',v);recSync()};
+    ok.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}}
+}
+function recState(){const a=Math.min(store.s1,UNLOCK.s1),b=Math.min(store.s2,UNLOCK.s2);
+  return{score:a+b,total:UNLOCK.s1+UNLOCK.s2,any:store.s1+store.s2+store.s3>0,
+    goal:`「自力」で1回目に正解：①${a}/${UNLOCK.s1}問・②${b}/${UNLOCK.s2}問`,
+    note:`自力1回目正解 ①${store.s1} ②${store.s2} ③${store.s3}`}}
+renderNav();renderTags();newProblem();recSync();
 </script>
 </body>
 </html>
