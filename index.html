@@ -80,6 +80,26 @@
     background: #fef3c7;
     border-color: #d97706;
   }
+  ul.quiz-list li a.hw-scope {
+    background: #ecfeff;
+    border: 2px solid #0891b2;
+  }
+  ul.quiz-list li a.hw-scope:hover {
+    background: #cffafe;
+    border-color: #0e7490;
+  }
+  .hw-badge {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 1px 8px;
+    border-radius: 20px;
+    background: #0891b2;
+    color: #fff;
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    vertical-align: 1px;
+  }
   .exam-badge {
     display: inline-block;
     margin-left: 8px;
@@ -250,8 +270,8 @@
     <li><a href="212_物質量_定着版.html">212 物質量<span class="new-badge" data-until="2026-09-18">NEW</span></a><a class="video-link" href="https://www.youtube.com/watch?v=ZOYzaEuCv8k&amp;list=PLiRy47VSZM62Jwi1vwZ8TSN2y9raul3yv" target="_blank" rel="noopener" title="Try IT 解説動画：物質量の定義・求め方・モル質量">▶ 解説動画</a></li>
     <li><a href="213_溶液の濃度_定着版.html">213 溶液の濃度<span class="new-badge" data-until="2026-09-18">NEW</span></a><a class="video-link" href="https://www.youtube.com/watch?v=4krTW_IP8wk&amp;list=PLiRy47VSZM62Jwi1vwZ8TSN2y9raul3yv" target="_blank" rel="noopener" title="Try IT 解説動画：モル濃度の求め方・密度とモル濃度">▶ 解説動画</a></li>
     <li><a href="214_化学反応式と物質量_定着版.html">214 化学反応式と物質量<span class="new-badge" data-until="2026-09-18">NEW</span></a><a class="video-link" href="https://www.youtube.com/watch?v=V8Mjfn733-g&amp;list=PLiRy47VSZM62zdwNYjt5RJCaXZP1-em0Q" target="_blank" rel="noopener" title="Try IT 解説動画：化学反応式の計算">▶ 解説動画</a></li>
-    <li><a href="214_化学反応式の係数.html">214 化学反応式の係数の決め方（練習）<span class="new-badge" data-until="2026-12-16">NEW</span></a><a class="video-link" href="https://www.youtube.com/watch?v=skBSeMTfWr8&amp;list=PLiRy47VSZM62zdwNYjt5RJCaXZP1-em0Q" target="_blank" rel="noopener" title="Try IT 解説動画：化学反応式">▶ 解説動画</a></li>
-    <li><a href="214_量的関係のステップ練習.html">214 化学反応の量的関係（ステップ練習）<span class="new-badge" data-until="2026-12-16">NEW</span></a><a class="video-link" href="https://www.youtube.com/watch?v=V8Mjfn733-g&amp;list=PLiRy47VSZM62zdwNYjt5RJCaXZP1-em0Q" target="_blank" rel="noopener" title="Try IT 解説動画：化学反応式の計算">▶ 解説動画</a></li>
+    <li><a href="214_化学反応式の係数.html" class="hw-scope">214 化学反応式の係数の決め方（練習）<span class="hw-badge" data-until="2027-01-15">冬休み課題</span><span class="new-badge" data-until="2026-12-16">NEW</span></a><a class="video-link" href="https://www.youtube.com/watch?v=skBSeMTfWr8&amp;list=PLiRy47VSZM62zdwNYjt5RJCaXZP1-em0Q" target="_blank" rel="noopener" title="Try IT 解説動画：化学反応式">▶ 解説動画</a></li>
+    <li><a href="214_量的関係のステップ練習.html" class="hw-scope">214 化学反応の量的関係（ステップ練習）<span class="hw-badge" data-until="2027-01-15">冬休み課題</span><span class="new-badge" data-until="2026-12-16">NEW</span></a><a class="video-link" href="https://www.youtube.com/watch?v=V8Mjfn733-g&amp;list=PLiRy47VSZM62zdwNYjt5RJCaXZP1-em0Q" target="_blank" rel="noopener" title="Try IT 解説動画：化学反応式の計算">▶ 解説動画</a></li>
   </ul>
 
   <div class="chapter">第2章　酸と塩基の反応</div>
@@ -319,12 +339,18 @@
     }catch(e){}
   })();
 
-  // NEWマークは data-until の日付を過ぎると自動で消える。
+  // NEWマークと「冬休み課題」マークは data-until の日付を過ぎると自動で消える。
   // 新しいクイズを追加したら、リンクの末尾に次を書き足すだけでよい：
   //   <span class="new-badge" data-until="表示を終える日付(YYYY-MM-DD)">NEW</span>
-  document.querySelectorAll('.new-badge[data-until]').forEach(function (el) {
+  // 課題として目立たせるときは、リンクに class="hw-scope" を足したうえで：
+  //   <span class="hw-badge" data-until="表示を終える日付(YYYY-MM-DD)">冬休み課題</span>
+  // 期限が過ぎるとマークが消え、リンクの色分けも自動で元に戻る。
+  document.querySelectorAll('.new-badge[data-until],.hw-badge[data-until]').forEach(function (el) {
     var until = new Date(el.dataset.until + 'T23:59:59');
-    if (isNaN(until.getTime()) || Date.now() > until.getTime()) el.remove();
+    if (!isNaN(until.getTime()) && Date.now() <= until.getTime()) return;
+    var link = el.closest('a');
+    if (el.classList.contains('hw-badge') && link) link.classList.remove('hw-scope');
+    el.remove();
   });
 
   // 章の折り畳み：見出しを押すと開閉する。開閉の状態は端末ごとに記憶する。
@@ -341,7 +367,8 @@
       while (hen && !hen.classList.contains('hen')) hen = hen.previousElementSibling;
       return { h: h, list: list, id: (hen ? hen.textContent.trim() : '') + '/' + h.textContent.trim() };
     }).filter(function (x) { return x.list; });
-    var anyNew = items.some(function (x) { return x.list.querySelector('.new-badge'); });
+    var MARK = '.new-badge,.hw-badge';
+    var anyNew = items.some(function (x) { return x.list.querySelector(MARK); });
     function save() {
       var st = {};
       items.forEach(function (x) { st[x.id] = !x.h.classList.contains('closed'); });
@@ -360,7 +387,7 @@
       x.h.insertAdjacentHTML('beforeend', '<span class="cnt">（' + n + '）</span>');
       var open;
       if (saved && x.id in saved) open = saved[x.id];
-      else if (anyNew) open = !!x.list.querySelector('.new-badge');
+      else if (anyNew) open = !!x.list.querySelector(MARK);
       else open = (i === items.length - 1);
       set(x, open);
       function toggle() { set(x, x.h.classList.contains('closed')); save(); }
