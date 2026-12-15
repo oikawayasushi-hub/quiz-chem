@@ -143,7 +143,7 @@ const RX=[
 const NPREF=[0.25,0.4,0.5,1.5,2,5];              // 生徒が計算しやすい物質量
 const NOTH=[0.1,0.2,0.3,0.6,0.75,0.8,1,1.2,2.5,3,4];
 const CLIST=[0.1,0.2,0.25,0.5,1,2];
-const UNLOCK={s1:5,s2:3};                         // 過不足を開く条件（自力で1回目正解の数）
+const UNLOCK={s1:5,s2:3};                         // 過不足を開く条件（自力で正解した数）
 const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const pickW=()=>Math.random()<0.65?rnd(NPREF):rnd(NOTH);
@@ -287,7 +287,7 @@ function xCorrect(T){
 
 /* ===== 記録 ===== */
 const KEY="ryoteki_step_v1";
-let store={s1:0,s2:0,s3:0,hw:0,att:0,tags:{}};
+let store={s1:0,s2:0,s3:0,att:0,tags:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)store=Object.assign(store,s)}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}recSync()}
 function addTag(t){if(!t)return;store.tags[t]=(store.tags[t]||0)+1;save();renderTags()}
@@ -335,14 +335,14 @@ function renderNav(){
  const mb=document.getElementById("modes");mb.innerHTML='<span class="lab">解き方</span>';
  MODES.forEach(([m,t])=>{const b=el("button",{class:mode===m?"on":""},t);b.onclick=()=>{mode=m;renderNav();newProblem()};mb.append(b)});
  const li=document.getElementById("lockinfo");
- li.innerHTML=unlocked()?`自力で1回目に正解した数　①${store.s1}　②${store.s2}　③${store.s3}`:
-  `③過不足は、「自力」で①を${UNLOCK.s1}問・②を${UNLOCK.s2}問、1回目で正解すると開きます（いま ①${Math.min(store.s1,UNLOCK.s1)}/${UNLOCK.s1}　②${Math.min(store.s2,UNLOCK.s2)}/${UNLOCK.s2}）`;
+ li.innerHTML=unlocked()?`自力で正解した数　①${store.s1}　②${store.s2}　③${store.s3}`:
+  `③過不足は、「自力」で①を${UNLOCK.s1}問・②を${UNLOCK.s2}問正解すると開きます（いま ①${Math.min(store.s1,UNLOCK.s1)}/${UNLOCK.s1}　②${Math.min(store.s2,UNLOCK.s2)}/${UNLOCK.s2}）`;
 }
 function renderTags(){
  const f=document.getElementById("tags");const arr=Object.entries(store.tags).sort((a,b)=>b[1]-a[1]);
  if(!arr.length){f.innerHTML="";return}
  f.innerHTML="これまでのつまずき（多い順）：<br>"+arr.slice(0,6).map(([t,c])=>`<span class="tg">${t} ×${c}</span>`).join("")+' <button class="sub" id="rst" style="font-size:12px;padding:2px 8px">記録を消す</button>';
- const r=document.getElementById("rst");r.onclick=()=>{if(r.dataset.c){store={s1:0,s2:0,s3:0,hw:0,att:0,tags:{}};save();renderNav();renderTags()}else{r.dataset.c=1;r.textContent="もう一度押すと消えます"}};
+ const r=document.getElementById("rst");r.onclick=()=>{if(r.dataset.c){store={s1:0,s2:0,s3:0,att:0,tags:{}};save();renderNav();renderTags()}else{r.dataset.c=1;r.textContent="もう一度押すと消えます"}};
 }
 
 /* ===== 各ステップ ===== */
@@ -537,8 +537,8 @@ function selfFlow(){
   done:sc=>{
    setFlow(99);
    const got=(sc===1||sc===0.5);               // 2回目の正解も「自力で正解」に数える
-   if(got)store.hw=(store.hw||0)+1;
-   if(sc===1){store["s"+P.stage]++;save();renderNav();P.res.push(["自力で答えを出す",1]);finish();return}
+   if(got)store["s"+P.stage]++;
+   if(sc===1){save();renderNav();P.res.push(["自力で答えを出す",1]);finish();return}
    if(got){save();renderNav()}
    P.res.push(["自力で答えを出す",sc]);
    const b=el("button",{class:"sub"},"ステップに分けて確かめる");
@@ -611,10 +611,10 @@ function recBar(st,msg){
     ok.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}}
 }
 const HW_GOAL=10;                              // 冬休み課題の達成条件：「自力」で10問正解
-function recState(){const n=Math.min(store.hw||0,HW_GOAL);
-  return{score:n,total:HW_GOAL,any:(store.att||0)>0||(store.hw||0)>0,
+function recState(){const self=store.s1+store.s2+store.s3,n=Math.min(self,HW_GOAL);
+  return{score:n,total:HW_GOAL,any:(store.att||0)>0||self>0,
     goal:`「自力」モードであと${HW_GOAL-n}問`,
-    note:`自力で正解 ${store.hw||0}問／解いた数 ${store.att||0}問（自力1回目正解 ①${store.s1} ②${store.s2} ③${store.s3}）`}}
+    note:`自力で正解 ${self}問／解いた数 ${store.att||0}問（①${store.s1} ②${store.s2} ③${store.s3}）`}}
 renderNav();renderTags();newProblem();recSync();
 </script>
 </body>
