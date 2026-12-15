@@ -293,25 +293,29 @@ document.addEventListener('keydown',ev=>{if(ev.target.id!=='ans'||ev.key!=='Ente
 $('ownf').addEventListener('submit',ev=>{ev.preventDefault();try{load($('owni').value,'',-1);$('ownerr').textContent=''}catch(err){$('ownerr').textContent=err.message}});
 load(PRE[3].eq,'',3);
 /* ===== 冬休み課題の記録（「取り組み状況」と先生の集計表に反映） =====
-   進み具合が変わったときだけ、最新の状態を1行送る。送れなかったときは
-   「送信済み」にならないので、次に開いたときにもう一度送る。 */
+   記録を送るのは「取り組み開始」と「達成」の2回だけ。1問ごとには送らない。
+   合否ではなく、取り組んだかどうかが分かればよいという方針。
+   送れなかったときは「送信済み」にならないので、次に開いたときにもう一度送る。 */
 const REC={url:"https://script.google.com/macros/s/AKfycbzpQloDrnluceZVUFyLruPKE8PVOENnG-u_yfrsGx90bqVSfDtxNdxViJ1JhfQA7Bv3Dw/exec",quiz:"214 化学反応式の係数の決め方（練習）",off:false};
 const REC_SID=/^(20(0[0-9]|10)|1[1-6](0[1-9]|[1-3][0-9]|40))$/;
 function recGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function recSet(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
 function recSid(){const s=recGet('quizStudentId')||'';return REC_SID.test(s)?s:''}
 function recPost(p){
+  // 送る前に印を付ける。続けて解いたときに同じ内容を二重に送らないため。
+  const k='recSent:'+REC.quiz+':'+p.studentId,prev=recGet(k);
+  recSet(k,p.key);
   return fetch(REC.url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)})
-    .then(()=>{recSet('recSent:'+REC.quiz+':'+p.studentId,p.key);return true})
-    .catch(()=>false);
+    .then(()=>true)
+    .catch(()=>{recSet(k,prev);return false});   // 送れなかったら印を戻し、次に開いたときに送り直す
 }
 function recSync(){
   const st=recState(),sid=recSid();recBar(st);
   if(REC.off||!sid)return;
-  const key=st.score+'|'+st.note;
+  if(!st.any)return;                                  // まだ何も解いていないうちは送らない
+  const key=st.score>=st.total?'達成':'取り組み中';     // 送るのはこの2回だけ
   if(recGet('recSent:'+REC.quiz+':'+sid)===key)return;
-  if(st.score===0&&!st.any)return;
-  recPost({studentId:sid,quizName:REC.quiz,score:st.score,total:st.total,passed:st.score>=st.total?"合格":"不合格",
+  recPost({studentId:sid,quizName:REC.quiz,score:st.score,total:st.total,passed:key==='達成'?"合格":"取り組み中",
     timestamp:new Date().toISOString(),missed:[],note:st.note,key}).then(ok=>recBar(st,ok?'記録しました':'通信できなかったので、次に開いたときに送ります'));
 }
 function recBar(st,msg){
