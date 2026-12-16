@@ -51,6 +51,8 @@ button.go:disabled{background:#9fb3d6}
 .msg.ng{color:var(--ng)}
 .msg.rv{color:var(--rv)}
 .hint{color:#555;background:#fff7e0;border-radius:6px;padding:5px 9px;margin:5px 0}
+.card.hintstep{border-color:#e8c37a;background:#fffdf6}
+.card.hintstep h2{color:var(--rv)}
 .reveal{color:var(--ink);background:#fff3e0;border-radius:6px;padding:5px 9px;margin:5px 0}
 .pre{background:var(--soft);border-radius:6px;padding:6px 10px;font-size:15.5px}
 .note{font-size:14px;color:var(--sub)}
@@ -530,6 +532,18 @@ function runSteps(half){
 function selfFlow(){
  const card=el("div",{class:"card"});card.append(el("h2",null,"答えを出そう（自力）"));stepsBox.append(card);
  card.append(el("p",{class:"note"},"ノートに「反応式 → mol に直す → "+(P.stage===3?"不足の判断 → ":"")+"係数の比で比例式」の順に書いて、答えだけ入力しよう。"));
+ /* 係数で詰まる生徒が多いので、そこだけ確かめられるヒントを置く。
+    使っても「自力で正解」に数える（冬休み課題・③の解放とも）。 */
+ const hb=el("button",{class:"sub"},"ヒント：化学反応式の係数を決める");
+ hb.onclick=()=>{
+  hb.disabled=true;hb.remove();
+  const hc=el("div",{class:"card hintstep"});
+  hc.append(el("h2",null,"ヒント：化学反応式の係数を決める"));
+  stepsBox.insertBefore(hc,card);                 // 答えの入力欄より上に出す
+  stepCoef(hc,sc=>{P.res.push(["ヒント：係数を決める",sc]);lock(hc)});
+  setTimeout(()=>hc.scrollIntoView({behavior:"smooth",block:"start"}),80);
+ };
+ card.append(hb);
  setFlow(0);
  inputBox(card,answerHTML(P.target),{check:checkAnswer,
   hint:"反応式の係数・mol への換算・比例式の向きを、順に見直そう。",
@@ -552,7 +566,8 @@ function finish(){
  const mk=s=>s==null?"（表示のみ）":s===1?"◯":s===0.5?"△（2回目で正解）":"×";
  card.append(el("ul",{class:"sum"},P.res.map(([t,s])=>`<li>${t}：${mk(s)}</li>`).join("")));
  const sc=P.res.filter(r=>r[1]!=null);
- if(mode==="self"&&sc.length===1&&sc[0][1]===1)card.append(el("p",{class:"msg ok"},"自力で1回目に正解！"));
+ const ansRes=P.res.find(r=>r[0]==="自力で答えを出す");
+ if(mode==="self"&&ansRes&&ansRes[1]===1)card.append(el("p",{class:"msg ok"},"自力で1回目に正解！"));
  else if(sc.length&&sc.every(r=>r[1]===1))card.append(el("p",{class:"msg ok"},"すべて1回目で正解。慣れてきたら「後半だけ」「自力」に進もう。"));
  const b=el("button",{class:"next"},"次の問題へ");b.onclick=newProblem;card.append(b);
  stepsBox.append(card);setTimeout(()=>card.scrollIntoView({behavior:"smooth",block:"start"}),80);
