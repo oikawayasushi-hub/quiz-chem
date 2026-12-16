@@ -325,7 +325,7 @@ function partBox(card,q){const p=el("div",{class:"part"});if(q)p.append(el("div"
 /* ===== 状態 ===== */
 let stage=1,mode="self",P=null;   // 冬休み課題は「自力」で解いた数を数えるので、最初から自力にしておく
 const app=document.getElementById("app");
-const MODES=[["guide","ガイドあり"],["half","後半だけ"],["self","自力"]];
+const MODES=[["guide","ガイドあり"],["self","自力"]];
 
 function renderNav(){
  const sb=document.getElementById("stages");sb.innerHTML='<span class="lab">問題</span>';
@@ -372,7 +372,6 @@ function stepCoef(card,done){
   done:s=>{lock(eq);done(s)}
  });
 }
-function preCoef(card){card.append(el("div",{class:"pre"},eqHTML(P.rx)))}
 
 function itemLabel(it){
  const q=it.q;
@@ -421,7 +420,6 @@ function stepConv(card,it,done){
    reveal:()=>`${convExpr(it)} ＝ <b>${fmtMol(it.n)}</b> mol`,done:d})});
  chain(parts,done);
 }
-function preConv(card,it){card.append(el("div",{class:"pre"},`${itemLabel(it)} → ${convExpr(it)} ＝ <b>${fmtMol(it.n)} mol</b>`))}
 
 function stepX(card,done){
  const T=P.target,sp=S[T.k],M=sp.Md,u=unitOf(T.type);
@@ -436,7 +434,6 @@ function stepX(card,done){
   {hint:T.type==="sol"?"mol/L × L ＝ mol。X は mL なので L に直す。":`${u} を mol に直す計算は、②で与えられた量にしたのと同じ考え方。`,
    reveal:()=>"正しい式："+xCorrect(T)+" 〔mol〕",done});
 }
-function preX(card){const T=P.target;card.append(el("div",{class:"pre"},`求める ${S[T.k].f} を X ${unitOf(T.type)} とおく → <b>${xCorrect(T)} 〔mol〕</b>`))}
 
 function stepJudge(card,done){
  const A=P.A,B=P.B,need=A.n*B.c/A.c,lim=P.limItem;
@@ -506,24 +503,23 @@ function flowNames(){return P.stage===3?["反応式","molに直す","不足の�
 function setFlow(i){[...flowEl.children].forEach((s,j)=>s.className=j<i?"fin":j===i?"on":"")}
 function stepList(){
  if(P.stage===3)return[
-  {t:"① 化学反応式の係数を決める",f:0,run:stepCoef,pre:preCoef},
-  {t:`② ${S[P.A.k].f} を mol に直す`,f:1,run:(c,d)=>stepConv(c,P.A,d),pre:c=>preConv(c,P.A)},
-  {t:`② ${S[P.B.k].f} を mol に直す`,f:1,run:(c,d)=>stepConv(c,P.B,d),pre:c=>preConv(c,P.B)},
+  {t:"① 化学反応式の係数を決める",f:0,run:stepCoef},
+  {t:`② ${S[P.A.k].f} を mol に直す`,f:1,run:(c,d)=>stepConv(c,P.A,d)},
+  {t:`② ${S[P.B.k].f} を mol に直す`,f:1,run:(c,d)=>stepConv(c,P.B,d)},
   {t:"③ 不足するほうを判断する",f:2,run:stepJudge},
   {t:"④ 求める量 X を mol で表す",f:3,run:stepX},
   {t:"④ 係数の比から比例式を立てて解く",f:3,run:stepProp}];
  return[
-  {t:"① 化学反応式の係数を決める",f:0,run:stepCoef,pre:preCoef},
-  {t:"② 与えられた量を mol に直す",f:1,run:(c,d)=>stepConv(c,P.given,d),pre:c=>preConv(c,P.given)},
-  {t:"② 求める量 X を mol で表す",f:1,run:stepX,pre:preX},
+  {t:"① 化学反応式の係数を決める",f:0,run:stepCoef},
+  {t:"② 与えられた量を mol に直す",f:1,run:(c,d)=>stepConv(c,P.given,d)},
+  {t:"② 求める量 X を mol で表す",f:1,run:stepX},
   {t:"③ 係数の比から比例式を立てて解く",f:2,run:stepProp}];
 }
-function runSteps(half){
+function runSteps(){
  const list=stepList();
  const nx=i=>{
   if(i>=list.length){setFlow(99);finish();return}
   const s=list[i],card=el("div",{class:"card"});card.append(el("h2",null,s.t));stepsBox.append(card);setFlow(s.f);
-  if(half&&s.pre){s.pre(card);P.res.push([s.t,null]);nx(i+1);return}
   s.run(card,sc=>{P.res.push([s.t,sc]);lock(card);setTimeout(()=>nx(i+1),250)});
   setTimeout(()=>card.scrollIntoView({behavior:"smooth",block:"start"}),80);
  };
@@ -556,7 +552,7 @@ function selfFlow(){
    if(got){save();renderNav()}
    P.res.push(["自力で答えを出す",sc]);
    const b=el("button",{class:"sub"},"ステップに分けて確かめる");
-   b.onclick=()=>{b.remove();runSteps(false)};card.append(b);
+   b.onclick=()=>{b.remove();runSteps()};card.append(b);
    const nb=el("button",{class:"next",style:"margin-left:8px"},"次の問題へ");nb.onclick=newProblem;card.append(nb);
   }});
 }
@@ -568,7 +564,7 @@ function finish(){
  const sc=P.res.filter(r=>r[1]!=null);
  const ansRes=P.res.find(r=>r[0]==="自力で答えを出す");
  if(mode==="self"&&ansRes&&ansRes[1]===1)card.append(el("p",{class:"msg ok"},"自力で1回目に正解！"));
- else if(sc.length&&sc.every(r=>r[1]===1))card.append(el("p",{class:"msg ok"},"すべて1回目で正解。慣れてきたら「後半だけ」「自力」に進もう。"));
+ else if(sc.length&&sc.every(r=>r[1]===1))card.append(el("p",{class:"msg ok"},"すべて1回目で正解。慣れてきたら「自力」に進もう。"));
  const b=el("button",{class:"next"},"次の問題へ");b.onclick=newProblem;card.append(b);
  stepsBox.append(card);setTimeout(()=>card.scrollIntoView({behavior:"smooth",block:"start"}),80);
 }
@@ -581,7 +577,7 @@ function newProblem(){
  app.append(pc);
  stepsBox=el("div");app.append(stepsBox);
  window.scrollTo(0,0);
- if(mode==="self")selfFlow();else runSteps(mode==="half");
+ if(mode==="self")selfFlow();else runSteps();
 }
 /* ===== 冬休み課題の記録（「取り組み状況」と先生の集計表に反映） =====
    記録を送るのは「取り組み開始」と「達成」の2回だけ。1問ごとには送らない。
